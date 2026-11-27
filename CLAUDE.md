@@ -201,14 +201,15 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   blusa preta; foto em `media/referencias/personagem-camille.png`) e, da foto em grupo
   `media/referencias/personagens-igor-paraguay-renan-denise.png`, **Igor, Paraguay, Denise e
   Renan Martins**. O Renan Martins (`renan_martins`) é outra pessoa, não o `renan` do Figma: o
-  card mostra o sobrenome para não confundir os dois. O **Filipe** não tem foto: a cabeça vai num
-  saco de pão de papel pardo com dois buracos para os olhos (`sacoDePao`, que esconde cabelo e
-  rosto), com roupa neutra (camiseta cinza, jeans, tênis branco). Estampa com personagem licenciado vira padrão de
+  card mostra o sobrenome para não confundir os dois. O **Felipe Neves** (`felipe`) não tem foto: é um
+  boneco de neve (`bonecoDeNeve`), com três bolas de neve low poly, nariz de cenoura, olhos e
+  botões de carvão, braços de galho e cachecol. Usa os mesmos pivôs dos outros (as pernas são
+  tocos de neve que saem por baixo no passo), então anda, corre, soca, chuta e cai como todo mundo. Estampa com personagem licenciado vira padrão de
   cores (`estampaChamas`), nunca cópia da arte. Personagem novo é só dado: linha no `ELENCO`,
   `APARENCIAS.<visual>` em `paleta.ts` (careca, barba, barba rala, óculos, estampa de texto ou de
   chamas, solado, relógio, tatuagem pequena, cabelo até o ombro com mechas, cabelo longo com
   raiz de outra cor e risca ao meio, regata, babado, jaqueta aberta, camisa social, unhas, sorriso, brincos, manga
-  curta, bermuda, tatuagem na perna, cachecol, lentes escuras, boné (com marca em bloco de cor), batom, olhos amendoados, cabelo cacheado, barba grisalha, jaqueta puffer, vestido longo e saco de pão na cabeça são campos opcionais da
+  curta, bermuda, tatuagem na perna, cachecol, lentes escuras, boné (com marca em bloco de cor), batom, olhos amendoados, cabelo cacheado, barba grisalha, jaqueta puffer, vestido longo e boneco de neve são campos opcionais da
   `Aparencia`), `rpg.elenco.<id>.nome`, `.titulo` e `.descricao`
   nos três idiomas e, se quiser, um retrato em `arte/retratos/<id>` (sem ele, o card mostra um
   retrato desenhado em 3D). O card mostra só o nome; o título e a descrição ficam no bloco do
