@@ -398,7 +398,15 @@
           }
         },
         "quadro_entregas_pan": {
-          "local": "Banco PAN office"
+          "local": "Banco PAN office",
+          "slides": {
+            "01-white-label-novo-app": "White label: evolving the new app. Evolution and migration of the payroll loan journeys, improvements to errors, feedback and tracking, and continuous performance monitoring. Team: Denise Araújo, Renan Martins, Matheus Carvalho, Igor Sodre and Rogerio Parrilla.",
+            "02-as-is-carteira": "As is: evolving for most of the portfolio. Evolution of the journeys for the current portfolio, new products and regulatory adjustments, and maintenance alongside the white label. Team: Denise Araújo, Renan Martins, Igor Sodre and Rogerio Parrilla.",
+            "03-convenios-publicos": "Public agreements: preparing self-service contracting. Self-service discovery, expansion to new operations and agreements, and preparation to bring the journeys to the app and WhatsApp. Team: Denise Araújo and Igor Sodre.",
+            "04-whatsapp": "WhatsApp: expanding the journeys in the conversational channel. New self-service journeys, portability, multiple refinancing and retention, and value in production through the channel. Team: Denise Araújo.",
+            "05-consignado-privado": "Private payroll loans: the strength of the operation. Evolution of the journeys across channels and expansion of operations and ways to contract. Team: Denise Araújo, Renan Martins, Matheus Carvalho, Igor Sodre and Rogerio Parrilla.",
+            "06-regulatorio": "Regulatory: turning rules into clear journeys. CET statement, INSS unblocking and consent, and adjustment of the insurance offer. Team: Denise Araújo, Renan Martins, Matheus Carvalho, Igor Sodre and Rogerio Parrilla."
+          }
         },
         "quadro_entregas_loja": {
           "local": "Car dealership",

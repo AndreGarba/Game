@@ -398,7 +398,15 @@
           }
         },
         "quadro_entregas_pan": {
-          "local": "Oficina Banco PAN"
+          "local": "Oficina Banco PAN",
+          "slides": {
+            "01-white-label-novo-app": "White label: evolucionar la nueva app. Evolución y migración de los recorridos de Consignado, mejoras en errores, feedbacks y tracking y seguimiento continuo del rendimiento. Equipo: Denise Araújo, Renan Martins, Matheus Carvalho, Igor Sodre y Rogerio Parrilla.",
+            "02-as-is-carteira": "As is: evolucionar para la mayor parte de la cartera. Evolución de los recorridos para la cartera actual, nuevos productos y adecuaciones regulatorias y mantenimiento en paralelo al white label. Equipo: Denise Araújo, Renan Martins, Igor Sodre y Rogerio Parrilla.",
+            "03-convenios-publicos": "Convenios públicos: preparando la autocontratación. Discovery de la autocontratación, expansión a nuevas operaciones y convenios y preparación para llevar los recorridos a la app y a WhatsApp. Equipo: Denise Araújo e Igor Sodre.",
+            "04-whatsapp": "WhatsApp: ampliar los recorridos en el canal conversacional. Nuevos recorridos de autocontratación, portabilidad, múltiples refinanciaciones y retención, y valor en producción por el canal. Equipo: Denise Araújo.",
+            "05-consignado-privado": "Consignado privado: la fuerza de la operación. Evolución de los recorridos en los distintos canales y ampliación de las operaciones y formas de contratación. Equipo: Denise Araújo, Renan Martins, Matheus Carvalho, Igor Sodre y Rogerio Parrilla.",
+            "06-regulatorio": "Regulatorio: convertir reglas en recorridos claros. Demostrativo CET, desbloqueo y consentimiento del INSS y adecuación de la oferta de seguro. Equipo: Denise Araújo, Renan Martins, Matheus Carvalho, Igor Sodre y Rogerio Parrilla."
+          }
         },
         "quadro_entregas_loja": {
           "local": "Concesionaria",
