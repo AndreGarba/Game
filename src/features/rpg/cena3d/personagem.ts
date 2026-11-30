@@ -30,7 +30,7 @@ function membro(f: Fabrica, cor: string, ponta: string, largura: number, comprim
 // Braço de camiseta: manga curta na cor da camisa, pele até a mão e tatuagens em tinta. Cada lado
 // tem um desenho, e as peças de tinta saem um pouco para fora do braço para não piscarem com a
 // pele (z-fighting). Grossas de propósito: na câmera isométrica um braço tem poucos pixels.
-// Sem tinta (`mangaCurta`), é só a manga curta e a pele.
+// Sem tinta (`mangaCurta`), é só a manga curta e a pele. De regata, o braço é todo de pele.
 function bracoTatuado(f: Fabrica, a: Aparencia, tinta: string | null, lado: -1 | 1): THREE.Group {
   const pivo = new THREE.Group()
   const l = 0.15
@@ -38,7 +38,7 @@ function bracoTatuado(f: Fabrica, a: Aparencia, tinta: string | null, lado: -1 |
   const manga = 0.16
   const pele = f.material(a.pele)
   pivo.add(
-    f.caixa(l * 1.18, manga, l * 1.25, f.material(a.camisa), { y: -manga }),
+    f.caixa(l * 1.18, manga, l * 1.25, f.material(a.regata ? a.pele : a.camisa), { y: -manga }),
     f.caixa(l, comprimento - manga, l * 1.1, pele, { y: -comprimento }),
     f.caixa(l * 1.05, 0.14, l * 1.4, pele, { y: -comprimento - 0.084, z: 0.03 }),
   )
@@ -292,6 +292,12 @@ function pernaDeBermuda(f: Fabrica, a: Aparencia, lado: -1 | 1): THREE.Group {
   return pivo
 }
 
+// Cordão da bermuda: as duas pontas caindo da cintura, na frente, abaixo da camiseta.
+function cordaoDaBermuda(f: Fabrica, cor: string, corpo: THREE.Group) {
+  const fio = f.material(cor)
+  for (const lado of [-1, 1]) corpo.add(f.caixa(0.025, 0.16, 0.012, fio, { x: lado * 0.04, y: ALTURA_QUADRIL - 0.2, z: 0.166 }))
+}
+
 // Cachecol: uma volta larga no pescoço e as duas pontas caindo na frente, sobre a jaqueta.
 function cachecol(f: Fabrica, cor: string, corpo: THREE.Group) {
   const la = f.material(cor)
@@ -450,6 +456,7 @@ export function criarPersonagem(f: Fabrica, a: Aparencia, opcoes: OpcoesPersonag
     )
   }
   if (a.regata) blusaRegata(f, a, corpo)
+  if (a.cordao) cordaoDaBermuda(f, a.cordao, corpo)
   if (a.brincos) {
     const ouro = f.material(a.brincos)
     for (const lado of [-1, 1]) corpo.add(f.caixa(0.035, 0.04, 0.03, ouro, { x: lado * 0.2, y: ALTURA_OMBRO + 0.12, z: 0.135 }))
