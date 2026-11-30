@@ -257,6 +257,14 @@ describe('slides da modal Entregas 2026', () => {
     ])
   })
 
+  it('a loja de veículos tem o slide do WhatsApp em terceiro', () => {
+    expect(slidesDoQuadro('quadro_entregas_loja').map((s) => s.nome)).toEqual([
+      '01-andrea-borba-gopan',
+      '02-roman-financiamento-c2c',
+      '03-whatsapp-veiculos',
+    ])
+  })
+
   it('pasta de slides só de quadro que existe, e todo slide tem texto alternativo nos três idiomas', () => {
     const ids = new Set(QUADROS.map((q) => q.solido.id))
     for (const quadro of quadrosComSlides()) {

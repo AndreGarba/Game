@@ -225,7 +225,7 @@ alternativo** em `rpg.entregas.quadros.<id>.slides.<nome sem extensão>`, nos tr
 
 | Subpasta (id do quadro) | Onde | Proporção | Tamanho | Formato |
 | --- | --- | --- | --- | --- |
-| `quadro_entregas_loja` | Loja de veículos: `01-andrea-borba-gopan`, `02-roman-financiamento-c2c` (frames do Figma) | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
+| `quadro_entregas_loja` | Loja de veículos: `01-andrea-borba-gopan`, `02-roman-financiamento-c2c` e `03-whatsapp-veiculos` (frames do Figma; o terceiro, de 620 KB) | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
 | `quadro_entregas_btg` | Escritório do BTG: nove slides, `01-bob-credit-risk-platform` a `09-jeniffer-paiva-less` (frames da seção 3 do Figma, na ordem dela) | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
 | `quadro_entregas_pan` | Escritório do PAN: seis slides, `01-white-label-novo-app` a `06-regulatorio` (frames da seção 6 do Figma, na ordem dos nomes: o Figma não tem "Slide 3") | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
 | `quadro_entregas_feirao` | Feirão | 16 : 9 | 2560 × 1440 | WebP |
