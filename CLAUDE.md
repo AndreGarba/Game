@@ -334,7 +334,8 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
 - **Quadros "Entregas 2026"** (sólidos `quadro-entregas` com `interacao: { tipo: 'quadro' }`):
   um no escritório do BTG, um no do PAN (parede azul, girado), um na loja de veículos e um no
   feirão, preso na **parede do fundo do feirão** (`parede_feirao`, z 0 a 0,3, na borda do mapa;
-  os carros ficam em z 1,8 e deixam um corredor até o quadro). O letreiro acima do quadro é a
+  os carros ficam em z 1,8 e deixam um corredor até o quadro). Os quatro quadros têm slides do
+  Figma; os do feirão são as entregas do Mobiauto. O letreiro acima do quadro é a
   placa `entregas` (copy `rpg.placas.entregas`), filho do modelo, então gira junto. O A abre
   `estado.quadro` (id do sólido): o jogador para, não revista, não soca e não é atropelado, e só
   o `voltar` fecha. **Quadro não é esconderijo**: abrir a modal e achar cartão no mesmo toque

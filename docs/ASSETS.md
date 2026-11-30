@@ -228,7 +228,7 @@ alternativo** em `rpg.entregas.quadros.<id>.slides.<nome sem extensão>`, nos tr
 | `quadro_entregas_loja` | Loja de veículos: `01-andrea-borba-gopan`, `02-roman-financiamento-c2c` e `03-whatsapp-veiculos` (frames do Figma; o terceiro, de 620 KB) | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
 | `quadro_entregas_btg` | Escritório do BTG: nove slides, `01-bob-credit-risk-platform` a `09-jeniffer-paiva-less` (frames da seção 3 do Figma, na ordem dela) | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
 | `quadro_entregas_pan` | Escritório do PAN: seis slides, `01-white-label-novo-app` a `06-regulatorio` (frames da seção 6 do Figma, na ordem dos nomes: o Figma não tem "Slide 3") | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
-| `quadro_entregas_feirao` | Feirão | 16 : 9 | 2560 × 1440 | WebP |
+| `quadro_entregas_feirao` | Feirão Mobiauto: quatro slides, `01-leandro-pessoa-fisica`, `02-marcos-breno-integracoes-pj`, `03-elian-nascimento-mobigestor-pj` e `04-thais-diniz-pos-vendas-pj` (frames da seção 7 do Figma, na ordem dela) | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
 
 2560 × 1440 é o dobro da tela de referência: nítido na moldura até 1440p sem passar de 4096 px.
 Exporte em PNG e converta para WebP (qualidade ~88). Os dois frames da loja ficaram com 400 e
@@ -236,6 +236,8 @@ Exporte em PNG e converta para WebP (qualidade ~88). Os dois frames da loja fica
 705 KB cada: o fundo granulado comprime pior). Tudo entra no precache da PWA, que
 aceita até 3 MB por arquivo, então cada slide pesa no download da primeira abertura. A imagem é `<img>` na
 modal e não passa pelo canvas, então não precisa entrar na carga de arte do Jogar.
+
+Os quatro slides do feirão somam 1,7 MB (de 367 a 537 KB cada).
 
 ---
 
