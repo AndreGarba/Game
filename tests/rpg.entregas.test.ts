@@ -239,7 +239,7 @@ describe('slides da modal Entregas 2026', () => {
     ((jogo.rpg.entregas.quadros as Record<string, { slides?: Record<string, string> }>)[quadro]?.slides ?? {})
 
   it('a loja de veículos abre com os dois primeiros frames do Figma, na ordem do nome do arquivo', () => {
-    expect(slidesDoQuadro('quadro_entregas_loja').slice(0, 2).map((s) => s.nome)).toEqual(['01-andrea-borba-gopan', '02-roman-financiamento-c2c'])
+    expect(slidesDoQuadro('quadro_entregas_loja').slice(0, 2).map((s) => s.nome)).toEqual(['01-andrea-borba-gopan-b2b', '02-roman-app-b2c'])
   })
 
   it('o escritório do BTG tem os nove slides do Figma, na ordem da seção', () => {
@@ -258,8 +258,8 @@ describe('slides da modal Entregas 2026', () => {
 
   it('a loja de veículos tem o slide do WhatsApp em terceiro', () => {
     expect(slidesDoQuadro('quadro_entregas_loja').map((s) => s.nome)).toEqual([
-      '01-andrea-borba-gopan',
-      '02-roman-financiamento-c2c',
+      '01-andrea-borba-gopan-b2b',
+      '02-roman-app-b2c',
       '03-whatsapp-veiculos',
     ])
   })

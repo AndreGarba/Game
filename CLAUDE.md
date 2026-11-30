@@ -346,7 +346,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   `src/features/rpg/arte/entregas/<id>/`, na ordem do nome do arquivo (`slidesDasEntregas.ts`,
   `import.meta.glob`), com texto alternativo em `rpg.entregas.quadros.<id>.slides.<nome>` nos três
   idiomas (`tests/rpg.entregas.test.ts` confere). A modal mostra os slides se houver; senão, os
-  `itens`; senão, o aviso provisório. Quais quadros têm slides (frames do Figma) e quantos: `docs/ASSETS.md`, seção 7. Um slide por
+  `itens`; senão, o aviso provisório. Quais quadros têm slides (frames do Figma) e quantos: `docs/ASSETS.md`, seção 7. O slide é uma cópia do frame: frame revisto no Figma se exporta de novo, e o arquivo troca de nome junto com o título, levando a chave do texto alternativo. Um slide por
   vez, na largura toda, com a imagem inteira (`contain`): trilha com rolagem horizontal e encaixe
   (arrastar no toque), setas na tela e ← → no teclado; o topo encolhe numa linha para a imagem
   crescer. **Lista vazia no JSON não serve**: vira `never[]` no tipo das chaves e o typecheck
