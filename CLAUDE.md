@@ -124,9 +124,9 @@ pt, en e es, inclusive o "Avenida" (`rpg.cenas.rua` e a placa `rpg.placas.rua`, 
 Porta na parede do fundo de um interior (`z = 0`) é desenhada como porta na parede; nas outras, um
 capacho de saída. **Marca BTG Pactual é interna:** antes de ligar a URL pública do Worker, vale a
 regra de Cloudflare Access para marcas BTG/Pan.
-Versão do mundo: `VERSAO_MUNDO = 'rpg-24'` (rpg-2: botão de correr; rpg-3: banco com agência e
+Versão do mundo: `VERSAO_MUNDO = 'rpg-26'` (rpg-2: botão de correr; rpg-3: banco com agência e
 escritório; rpg-4: Faria Lima, feirão e figurantes; rpg-5: patinete derruba o jogador; rpg-6:
-soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: Filipe Neves no elenco) (`src/engine/rpg/constantes.ts`).
+soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco) (`src/engine/rpg/constantes.ts`).
 
 - **O motor do mundo** (`src/engine/rpg/`, barrel próprio em `engine/rpg/index.ts`) segue as regras
   técnicas abaixo: passo fixo, só aritmética básica (a diagonal usa `FATOR_DIAGONAL` escrito à
@@ -139,7 +139,9 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   (zonas com `destino`), `npcs` (bloqueiam num quadrado de `RAIO_NPC`) e `decoracoes` (chão).
 - **Entrada por tick** (`Entrada`): `dx`/`dz` em −1, 0 ou 1 já em eixos do mundo, `correr`
   enquanto o botão » (ou Shift) está segurado, e `interagir`/`voltar`/`socar`/`chutar` só no tick
-  em que o botão desceu (soco: botão do punho ou F/J; chute: botão da bola ou R); `clicarLivia`
+  em que o botão desceu (soco: botão do punho ou F/J; chute: botão da bola ou R); `segurarChute`
+  enquanto o R ou o botão da bola está segurado (enche a potência; soltar chuta), e entrou no fim
+  da `Entrada`; `clicarLivia`
   é o toque ou clique do ponteiro em cima da Livia, que a tela resolve projetando o boneco dela. Velocidades (`VEL_ANDAR`, `VEL_CORRER`) e cadência
   do passo (`PASSO_ANDANDO`, `PASSO_CORRENDO`, somadas em `jogador.fasePasso`) ficam em
   `constantes.ts`; o desenho só lê `fasePasso` e `correndo`. O d-pad é da tela: "cima" é andar
@@ -147,7 +149,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
 - **Teclas do computador** moram em `src/features/rpg/teclas.ts` (`TECLAS`, `TECLAS_DIRECAO`):
   o `useControlesRpg` lê o teclado por elas e o HUD escreve as teclas **dentro** dos botões de
   toque, no lugar da letra, do símbolo e do ícone: "Espaço" e "E" no A, "Esc" e "Q" no B, "F" e
-  "J" no soco, "Shift" no », "R" no chute, "Esc" na pausa, "C" na troca de personagem, "W ↑",
+  "J" no soco, "Shift" no », "R" no chute (segurado, como o botão da bola), "Esc" na pausa, "C" na troca de personagem, "W ↑",
   "A ←", "S ↓" e "D →" no lugar das setas do direcional, e "Espaço" no aviso de ação. Duas teclas
   vão uma por linha, menores (`--texto-tecla-botao-duas`). Com teclas, a arte do slot do botão
   também sai, porque ela traz a letra do toque desenhada. O `aria-keyshortcuts` lista todas as
@@ -343,7 +345,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   `src/features/rpg/arte/entregas/<id>/`, na ordem do nome do arquivo (`slidesDasEntregas.ts`,
   `import.meta.glob`), com texto alternativo em `rpg.entregas.quadros.<id>.slides.<nome>` nos três
   idiomas (`tests/rpg.entregas.test.ts` confere). A modal mostra os slides se houver; senão, os
-  `itens`; senão, o aviso provisório. Hoje a loja tem 2 slides e o escritório do BTG tem 9, frames do Figma. Um slide por
+  `itens`; senão, o aviso provisório. Quais quadros têm slides (frames do Figma) e quantos: `docs/ASSETS.md`, seção 7. Um slide por
   vez, na largura toda, com a imagem inteira (`contain`): trilha com rolagem horizontal e encaixe
   (arrastar no toque), setas na tela e ← → no teclado; o topo encolhe numa linha para a imagem
   crescer. **Lista vazia no JSON não serve**: vira `never[]` no tipo das chaves e o typecheck
@@ -370,17 +372,49 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
 - **Bola** (`src/engine/rpg/bola.ts`, `estado.bola`): **mora no motor**, como os balões, porque o
   chute e a condução dependem do jogador a cada tick e o gol precisa repetir igual. Não sorteia
   nada (não gasta o `estado.rng`) e é só `+ − × ÷`: a distância ao jogador é a do maior eixo, sem
-  raiz. Rola num plano com atrito proporcional (`ATRITO_BOLA`) mais um freio constante
-  (`FREIO_BOLA`): o freio para logo a bola lenta (conduzida, ela rola ~1 m andando e ~3 m
-  correndo) sem encurtar muito o chute (~19 m). Quica nos sólidos e nas bordas do mapa
-  (`QUIQUE_BOLA`), e quase nada dentro do gol (`QUIQUE_REDE`), senão batia na rede e saía. **Andar
-  contra a bola conduz**: ela sai no sentido do passo a `FATOR_CONDUCAO` da velocidade (só
-  acelera, nunca freia um chute). **O R chuta**: com a bola a até `ALCANCE_CHUTE` (o HUD só mostra
-  o botão da bola com `bola.aoAlcance`; longe, o R é ignorado), o jogador para, vira para a bola se
-  ela estiver atrás ou de lado (`mirarNaBola`) e acerta no tick `TICKS_CHUTE_IMPACTO`, até
-  `TICKS_CHUTE` (`jogador.chute`, animação `animarChute` em `personagem.ts`). No impacto vale o
-  `ALCANCE_IMPACTO_CHUTE`, maior, porque a bola conduzida ainda anda durante a puxada da perna. A
-  bola inteira além da linha, entre as traves, é **gol** de quem a tocou por último de propósito
+  raiz. No chão, rola num plano com atrito proporcional (`ATRITO_BOLA`) mais um freio constante
+  (`FREIO_BOLA`): o freio para logo a bola lenta (conduzida e solta correndo, ela rola ~2,5 m) sem
+  encurtar muito o chute. Quica nos sólidos e nas bordas do mapa (`QUIQUE_BOLA`), e quase nada
+  dentro do gol (`QUIQUE_REDE`), senão batia na rede e saía.
+  - **Altura** (`bola.y`, `bola.vy`, como o `y` do balão): no ar cai com `GRAVIDADE_BOLA` e freia
+    pouco (`ATRITO_AR`); bate no chão e quica com `QUIQUE_CHAO` da velocidade vertical, perdendo
+    também `ATRITO_QUIQUE` da horizontal; abaixo de `VY_MIN_QUIQUE`, assenta e volta a rolar com
+    o freio do chão até parar. Os sólidos têm a `altura` do mapa (carro `ALTURA_CARRO`, NPC
+    `ALTURA_NPC`): a bola no ar passa por cima do que for mais baixo que ela e quica no resto (a
+    Baleia, atrás do gol direito, devolve o chute alto). Bola acima de `ALTURA_PE` não está ao
+    alcance do pé (nem do jogador, nem da Livia). No desenho (`cena3d/bola3d.ts`) a bola sobe pelo
+    `y` e deixa uma mancha no chão, que encolhe e clareia com a altura.
+  - **Bola presa no pé**: andando, com a bola no chão (até `ALTURA_DOMINIO`) a até
+    `ALCANCE_DOMINIO` e mais lenta que `VEL_MAX_DOMINIO` (chute passando não gruda), a bola vai
+    para `DIST_PE` à frente do jogador **no sentido em que ele anda**: velocidade do passo mais um
+    puxão para esse ponto (`PUXAO_PE`, no máximo `PUXAO_MAX` por tick em cada eixo, senão a virada
+    disparava a bola e ela escapava). Virou de lado ou para trás, ela passa para a frente do pé no
+    sentido novo em poucos ticks. Parou de andar, ela rola o que sobrou. O toque da Livia solta o
+    pé por `TICKS_BOLA_SOLTA` (`bola.solta`): é assim que ela continua roubando.
+  - **Chute com potência**: o R (ou o botão da bola) **descendo** com a bola a até `ALCANCE_CHUTE`
+    começa a carga (`jogador.carga`, 1 a `TICKS_CARGA_CHUTE`, 1 s); **segurado**
+    (`segurarChute`), ela sobe um por tick até o teto, com o jogador andando e conduzindo; **solto**,
+    grava `jogador.potencia` (carga ÷ `TICKS_CARGA_CHUTE`) e começa o chute: o jogador para, vira
+    para a bola se ela estiver atrás ou de lado (`mirarNaBola`) e acerta no tick
+    `TICKS_CHUTE_IMPACTO`, até `TICKS_CHUTE` (`jogador.chute`, animação `animarChute` em
+    `personagem.ts`). Caído, conversando, no quadro ou socando, a carga se perde. No impacto vale
+    o `ALCANCE_IMPACTO_CHUTE`, maior, porque a bola conduzida ainda anda durante a puxada da perna.
+    A força é `forcaDoChute(potencia)`: de `VEL_CHUTE_MIN` (o toque curto, rasteiro) a
+    `VEL_CHUTE_MAX`, numa reta; acima de `POTENCIA_SUBIDA` a bola também sobe, até `VY_CHUTE_MAX`
+    na carga cheia (~3 m de altura). Carga média entra por baixo do travessão; a cheia entra de
+    até uns 8 m e, de uns 10 m ou mais, **passa por cima do gol**.
+  - **Travessão** (`ALTURA_TRAVESSAO`, a mesma `ALTURA_GOL` do desenho): a bola que cruza a linha
+    de fundo com o topo acima dele **não é gol**: sai, segue voando, cai e quica, e volta ao centro
+    depois de `TICKS_VOLTA_POR_CIMA`.
+  - **HUD**: com a carga, aparece acima do botão da bola o painel "Potência" (`rpg.futebol.potencia`)
+    com a barra (`.tela-rpg__potencia`, `--potencia` de 0 a 1, degradê `--cor-potencia-*` do verde
+    ao vermelho) e, na carga cheia, o selo "MÁX!" (`rpg.futebol.potenciaMaxima`) e a barra
+    piscando. O botão da bola fica na tela enquanto houver carga. A potência entra na assinatura
+    do HUD em passos de 1/20 (`potenciaDaCarga` em `controladorRpg.ts`), para o React não
+    renderizar a cada tick. O toque no botão segura o chute por `chuteToque` no `useControlesRpg`;
+    o R, pelas teclas seguradas. Pelo teclado num botão focado (click sem ponteiro), o botão
+    aperta e solta na hora: toque curto.
+  - A bola inteira além da linha, entre as traves e por baixo do travessão, é **gol** de quem a tocou por último de propósito
   (`bola.autor`: chute ou condução). Do jogador, soma `bola.gols` e grava `estado.festa` (o mesmo
   confete dos balões); da Livia, soma `livia.gols`, sem confete. Os dois gravam `ultimoGol` (com o
   `autor`) e a bola volta ao centro depois de `TICKS_VOLTA_GOL`; saiu pelas linhas, volta depois
@@ -403,6 +437,9 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
     `DIST_CHUTE_LIVIA` da linha, chuta (`VEL_CHUTE_LIVIA`, para o canto longe do jogador,
     `MIRA_LIVIA`). Conduzindo andando, o jogador quase sempre perde a bola; correndo, ganha dela.
     Perde a posse com a bola a mais de `DIST_PERDEU`.
+  - **Altura**: só toca e chuta bola até `ALTURA_PE`; defende bola até `ALTURA_DEFESA_LIVIA`
+    (mais que isso passa por cima dela), e o chute que vai cruzar a linha por cima do travessão
+    (previsto pela parábola: `y + vy·t − g·t²/2`, só `+ − × ÷`) ela nem tenta defender.
   - **Defende** o chute do jogador: fica parada `TICKS_REACAO_LIVIA` (o tempo de reação) e
     depois corre para a linha do chute. Defesa é a bola encostar nela (`ALCANCE_DEFESA_LIVIA`)
     ainda rápida (`VEL_DEFESA_MIN`): volta com `REBOTE_LIVIA`, soma `livia.defesas` e grava
@@ -485,7 +522,8 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
 - **Golden master** do mundo em `tests/rpg.mundo.test.ts` (um passeio fixo por todas as cenas e
   outro da calçada ao gol, conduzindo e chutando; os dois atravessam a avenida, então o trânsito
   entra no resultado): muda só junto com `VERSAO_MUNDO` nova. As
-  regras da bola ficam em `tests/rpg.futebol.test.ts`.
+  regras da bola ficam em `tests/rpg.futebol.test.ts`; as da carga, da altura, do quique e da
+  bola presa no pé, em `tests/rpg.chute.test.ts`.
 - **Desenho 3D** (`src/features/rpg/cena3d/`): câmera ortográfica isométrica de verdade (direção
   1, 1, 1), seguindo o jogador; interiores com as paredes da frente baixas para a câmera ver a
   sala. Cada `visual` do mapa tem um construtor em `modelos.ts`; visual sem construtor vira caixa

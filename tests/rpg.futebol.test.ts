@@ -14,8 +14,12 @@ import {
 } from '../src/engine/rpg/constantes.ts'
 import { criarMundo, passoMundo } from '../src/engine/rpg/mundo.ts'
 
-const PARADO: Entrada = { dx: 0, dz: 0, correr: false, interagir: false, voltar: false, socar: false, chutar: false, clicarLivia: false }
-const chutar = (e: EstadoMundo) => passoMundo(e, { ...PARADO, chutar: true })
+const PARADO: Entrada = { dx: 0, dz: 0, correr: false, interagir: false, voltar: false, socar: false, chutar: false, clicarLivia: false, segurarChute: false }
+// Toque curto no R: aperta num tick e solta no seguinte (o chute começa ao soltar).
+const chutar = (e: EstadoMundo) => {
+  passoMundo(e, { ...PARADO, chutar: true, segurarChute: true })
+  passoMundo(e, PARADO)
+}
 const esperar = (e: EstadoMundo, ticks: number) => {
   for (let i = 0; i < ticks; i++) passoMundo(e, PARADO)
 }
@@ -83,7 +87,7 @@ describe('campo de futebol', () => {
     expect(e.bola).toMatchObject({ x: CENTRO.x, z: CENTRO.z, vx: 0, vz: 0 })
   })
 
-  it('perto da bola, o R chuta: o jogador para, a bola sai no impacto e rola até parar', () => {
+  it('perto da bola, o toque curto no R chuta: o jogador para, a bola sai rasteira no impacto e rola até parar', () => {
     const bola = { x: CAMPO.x + 6, z: CENTRO.z }
     const e = noCampo({ x: bola.x - 0.5, z: bola.z, dirX: 1, dirZ: 0 }, bola)
     passoMundo(e, PARADO)
@@ -94,11 +98,12 @@ describe('campo de futebol', () => {
     expect(e.bola.vx).toBe(0)
     passoMundo(e, PARADO)
     expect(e.bola.vx).toBeGreaterThan(0.25)
+    expect(e.bola.vy).toBe(0)
     esperar(e, TICKS_CHUTE)
     expect(e.jogador.chute).toBe(0)
     esperar(e, 400)
     expect(e.bola.vx).toBe(0)
-    expect(e.bola.x).toBeGreaterThan(bola.x + 15)
+    expect(e.bola.x).toBeGreaterThan(bola.x + 10)
     expect(e.bola.x).toBeLessThan(CAMPO.x + CAMPO.largura)
     expect(e.bola.gols).toBe(0)
   })
@@ -164,7 +169,7 @@ describe('campo de futebol', () => {
     const jogar = () => {
       const e = noCampo({ x: CENTRO.x - 0.5, z: CENTRO.z - 0.4, dirX: 1, dirZ: 1 }, CENTRO)
       chutar(e)
-      for (let i = 0; i < 300; i++) passoMundo(e, { ...PARADO, dx: i % 50 < 25 ? 1 : 0, chutar: i % 37 === 0 })
+      for (let i = 0; i < 300; i++) passoMundo(e, { ...PARADO, dx: i % 50 < 25 ? 1 : 0, chutar: i % 37 === 0, segurarChute: i % 37 < 20 })
       return e.bola
     }
     expect(jogar()).toEqual(jogar())

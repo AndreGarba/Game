@@ -131,7 +131,7 @@
       "correr": "Correr (segure)",
       "socar": "Soco",
       "trocarPersonagem": "Trocar de personagem",
-      "chutar": "Chutar"
+      "chutar": "Chutar (segure para carregar)"
     },
     "dialogos": {
       "livia": [
@@ -403,7 +403,15 @@
           }
         },
         "quadro_entregas_pan": {
-          "local": "Escritório Banco PAN"
+          "local": "Escritório Banco PAN",
+          "slides": {
+            "01-white-label-novo-app": "White label: evoluir o novo app. Evolução e migração das jornadas de Consignado, melhorias em erros, feedbacks e tracking e acompanhamento contínuo da performance. Time: Denise Araújo, Renan Martins, Matheus Carvalho, Igor Sodre e Rogerio Parrilla.",
+            "02-as-is-carteira": "As is: evoluir para a maior parte da carteira. Evolução das jornadas para a carteira atual, novos produtos e adequações regulatórias e manutenção paralela ao white label. Time: Denise Araújo, Renan Martins, Igor Sodre e Rogerio Parrilla.",
+            "03-convenios-publicos": "Convênios Públicos: preparando a autocontratação. Discovery da autocontratação, expansão para novas operações e convênios e preparação para levar as jornadas ao app e ao WhatsApp. Time: Denise Araújo e Igor Sodre.",
+            "04-whatsapp": "WhatsApp: ampliar as jornadas no canal conversacional. Novas jornadas de autocontratação, portabilidade, múltiplos refins e retenção, e valor em produção pelo canal. Time: Denise Araújo.",
+            "05-consignado-privado": "Consignado Privado: a força da operação. Evolução das jornadas nos diferentes canais e ampliação das operações e formas de contratação. Time: Denise Araújo, Renan Martins, Matheus Carvalho, Igor Sodre e Rogerio Parrilla.",
+            "06-regulatorio": "Regulatório: converter regras em jornadas claras. Demonstrativo CET, desbloqueio e anuência do INSS e adequação da oferta de seguro. Time: Denise Araújo, Renan Martins, Matheus Carvalho, Igor Sodre e Rogerio Parrilla."
+          }
         },
         "quadro_entregas_loja": {
           "local": "Loja de veículos",
@@ -423,6 +431,8 @@
       "proximo": "Próximo slide"
     },
     "futebol": {
+      "potencia": "Potência",
+      "potenciaMaxima": "MÁX!",
       "gol": "Gooooooollllllllll",
       "golLivia": "Gol da Livia!",
       "defesa": "Defesa da Livia!"

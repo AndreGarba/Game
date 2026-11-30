@@ -107,6 +107,11 @@
   --cor-hud-tecla: #f4f6fb;
   --cor-hud-tecla-lado: #8c97aa;
   --cor-hud-raio: rgba(242, 193, 78, 0.55);
+  /* Barra de potência do chute: verde no toque curto, amarelo no meio, vermelho no máximo. */
+  --cor-potencia-fraca: #4fd16a;
+  --cor-potencia-media: #ffd23f;
+  --cor-potencia-forte: #ff4d3d;
+  --cor-potencia-trilho: rgba(0, 0, 0, 0.55);
   --cor-destaque-escuro: #a9420a;
   --cor-destaque-claro: #ff9a52;
   --cor-perigo-escuro: #9b2227;
@@ -242,6 +247,8 @@
   --largura-cartao-aviso: calc(var(--px) * 60);
   --largura-caneta-aviso: calc(var(--px) * 110);
   --altura-dialogo: calc(var(--px) * 110);
+  --largura-barra-potencia: calc(var(--px) * 150);
+  --altura-barra-potencia: max(calc(var(--px) * 14), 8px);
   --sombra-hud: 0 calc(var(--px) * 2.5) 0 rgba(0, 0, 0, 0.35), 0 calc(var(--px) * 5) calc(var(--px) * 12) rgba(0, 0, 0, 0.3);
   /* Mesmo motivo da moldura: o contorno mudou aqui, então a sombra do texto é declarada de novo. */
   --sombra-texto-hud: var(--contorno-texto) 0 0 var(--cor-hud-contorno), calc(var(--contorno-texto) * -1) 0 0 var(--cor-hud-contorno),

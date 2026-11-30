@@ -1,5 +1,5 @@
 // Constantes do mundo do RPG. Mudou uma → sobe VERSAO_MUNDO e atualiza o golden master.
-export const VERSAO_MUNDO = 'rpg-25'
+export const VERSAO_MUNDO = 'rpg-26'
 
 export const TICKS_POR_SEGUNDO = 60
 export const DT = 1 / TICKS_POR_SEGUNDO
@@ -107,18 +107,52 @@ export const VEL_MIN_BOLA = 0.002
 export const QUIQUE_BOLA = 0.6
 // Dentro do gol a rede segura a bola: quase não volta.
 export const QUIQUE_REDE = 0.1
-// Chute: 24 m/s, rola uns 19 m em campo livre. Parado enquanto chuta, como no soco; a bola sai
-// no tick TICKS_CHUTE_IMPACTO se ainda estiver por perto (o R só vale com o centro dela a
-// ALCANCE_CHUTE do jogador, medido no maior eixo).
-export const VEL_CHUTE = 0.4
+// Chute com potência: apertar o R (com a bola a ALCANCE_CHUTE, medido no maior eixo) começa a
+// carga, que sobe um por tick até TICKS_CARGA_CHUTE (1 s) enquanto o R fica segurado; soltar
+// chuta. A potência (carga ÷ TICKS_CARGA_CHUTE) leva a velocidade de VEL_CHUTE_MIN (18 m/s, o
+// toque curto) a VEL_CHUTE_MAX (45 m/s). Acima de POTENCIA_SUBIDA a bola sai do chão, até
+// VY_CHUTE_MAX na carga cheia: aí sobe uns 3 m e, de longe, passa por cima do travessão. Parado
+// enquanto chuta, como no soco; a bola sai no tick TICKS_CHUTE_IMPACTO se ainda estiver por perto.
+export const TICKS_CARGA_CHUTE = 60
+export const VEL_CHUTE_MIN = 0.3
+export const VEL_CHUTE_MAX = 0.75
+export const POTENCIA_SUBIDA = 0.45
+export const VY_CHUTE_MAX = 0.15
 export const ALCANCE_CHUTE = 1
 // No impacto a bola pode ter rolado um pouco (vinha sendo conduzida): o alcance ali é maior.
 export const ALCANCE_IMPACTO_CHUTE = 1.5
 export const TICKS_CHUTE_IMPACTO = 6
 export const TICKS_CHUTE = 22
-// Conduzir: andando contra a bola, ela sai um pouco mais rápida que o passo e o jogador a alcança;
-// parado, ela rola ~1 m (andando) a ~3 m (correndo).
+// Velocidade com que a Livia empurra a bola que conduz, em relação ao passo dela.
 export const FATOR_CONDUCAO = 1.2
+// Bola presa no pé: andando com a bola a ALCANCE_DOMINIO (maior eixo) e baixa (até
+// ALTURA_DOMINIO), ela vai a cada tick com a velocidade do jogador mais PUXAO_PE da distância até
+// o ponto DIST_PE à frente dele, no sentido em que anda, no máximo PUXAO_MAX por tick em cada
+// eixo: virou, ela passa para a frente do pé no sentido novo em poucos ticks, sem disparar. Bola
+// mais rápida que VEL_MAX_DOMINIO (um chute passando) não gruda. Depois de um toque da Livia, o pé
+// solta a bola por TICKS_BOLA_SOLTA, senão o roubo nunca pegava.
+export const ALCANCE_DOMINIO = 0.85
+export const ALTURA_DOMINIO = 0.3
+export const DIST_PE = 0.5
+export const PUXAO_PE = 0.5
+export const PUXAO_MAX = 0.12
+export const VEL_MAX_DOMINIO = 0.25
+export const TICKS_BOLA_SOLTA = 30
+// Altura da bola (y, do chão ao pé da bola): cai com GRAVIDADE_BOLA (9,8 m/s²) e, no ar, perde só
+// ATRITO_AR por tick. No chão, quica devolvendo QUIQUE_CHAO da velocidade vertical e ATRITO_QUIQUE
+// da horizontal; abaixo de VY_MIN_QUIQUE, para de quicar e rola. O chute e a condução só pegam a
+// bola baixa (até ALTURA_PE).
+export const GRAVIDADE_BOLA = 9.8 / (TICKS_POR_SEGUNDO * TICKS_POR_SEGUNDO)
+export const ATRITO_AR = 0.997
+export const QUIQUE_CHAO = 0.55
+export const ATRITO_QUIQUE = 0.8
+export const VY_MIN_QUIQUE = 0.02
+export const ALTURA_PE = 0.5
+// Travessão: a bola só é gol passando inteira por baixo dele (y + 2 × RAIO_BOLA). Por cima, saiu
+// pela linha de fundo e volta ao centro depois de TICKS_VOLTA_POR_CIMA (o tempo de vê-la cair e
+// quicar atrás do gol).
+export const ALTURA_TRAVESSAO = 2
+export const TICKS_VOLTA_POR_CIMA = 300
 export const TICKS_VOLTA_GOL = 150
 export const TICKS_VOLTA_FORA = 60
 
@@ -170,6 +204,9 @@ export const VEL_DEFESA_MIN = 0.2
 export const TICKS_REACAO_LIVIA = 15
 export const REBOTE_LIVIA = 0.3
 export const TICKS_RECARGA_LIVIA = 40
+// Ela alcança a bola até ALTURA_DEFESA_LIVIA (pulando, com os braços) e só toca com o pé a bola
+// até ALTURA_PE. O chute que vai cruzar a linha por cima do travessão ela deixa passar.
+export const ALTURA_DEFESA_LIVIA = 2.1
 // Sem lance, espera a DIST_GUARDA da bola, entre ela e o gol que defende; com a bola perto do gol,
 // na meta, RECUO_LIVIA à frente da linha, entre as traves.
 export const DIST_GUARDA = 4
