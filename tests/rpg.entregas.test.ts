@@ -243,17 +243,6 @@ describe('slides da modal Entregas 2026', () => {
     expect(slidesDoQuadro('quadro_entregas_feirao')).toEqual([])
   })
 
-  it('o escritório do PAN tem os seis slides do Figma, na ordem da seção', () => {
-    expect(slidesDoQuadro('quadro_entregas_pan').map((s) => s.nome)).toEqual([
-      '01-white-label-novo-app',
-      '02-as-is-carteira',
-      '03-convenios-publicos',
-      '04-whatsapp',
-      '05-consignado-privado',
-      '06-regulatorio',
-    ])
-  })
-
   it('o escritório do BTG tem os nove slides do Figma, na ordem da seção', () => {
     expect(slidesDoQuadro('quadro_entregas_btg').map((s) => s.nome)).toEqual([
       '01-bob-credit-risk-platform',
@@ -284,5 +273,16 @@ describe('slides da modal Entregas 2026', () => {
         if (conteudo.slides) expect(quadrosComSlides(), quadro).toContain(quadro)
       }
     }
+  })
+
+  it('o escritório do PAN tem os seis slides do Figma, na ordem da seção', () => {
+    expect(slidesDoQuadro('quadro_entregas_pan').map((s) => s.nome)).toEqual([
+      '01-white-label-novo-app',
+      '02-as-is-carteira',
+      '03-convenios-publicos',
+      '04-whatsapp',
+      '05-consignado-privado',
+      '06-regulatorio',
+    ])
   })
 })
