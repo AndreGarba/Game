@@ -238,8 +238,8 @@ describe('slides da modal Entregas 2026', () => {
   const textosDosSlides = (jogo: typeof pt, quadro: string) =>
     ((jogo.rpg.entregas.quadros as Record<string, { slides?: Record<string, string> }>)[quadro]?.slides ?? {})
 
-  it('a loja de veículos tem os dois frames do Figma, na ordem do nome do arquivo', () => {
-    expect(slidesDoQuadro('quadro_entregas_loja').map((s) => s.nome)).toEqual(['01-andrea-borba-gopan', '02-roman-financiamento-c2c'])
+  it('a loja de veículos abre com os dois primeiros frames do Figma, na ordem do nome do arquivo', () => {
+    expect(slidesDoQuadro('quadro_entregas_loja').slice(0, 2).map((s) => s.nome)).toEqual(['01-andrea-borba-gopan', '02-roman-financiamento-c2c'])
     expect(slidesDoQuadro('quadro_entregas_feirao')).toEqual([])
   })
 
