@@ -284,6 +284,85 @@
   animation: tela-rpg-surge-dialogo 0.15s ease-out both;
 }
 
+/* Potência do chute, acima do botão da bola enquanto o R (ou o botão) está segurado. A barra enche
+   pela escala (--potencia, de 0 a 1) e o degradê vai do verde ao vermelho na largura cheia; no
+   máximo, o selo "MÁX!" pula e a barra pisca. */
+.tela-rpg__potencia {
+  position: absolute;
+  right: calc(var(--espaco-4) + var(--safe-direita));
+  bottom: calc(var(--espaco-3) + var(--safe-base) + var(--tamanho-botao-acao) * 2 + var(--espaco-8) + var(--espaco-3));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--espaco-1);
+  padding: var(--espaco-1) var(--espaco-2);
+  border: var(--borda-hud) solid var(--cor-hud-moldura);
+  border-radius: var(--raio-2);
+  background: linear-gradient(var(--cor-hud-painel-topo), var(--cor-hud-painel-base));
+  box-shadow:
+    inset 0 var(--borda-hud) 0 var(--cor-hud-brilho),
+    0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno),
+    var(--sombra-hud);
+  color: var(--cor-hud-texto);
+  font-family: var(--fonte-display);
+  font-weight: 900;
+  text-shadow: var(--sombra-texto-hud);
+}
+
+.tela-rpg__potencia-rotulo {
+  font-size: var(--texto-placa);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tela-rpg__potencia-trilho {
+  position: relative;
+  display: block;
+  width: var(--largura-barra-potencia);
+  height: var(--altura-barra-potencia);
+  border-radius: var(--altura-barra-potencia);
+  background: var(--cor-potencia-trilho);
+  box-shadow: 0 0 0 calc(var(--borda-hud) * 0.5) var(--cor-hud-contorno);
+  overflow: hidden;
+}
+
+.tela-rpg__potencia-barra {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--cor-potencia-fraca), var(--cor-potencia-media) 55%, var(--cor-potencia-forte));
+  clip-path: inset(0 calc((1 - var(--potencia)) * 100%) 0 0);
+  transition: clip-path 0.08s linear;
+}
+
+.tela-rpg__potencia--maxima .tela-rpg__potencia-trilho {
+  animation: tela-rpg-potencia-pisca 0.3s ease-in-out infinite alternate;
+}
+
+.tela-rpg__potencia-selo {
+  position: absolute;
+  top: calc(var(--espaco-3) * -1);
+  left: calc(var(--espaco-3) * -1);
+  padding: 0 var(--espaco-1);
+  border-radius: var(--raio-2);
+  background: var(--cor-potencia-forte);
+  box-shadow: 0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno);
+  font-size: var(--texto-placa);
+  transform: rotate(-12deg);
+  animation: tela-rpg-potencia-selo 0.3s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+
+@keyframes tela-rpg-potencia-pisca {
+  to {
+    filter: brightness(1.45);
+  }
+}
+
+@keyframes tela-rpg-potencia-selo {
+  from {
+    transform: rotate(-12deg) scale(0);
+  }
+}
+
 /* Gol: o grito enorme no meio da tela, crescendo e tremendo um pouco. */
 .tela-rpg__gol {
   position: absolute;

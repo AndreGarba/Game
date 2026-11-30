@@ -139,6 +139,8 @@ export interface Entrada {
   chutar: boolean
   // Clique (ou toque) na Livia: abre a conversa de qualquer distância, na rua. Só no tick em que chega.
   clicarLivia: boolean
+  // Chute segurado agora (R ou o botão da bola): com a carga começada pelo `chutar`, soltar chuta.
+  segurarChute: boolean
 }
 
 // Derrubado (por patinete ou soco): ticks desde a queda (1 a TICKS_TOMBO, 0 = de pé) e o sentido
@@ -166,8 +168,12 @@ export interface JogadorRpg extends Tombo {
   soco: number
   // Ticks até poder socar de novo.
   recargaSoco: number
-  // Ticks desde que apertou o chute (1 a TICKS_CHUTE); 0 = não está chutando.
+  // Ticks desde que soltou o chute (1 a TICKS_CHUTE); 0 = não está chutando.
   chute: number
+  // Carga do chute: ticks com o R segurado (1 a TICKS_CARGA_CHUTE); 0 = sem carga.
+  carga: number
+  // Potência do último chute (0 a 1), lida no impacto.
+  potencia: number
   // Ticks que faltam do efeito da caneta de Mounjaro (TICKS_CANETA no tick do achado; 0 = normal).
   // Só desenho: o quadrado de colisão não muda.
   fino: number
@@ -296,6 +302,11 @@ export interface Bola {
   z: number
   vx: number
   vz: number
+  // Altura do pé da bola (0 = no chão) e a velocidade vertical, em m/tick.
+  y: number
+  vy: number
+  // Ticks em que o pé do jogador não prende a bola (depois de um toque da Livia).
+  solta: number
   espera: number
   // Ao alcance do chute agora: o HUD mostra o botão R só assim.
   aoAlcance: boolean

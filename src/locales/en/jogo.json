@@ -131,7 +131,7 @@
       "correr": "Run (hold)",
       "socar": "Punch",
       "trocarPersonagem": "Switch character",
-      "chutar": "Kick"
+      "chutar": "Kick (hold to charge)"
     },
     "dialogos": {
       "livia": [
@@ -418,6 +418,8 @@
       "proximo": "Next slide"
     },
     "futebol": {
+      "potencia": "Power",
+      "potenciaMaxima": "MAX!",
       "gol": "Gooooooaaaaalllll",
       "golLivia": "Livia scores!",
       "defesa": "Livia saves!"

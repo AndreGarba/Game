@@ -1,4 +1,4 @@
-import { criarMundo, DT, passoMundo, trocarPersonagem, type Entrada, type EstadoMundo } from '../../engine/rpg/index.ts'
+import { criarMundo, DT, passoMundo, TICKS_CARGA_CHUTE, trocarPersonagem, type Entrada, type EstadoMundo } from '../../engine/rpg/index.ts'
 import type { QuadroRpg } from './cena3d/renderizador.ts'
 
 // Liga o mundo (passo fixo de 60 ticks/s) ao requestAnimationFrame, como o controlador do jogo de
@@ -12,7 +12,9 @@ export interface OpcoesControladorRpg {
   direcao(): { dx: number; dz: number }
   // Botão de correr (ou Shift) segurado agora.
   correndo(): boolean
-  // Só quando muda o que o HUD mostra (alvo, diálogo, quadro, bola por perto, gol, defesa da Livia, cena, cartões) ou um carro buzina: o React não renderiza a 60 fps.
+  // Chute (R ou o botão da bola) segurado agora: enche a carga, e soltar chuta.
+  segurandoChute(): boolean
+  // Só quando muda o que o HUD mostra (alvo, diálogo, quadro, bola por perto, potência do chute, gol, defesa da Livia, cena, cartões) ou um carro buzina: o React não renderiza a 60 fps.
   aoMudarHud(estado: EstadoMundo): void
   // Semente da partida (esconde os cartões e sorteia os figurantes). Sem ela, uma nova por carga.
   semente?: number
@@ -27,9 +29,14 @@ function sementeNova(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0]!
 }
 
+// Potência do chute em carga, em passos de 1/20: a barra do HUD anda sem o React renderizar a cada tick.
+export function potenciaDaCarga(e: EstadoMundo): number {
+  return Math.ceil(Math.min(1, e.jogador.carga / TICKS_CARGA_CHUTE) * 20) / 20
+}
+
 function assinaturaDoHud(e: EstadoMundo): string {
   const dialogo = e.dialogo ? `${e.dialogo.id}:${e.dialogo.linha}` : ''
-  return `${e.personagem}|${e.cena}|${e.alvo?.id ?? ''}|${dialogo}|${e.quadro ?? ''}|${e.bola.aoAlcance ? 1 : 0}|${e.bola.gols}|${e.livia.gols}|${e.livia.defesas}|${e.cartoes.achados}|${e.cartoes.ultimaRevista?.tick ?? ''}|${e.buzina ?? ''}|${e.caneta ?? ''}`
+  return `${e.personagem}|${e.cena}|${e.alvo?.id ?? ''}|${dialogo}|${e.quadro ?? ''}|${e.bola.aoAlcance ? 1 : 0}|${e.bola.gols}|${e.livia.gols}|${e.livia.defesas}|${e.cartoes.achados}|${e.cartoes.ultimaRevista?.tick ?? ''}|${e.buzina ?? ''}|${e.caneta ?? ''}|${potenciaDaCarga(e)}`
 }
 
 export function criarControladorRpg(opcoes: OpcoesControladorRpg) {
@@ -60,6 +67,7 @@ export function criarControladorRpg(opcoes: OpcoesControladorRpg) {
           socar: botao === 'socar',
           chutar: botao === 'chutar',
           clicarLivia: botao === 'clicarLivia',
+          segurarChute: opcoes.segurandoChute(),
         }
         xAnterior = estado.jogador.x
         zAnterior = estado.jogador.z

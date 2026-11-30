@@ -131,7 +131,7 @@
       "correr": "Correr (mantén)",
       "socar": "Puñetazo",
       "trocarPersonagem": "Cambiar de personaje",
-      "chutar": "Patear"
+      "chutar": "Patear (mantén para cargar)"
     },
     "dialogos": {
       "livia": [
@@ -418,6 +418,8 @@
       "proximo": "Siguiente diapositiva"
     },
     "futebol": {
+      "potencia": "Potencia",
+      "potenciaMaxima": "¡MÁX!",
       "gol": "Gooooooollllllllll",
       "golLivia": "¡Gol de Livia!",
       "defesa": "¡Atajada de Livia!"

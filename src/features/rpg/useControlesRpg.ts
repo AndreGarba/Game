@@ -4,8 +4,9 @@ import type { DirecaoTela } from './direcao.ts'
 import { TECLAS, TECLAS_DIRECAO } from './teclas.ts'
 
 // Teclado do RPG: setas ou WASD andam (segurar), Shift segurado corre; A = Espaço, E ou Enter;
-// B = Esc, Q ou Backspace; soco = F ou J; trocar de personagem = C; chute = R (listas em `teclas.ts`). O d-pad e o botão de correr da tela escrevem em `direcaoToque` e
-// `correrToque`, e quem lê soma teclado e toque.
+// B = Esc, Q ou Backspace; soco = F ou J; trocar de personagem = C; chute = R, segurado enche a
+// potência e soltar chuta (listas em `teclas.ts`). O d-pad e os botões de correr e de chute da tela
+// escrevem em `direcaoToque`, `correrToque` e `chuteToque`, e quem lê soma teclado e toque.
 
 const TECLAS_A = new Set<string>(TECLAS.a)
 const TECLAS_B = new Set<string>(TECLAS.b)
@@ -18,15 +19,18 @@ export interface ControlesRpg {
   // Direção atual (teclado + toque), lida a cada tick.
   direcao(): DirecaoTela
   correndo(): boolean
-  // O d-pad e o botão de correr da tela gravam aqui.
+  segurandoChute(): boolean
+  // O d-pad e os botões de correr e de chute da tela gravam aqui.
   direcaoToque: { current: DirecaoTela }
   correrToque: { current: boolean }
+  chuteToque: { current: boolean }
 }
 
 export function useControlesRpg(ativo: boolean, aoA: () => void, aoB: () => void, aoSoco: () => void, aoTrocar: () => void, aoChute: () => void): ControlesRpg {
   const seguradas = useRef(new Set<string>())
   const direcaoToque = useRef<DirecaoTela>({ direita: 0, cima: 0 })
   const correrToque = useRef(false)
+  const chuteToque = useRef(false)
   const aoARef = useRef(aoA)
   aoARef.current = aoA
   const aoSocoRef = useRef(aoSoco)
@@ -56,6 +60,7 @@ export function useControlesRpg(ativo: boolean, aoA: () => void, aoB: () => void
         if (!evento.repeat && ativoRef.current) aoSocoRef.current()
       } else if (TECLAS_CHUTE.has(evento.code)) {
         evento.preventDefault()
+        seguradas.current.add(evento.code)
         if (!evento.repeat && ativoRef.current) aoChuteRef.current()
       } else if (TECLAS_TROCAR.has(evento.code)) {
         evento.preventDefault()
@@ -73,6 +78,7 @@ export function useControlesRpg(ativo: boolean, aoA: () => void, aoB: () => void
       seguradas.current.clear()
       direcaoToque.current = { direita: 0, cima: 0 }
       correrToque.current = false
+      chuteToque.current = false
     }
     window.addEventListener('keydown', aoBaixar)
     window.addEventListener('keyup', aoSoltar)
@@ -98,8 +104,14 @@ export function useControlesRpg(ativo: boolean, aoA: () => void, aoB: () => void
       for (const codigo of TECLAS_CORRER) if (seguradas.current.has(codigo)) return true
       return false
     },
+    segurandoChute() {
+      if (chuteToque.current) return true
+      for (const codigo of TECLAS_CHUTE) if (seguradas.current.has(codigo)) return true
+      return false
+    },
     direcaoToque,
     correrToque,
+    chuteToque,
   })
   return controles.current
 }
