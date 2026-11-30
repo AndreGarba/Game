@@ -2,6 +2,12 @@ import { BOCA_Z0, BOCA_Z1, CENTRO_X, CENTRO_Z, rapidezDaBola } from './bola.ts'
 import { CAMPO } from './cenas.ts'
 import {
   ALCANCE_DEFESA_LIVIA,
+  ALTURA_DEFESA_LIVIA,
+  ALTURA_PE,
+  ALTURA_TRAVESSAO,
+  GRAVIDADE_BOLA,
+  RAIO_BOLA,
+  TICKS_BOLA_SOLTA,
   ALCANCE_IMPACTO_CHUTE,
   ALCANCE_TOQUE_LIVIA,
   DIST_BOLA_SOLTA,
@@ -164,6 +170,18 @@ function chuteDoJogador(estado: EstadoMundo): boolean {
   return b.espera === 0 && b.autor === 'jogador' && b.chutadaEm !== null && rapidezDaBola(b) > VEL_DEFESA_MIN
 }
 
+// O chute vai cruzar a linha por cima do travessão (pela altura de agora e a gravidade, sem
+// contar quique): ela deixa passar.
+function vaiPorCima(estado: EstadoMundo): boolean {
+  const b = estado.bola
+  if (b.vx === 0 || (b.y === 0 && b.vy === 0)) return false
+  const linha = linhaDoGol(b.vx < 0 ? 'esquerdo' : 'direito')
+  const t = (linha - b.x) / b.vx
+  if (t < 0) return false
+  const yNaLinha = b.y + b.vy * t - (GRAVIDADE_BOLA * t * t) / 2
+  return yNaLinha + 2 * RAIO_BOLA >= ALTURA_TRAVESSAO
+}
+
 // Onde se pôr para defender: se ela está entre a bola e o gol, no ponto do caminho da bola na x
 // dela; senão, na linha, onde a bola vai cruzar. Chute para fora das traves: nada a defender.
 function pontoDeDefesa(estado: EstadoMundo): { x: number; z: number } | null {
@@ -184,6 +202,7 @@ function defender(estado: EstadoMundo) {
   const b = estado.bola
   b.vx = 0 - b.vx * REBOTE_LIVIA
   b.vz = 0 - b.vz * REBOTE_LIVIA
+  b.vy = b.vy > 0 ? 0 : b.vy
   b.chutadaEm = null
   l.defesas += 1
   l.ultimaDefesa = estado.tick
@@ -199,12 +218,13 @@ function chutar(estado: EstadoMundo) {
   const b = estado.bola
   const lado = l.ataca
   l.ataca = null
-  if (!lado || maiorEixo(b.x - l.x, b.z - l.z) > ALCANCE_IMPACTO_CHUTE) return
+  if (!lado || b.y > ALTURA_PE || maiorEixo(b.x - l.x, b.z - l.z) > ALCANCE_IMPACTO_CHUTE) return
   const { ux, uz } = rumoAoGol(estado, lado)
   b.vx = ux * VEL_CHUTE_LIVIA
   b.vz = uz * VEL_CHUTE_LIVIA
   b.autor = 'livia'
   b.chutadaEm = null
+  b.solta = TICKS_BOLA_SOLTA
   l.recarga = TICKS_RECARGA_LIVIA
 }
 
@@ -215,7 +235,7 @@ function jogar(estado: EstadoMundo, distanciaDaBola: number) {
   const b = estado.bola
   const lado = l.ataca ?? outro(golDaBola(estado))
   const { ux, uz } = rumoAoGol(estado, lado)
-  if (distanciaDaBola <= ALCANCE_TOQUE_LIVIA && l.recarga === 0) {
+  if (distanciaDaBola <= ALCANCE_TOQUE_LIVIA && b.y <= ALTURA_PE && l.recarga === 0) {
     l.ataca = lado
     if (abs(linhaDoGol(lado) - b.x) <= DIST_CHUTE_LIVIA) {
       l.chute = 1
@@ -227,6 +247,7 @@ function jogar(estado: EstadoMundo, distanciaDaBola: number) {
     b.vz = uz * VEL_LIVIA * FATOR_CONDUCAO
     b.autor = 'livia'
     b.chutadaEm = null
+    b.solta = TICKS_BOLA_SOLTA
   }
   l.modo = l.ataca ? 'conducao' : 'pressao'
   correr(estado, b.x - ux * RAIO_LIVIA, b.z - uz * RAIO_LIVIA, VEL_LIVIA)
@@ -289,8 +310,8 @@ export function passoLivia(estado: EstadoMundo): void {
 
   const naRua = estado.cena === 'rua'
   const dBola = maiorEixo(b.x - l.x, b.z - l.z)
-  const chute = chuteDoJogador(estado)
-  if (chute && l.recarga === 0 && dBola <= ALCANCE_DEFESA_LIVIA) {
+  const chute = chuteDoJogador(estado) && !vaiPorCima(estado)
+  if (chute && l.recarga === 0 && dBola <= ALCANCE_DEFESA_LIVIA && b.y <= ALTURA_DEFESA_LIVIA) {
     defender(estado)
     return
   }

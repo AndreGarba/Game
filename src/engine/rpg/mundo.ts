@@ -23,6 +23,7 @@ import {
   TICKS_RECARGA_SOCO,
   TICKS_SOCO,
   TICKS_SOCO_IMPACTO,
+  TICKS_CARGA_CHUTE,
   TICKS_CHUTE,
   TICKS_CHUTE_IMPACTO,
   TICKS_SUSTO_PATINETE,
@@ -41,7 +42,7 @@ export { faseDoTombo } from './tombo.ts'
 // no lugar. Só aritmética básica, como o motor do template: o mesmo log de entradas dá sempre o
 // mesmo mundo, em qualquer aparelho.
 
-export const ENTRADA_PARADA: Entrada = { dx: 0, dz: 0, correr: false, interagir: false, voltar: false, socar: false, chutar: false, clicarLivia: false }
+export const ENTRADA_PARADA: Entrada = { dx: 0, dz: 0, correr: false, interagir: false, voltar: false, socar: false, chutar: false, clicarLivia: false, segurarChute: false }
 
 // O elenco que não foi escolhido e está nesta cena, para entrar entre os figurantes.
 function elencoNaCena(elencoNoMapa: Record<string, IdCena>, cena: IdCena) {
@@ -75,6 +76,8 @@ export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PAD
       soco: 0,
       recargaSoco: 0,
       chute: 0,
+      carga: 0,
+      potencia: 0,
       fino: 0,
     },
     alvo: null,
@@ -385,6 +388,9 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
   // Conta em qualquer situação (caído, no diálogo, no quadro): são 4 s de jogo, não de andar.
   if (j.fino > 0) j.fino -= 1
 
+  // Caiu, abriu conversa ou quadro: a carga do chute se perde.
+  if (derrubado || estado.dialogo || estado.quadro) j.carga = 0
+
   if (derrubado) {
     passoTombo(estado)
   } else if (estado.quadro) {
@@ -409,13 +415,16 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
     passoSoco(estado)
   } else if (j.chute > 0) {
     passoChute(estado)
-  } else if (entrada.chutar && bolaAoAlcance(estado)) {
-    // Longe da bola, o R não faz nada (e o botão nem aparece).
+  } else if (j.carga > 0 && !entrada.segurarChute) {
+    // Soltou o R: chuta com a potência da carga.
+    j.potencia = Math.min(1, j.carga / TICKS_CARGA_CHUTE)
+    j.carga = 0
     mirarNaBola(estado)
     j.chute = 1
     j.andando = false
     j.correndo = false
   } else if (entrada.socar && j.recargaSoco === 0) {
+    j.carga = 0
     j.soco = 1
     j.recargaSoco = TICKS_RECARGA_SOCO
     j.andando = false
@@ -432,6 +441,10 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
       j.dirZ = dz
       j.fasePasso += j.correndo ? PASSO_CORRENDO : PASSO_ANDANDO
     }
+    // Carregando, continua andando e conduzindo. Longe da bola, o R não começa a carga (e o
+    // botão nem aparece).
+    if (j.carga > 0) j.carga = Math.min(TICKS_CARGA_CHUTE, j.carga + 1)
+    else if (entrada.chutar && bolaAoAlcance(estado)) j.carga = 1
     if (entrada.interagir) interagir(estado, cenaAtual(estado))
     else if (entrada.clicarLivia) conversarComLivia(estado)
   }

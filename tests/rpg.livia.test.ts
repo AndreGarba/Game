@@ -15,7 +15,7 @@ import {
 import { FALAS_LIVIA } from '../src/engine/rpg/livia.ts'
 import { criarMundo, passoMundo } from '../src/engine/rpg/mundo.ts'
 
-const PARADO: Entrada = { dx: 0, dz: 0, correr: false, interagir: false, voltar: false, socar: false, chutar: false, clicarLivia: false }
+const PARADO: Entrada = { dx: 0, dz: 0, correr: false, interagir: false, voltar: false, socar: false, chutar: false, clicarLivia: false, segurarChute: false }
 const CX = CAMPO.x + CAMPO.largura / 2
 const CZ = CAMPO.z + CAMPO.profundidade / 2
 const LINHA_DIREITA = CAMPO.x + CAMPO.largura

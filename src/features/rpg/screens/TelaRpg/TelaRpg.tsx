@@ -13,7 +13,7 @@ import { useVoltarNativoEmCamadas } from '../../../navegacao/useVoltarNativoEmCa
 import { CanetaBalancando } from '../../caneta/CanetaMounjaro.tsx'
 import { CartaoGirando, IconeCartao } from '../../cartao/CartaoUltrablue.tsx'
 import { criarRenderizador } from '../../cena3d/renderizador.ts'
-import { criarControladorRpg, type ControladorRpg } from '../../controladorRpg.ts'
+import { criarControladorRpg, potenciaDaCarga, type ControladorRpg } from '../../controladorRpg.ts'
 import { direcaoNoMundo } from '../../direcao.ts'
 import { ModalEntregas } from '../../entregas/ModalEntregas.tsx'
 import { TelaSelecao } from '../TelaSelecao/TelaSelecao.tsx'
@@ -41,6 +41,8 @@ interface Hud {
   concluidoEm: number | null
   // Bola ao alcance do chute: só então aparece o botão R.
   bolaPerto: boolean
+  // Potência do chute sendo carregado (R segurado), de 0 a 1 em passos de 1/20; 0 sem carga.
+  potencia: number
 }
 
 // Aviso da última revista: `chave` é o tick dela, para o React refazer a animação a cada achado.
@@ -76,6 +78,7 @@ function hudDe(e: EstadoMundo): Hud {
     achados: e.cartoes.achados,
     concluidoEm: e.cartoes.concluidoEm,
     bolaPerto: e.bola.aoAlcance,
+    potencia: potenciaDaCarga(e),
   }
 }
 
@@ -207,6 +210,15 @@ export function TelaRpg({ personagem }: { personagem: string }) {
   )
 
   const controles = useControlesRpg(fase === 'jogando', apertarA, apertarB, socar, abrirTroca, chutar)
+  // O toque no botão da bola segura o chute como o R: apertar enfileira o chute (que começa a
+  // carga) e soltar solta.
+  const chutarNoToque = useCallback(() => {
+    controles.chuteToque.current = true
+    chutar()
+  }, [controles, chutar])
+  const soltarChute = useCallback(() => {
+    controles.chuteToque.current = false
+  }, [controles])
   const temTeclado = useTemTeclado()
   const apertadas = useTeclasApertadas()
   const espaco = t('rpg.teclas.espaco')
@@ -239,6 +251,7 @@ export function TelaRpg({ personagem }: { personagem: string }) {
       desenhar: renderizador.desenhar,
       direcao: () => direcaoNoMundo(controles.direcao()),
       correndo: () => controles.correndo(),
+      segurandoChute: () => controles.segurandoChute(),
       personagem,
       aoMudarHud: (estado) => {
         const novo = hudDe(estado)
@@ -475,12 +488,22 @@ export function TelaRpg({ personagem }: { personagem: string }) {
               ligadosFora={apertadas.lados}
             />
           </div>
-          {hud.bolaPerto && !dialogo && (
+          {hud.potencia > 0 && (
+            <div className={`tela-rpg__potencia${hud.potencia >= 1 ? ' tela-rpg__potencia--maxima' : ''}`} style={{ '--potencia': hud.potencia } as CSSProperties} role="meter" aria-label={t('rpg.futebol.potencia')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(hud.potencia * 100)}>
+              <span className="tela-rpg__potencia-rotulo">{t('rpg.futebol.potencia')}</span>
+              <span className="tela-rpg__potencia-trilho" aria-hidden="true">
+                <span className="tela-rpg__potencia-barra" />
+              </span>
+              {hud.potencia >= 1 && <span className="tela-rpg__potencia-selo">{t('rpg.futebol.potenciaMaxima')}</span>}
+            </div>
+          )}
+          {(hud.bolaPerto || hud.potencia > 0) && !dialogo && (
             <div className="tela-rpg__chute">
               <BotaoToque
                 rotulo={<IconeBola />}
                 descricao={t('rpg.controles.chutar')}
-                aoApertar={chutar}
+                aoApertar={chutarNoToque}
+                aoSoltar={soltarChute}
                 variante="secundario"
                 teclas={teclasNoBotao('chute')}
                 apertadoFora={apertadas.comandos.has('chute')}

@@ -43,7 +43,9 @@ export function BotaoToque({ rotulo, descricao, aoApertar, aoSoltar, variante = 
       aria-keyshortcuts={atalhos}
       // Teclado e leitor de tela chegam pelo click; o toque já disparou no pointerdown.
       onClick={(e) => {
-        if (e.detail === 0) aoApertar()
+        if (e.detail !== 0) return
+        aoApertar()
+        aoSoltar?.()
       }}
       onPointerDown={(e) => {
         e.preventDefault()
