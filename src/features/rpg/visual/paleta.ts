@@ -275,10 +275,8 @@ export interface Aparencia {
   golaV?: string
   // Meião: cobre a canela da perna de bermuda (esta cor), até perto do joelho.
   meiao?: string
-  // Boneco de neve: troca o corpo inteiro por três bolas de neve, nariz de cenoura, olhos e
-  // botões de carvão e braços de galho. `cachecol`, se houver, vai no pescoço dele. Pele, cabelo,
-  // camisa, calça e sapato são ignorados.
-  bonecoDeNeve?: { neve: string; cenoura: string; carvao: string; galho: string }
+  // Cordão da bermuda: as duas pontas caindo na frente da cintura (esta cor).
+  cordao?: string
 }
 
 export const APARENCIAS: Record<string, Aparencia> = {
@@ -605,16 +603,24 @@ export const APARENCIAS: Record<string, Aparencia> = {
     bone: { cor: '#141416', aba: '#141416', marca: '#f2c230' },
     puffer: { cor: '#3a3d44', gomos: '#26282d', aberta: true, estampa: '#f2c230' },
   },
-  // Felipe Neves: sem foto; é um boneco de neve, com cachecol vermelho.
-  felipe: {
-    pele: '#f4f7fb',
-    cabelo: '#f4f7fb',
-    camisa: '#f4f7fb',
-    calca: '#f4f7fb',
-    sapato: '#f4f7fb',
+  // Filipe Neves (foto em media/referencias): boné escuro com um escudo pequeno (só cores),
+  // barba, regata preta, braços tatuados, bermuda de moletom bege com cordão, meia preta alta,
+  // tênis cinza e relógio.
+  filipe: {
+    pele: '#e2a983',
+    cabelo: '#2a1f18',
+    camisa: '#1a1a1d',
+    calca: '#b8ab92',
+    sapato: '#8d9096',
     detalhe: null,
-    cachecol: '#c8323c',
-    bonecoDeNeve: { neve: '#f4f7fb', cenoura: '#f07a1a', carvao: '#1c1c1e', galho: '#6b4a2b' },
+    regata: true,
+    tatuagem: '#2f3640',
+    barba: '#2a1f18',
+    bone: { cor: '#1f2533', aba: '#1f2533', marca: '#a8243a' },
+    bermuda: true,
+    cordao: '#3a3530',
+    meiao: '#141416',
+    relogio: '#202022',
   },
   figurante_1: { pele: '#f0c9a0', cabelo: '#3b2a1e', camisa: '#e0703a', calca: '#2f3b52', sapato: '#2a2a2a', detalhe: null },
   figurante_2: { pele: '#6b4430', cabelo: '#111111', camisa: '#f2f2f2', calca: '#4a4f57', sapato: '#1e1e1e', detalhe: null },
