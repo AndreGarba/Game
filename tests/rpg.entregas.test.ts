@@ -240,7 +240,6 @@ describe('slides da modal Entregas 2026', () => {
 
   it('a loja de veículos abre com os dois primeiros frames do Figma, na ordem do nome do arquivo', () => {
     expect(slidesDoQuadro('quadro_entregas_loja').slice(0, 2).map((s) => s.nome)).toEqual(['01-andrea-borba-gopan', '02-roman-financiamento-c2c'])
-    expect(slidesDoQuadro('quadro_entregas_feirao')).toEqual([])
   })
 
   it('o escritório do BTG tem os nove slides do Figma, na ordem da seção', () => {
@@ -291,6 +290,15 @@ describe('slides da modal Entregas 2026', () => {
       '04-whatsapp',
       '05-consignado-privado',
       '06-regulatorio',
+    ])
+  })
+
+  it('o feirão tem os quatro slides do Mobiauto no Figma, na ordem da seção', () => {
+    expect(slidesDoQuadro('quadro_entregas_feirao').map((s) => s.nome)).toEqual([
+      '01-leandro-pessoa-fisica',
+      '02-marcos-breno-integracoes-pj',
+      '03-elian-nascimento-mobigestor-pj',
+      '04-thais-diniz-pos-vendas-pj',
     ])
   })
 })

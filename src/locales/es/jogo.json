@@ -422,7 +422,13 @@
           }
         },
         "quadro_entregas_feirao": {
-          "local": "Feria Mobiauto"
+          "local": "Feria Mobiauto",
+          "slides": {
+            "01-leandro-pessoa-fisica": "Leandro, Persona Física: recorrido refactorizado del anunciante persona física, nuevo recorrido de simulación de financiamiento y nuevas páginas de servicio. Al lado, tres pantallas de Mobiauto en el celular: la simulación, el anuncio del vehículo y la Tabla Fipe.",
+            "02-marcos-breno-integracoes-pj": "Marcos Breno, Integraciones PJ: Studio 360 con IA, posventa, refactorización del Admin Mobiauto, agentes de IA de Mobigestor y mantenimiento de Torque DS. Al lado, Mobi Studio en un portátil, cambiando el escenario de la foto de un auto.",
+            "03-elian-nascimento-mobigestor-pj": "Elian Nascimento, Mobigestor PJ: C.O.A.F. dentro del pedido de venta, inicio de la refactorización de la app Mobigestor, nuevo kanban dinámico, agentes de IA y mejoras de Mobigestor. Al lado, las propuestas en el celular y la evaluación de riesgo del COAF en un portátil.",
+            "04-thais-diniz-pos-vendas-pj": "Thais Diniz, Posventa PJ: módulo de negociación, mejoras de la posventa, área del usuario y nuevo pedido de venta. Al lado, la lista de eventos de la posventa en un portátil."
+          }
         }
       },
       "carrossel": "carrusel",
