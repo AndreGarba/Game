@@ -422,7 +422,13 @@
           }
         },
         "quadro_entregas_feirao": {
-          "local": "Mobiauto car fair"
+          "local": "Mobiauto car fair",
+          "slides": {
+            "01-leandro-pessoa-fisica": "Leandro, Individuals: refactored journey for individual sellers, new financing simulation journey and new service pages. Beside it, three Mobiauto phone screens: the simulation, the vehicle listing and the Fipe price table.",
+            "02-marcos-breno-integracoes-pj": "Marcos Breno, Business Integrations: Studio 360 with AI, after-sales, Mobiauto Admin refactor, Mobigestor AI agents and Torque DS maintenance. Beside it, Mobi Studio on a laptop, changing the backdrop of a car photo.",
+            "03-elian-nascimento-mobigestor-pj": "Elian Nascimento, Mobigestor for Business: C.O.A.F. inside the sales order, start of the Mobigestor app refactor, new dynamic kanban, AI agents and Mobigestor improvements. Beside it, the proposals on a phone and the COAF risk screening on a laptop.",
+            "04-thais-diniz-pos-vendas-pj": "Thais Diniz, Business After-sales: negotiation module, after-sales improvements, user area and new sales order. Beside it, the after-sales event list on a laptop."
+          }
         }
       },
       "carrossel": "carousel",
