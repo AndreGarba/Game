@@ -266,13 +266,13 @@
       },
       "rogerio": {
         "nome": "Rogério",
-        "titulo": "Embaixador de IA",
-        "descricao": "Assumiu as jornadas mais complexas do ano, como a Portabilidade agnóstica. Leva IA para o processo de UX com um agente de kickoff. Entregou também a Anuência para Averbação."
+        "titulo": "Desbravador da Portabilidade",
+        "descricao": "Desbravou novas rotas da Portabilidade e evoluiu as jornadas de contratação do INSS. Entre anuências, desbloqueios e novas opções de crédito, sua missão é derrubar barreiras e abrir caminhos aos clientes."
       },
       "fernanda": {
         "nome": "Fernanda",
-        "titulo": "Dona do Consignado",
-        "descricao": "R$ 10,81 bi em produção no escopo de UX Consignado, 82,5% da vertical. Levou as jornadas para o White Label sem parar o app atual. Lidera Igor, Denise, Renan e Rogério."
+        "titulo": "Líder da Missão",
+        "descricao": "Conectou os desafios do Consignado à visão de UX, guiando o time em vários canais e produtos. Seu poder é tornar o complexo claro, dar protagonismo aos designers e levar a experiência às decisões do negócio."
       },
       "dea": {
         "nome": "Dea",
@@ -356,23 +356,23 @@
       },
       "igor": {
         "nome": "Igor",
-        "titulo": "Referência do Consignado",
-        "descricao": "Referência técnica de UX Consignado, com visão estratégica do negócio. Apoiou três onboardings no ano."
+        "titulo": "Arquiteto do White Label",
+        "descricao": "Reconstruiu as jornadas de contratação do Consignado, conectando INSS, Privado, FGTS e Convênios Públicos. Seu poder é unir produtos complexos numa só experiência, construindo as bases do novo Consignado."
       },
       "paraguay": {
         "nome": "Paraguay",
-        "titulo": "Designer do time",
-        "descricao": "Faz parte do time de design do banco."
+        "titulo": "Mestre das Missões",
+        "descricao": "Organizou e priorizou as demandas do time, transformando diferentes desafios em um plano de ação claro. Seu poder é manter as missões no caminho certo e criar as condições para que as entregas aconteçam."
       },
       "denise": {
         "nome": "Denise",
-        "titulo": "Voz do bot",
-        "descricao": "Única designer de bot e WhatsApp em Consignado e Veículos ao mesmo tempo. Empreendedora, cria jornadas do zero."
+        "titulo": "Estrategista da Retenção",
+        "descricao": "Comanda as jornadas de Consignado no WhatsApp, transformando conversas em caminhos simples para contratar. Entre Portabilidade, refinanciamentos e retenção, traduz operações complexas em experiências fluidas."
       },
       "renan_martins": {
         "nome": "Renan Martins",
-        "titulo": "Embaixador do Orquestra",
-        "descricao": "Chegou em abril e se integrou rápido ao time. Embaixador do Orquestra, o design system do banco, em Consignado."
+        "titulo": "Guardião da Formalização",
+        "descricao": "Fortaleceu as jornadas de Formalização Digital e a exibição do Seguro Prestamista. Criou protótipos estratégicos para decisões da liderança e defesas do Jurídico, trazendo clareza e segurança à contratação."
       },
       "filipe": {
         "nome": "Filipe Neves",
