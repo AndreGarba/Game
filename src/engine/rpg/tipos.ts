@@ -438,8 +438,9 @@ export interface Corrida {
   // Ordem de chegada (ids; o jogador é ID_JOGADOR_CORRIDA), e a classificação do jogador agora.
   chegadas: string[]
   posicao: number
-  // Classificação congelada no tick em que o jogador terminou (a tela mostra o pódio por ela);
-  // null até lá. Quem não tinha terminado entra pelo quanto andou.
+  // Classificação desde o tick em que o jogador terminou (a tela mostra o pódio por ela); null até
+  // lá. A posição do jogador não muda mais; quem ainda corre entra pelo quanto andou e sobe para a
+  // ordem de chegada quando cruza a linha.
   classificacaoFinal: string[] | null
 }
 

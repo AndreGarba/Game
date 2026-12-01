@@ -238,6 +238,8 @@ export const DIST_FREIO_PERTO = 3
 export const FATOR_FREIO_PERTO = 0.25
 export const MARGEM_DESVIO = 0.35
 export const LIMITE_LATERAL = 2.4
+// Raspão de lado num carro ou pedestre, até esta folga (m), não derruba do patinete.
+export const RASPAO_CORRIDA = 0.18
 export const VEL_VOLTA_LINHA = 0.01
 // Turbo do rival só com a pista livre por pelo menos isto à frente.
 export const RETA_PARA_TURBO = 15

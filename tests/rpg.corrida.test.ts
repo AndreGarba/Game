@@ -19,6 +19,7 @@ import { comecarCorrida } from '../src/engine/rpg/corrida.ts'
 import { sobrepoe } from '../src/engine/rpg/colisao.ts'
 import {
   FATOR_TURBO,
+  RAIO_JOGADOR,
   TICKS_INVULNERAVEL,
   TICKS_LARGADA,
   TICKS_RECARGA_TURBO,
@@ -49,7 +50,7 @@ function piloto(e: EstadoMundo): Entrada {
   const cp = PISTA[e.corrida!.jogador.proximo]!
   const dx = cp.cx - e.jogador.x
   const dz = cp.cz - e.jogador.z
-  return { ...PARADO, dx: dx > 0.4 ? 1 : dx < -0.4 ? -1 : 0, dz: dz > 0.4 ? 1 : dz < -0.4 ? -1 : 0, correr: true }
+  return { ...PARADO, dx: dx > 0.15 ? 1 : dx < -0.15 ? -1 : 0, dz: dz > 0.15 ? 1 : dz < -0.15 ? -1 : 0, correr: true }
 }
 
 function correrTudo(semente: number) {
@@ -187,6 +188,18 @@ describe('corrida de patinetes', () => {
     expect(c.jogador.proximo).toBe(2)
   })
 
+  it('raspão de lado num carro não derruba: a lataria só segura', () => {
+    const e = corridaLimpa()
+    const c = e.corrida!
+    // Carro parado na faixa de cima (z 11,6 a 13,4); o patinete passa colado, 0,1 m por dentro.
+    e.carros = [{ id: 0, faixa: 0, variante: 'azul', x: 34, xAnterior: 34, vel: 0, freando: false }]
+    e.jogador.x = 30
+    e.jogador.z = 13.4 + RAIO_JOGADOR - 0.1
+    for (let i = 0; i < 120; i++) passoMundo(e, { ...PARADO, dx: 1 })
+    expect(c.jogador.quedas).toBe(0)
+    expect(e.jogador.tombo).toBe(0)
+  })
+
   it('atropelar um pedestre derruba os dois', () => {
     const e = corridaLimpa()
     const c = e.corrida!
@@ -241,7 +254,7 @@ describe('corrida de patinetes', () => {
     }
   }, 60_000)
 
-  it('o jogador chegando: resultado congelado, confete na linha de chegada, e o A volta ao mapa', () => {
+  it('o jogador chegando: resultado, confete na linha de chegada, quem chega depois entra atrás, e o A volta ao mapa', () => {
     const e = corridaLimpa()
     const c = e.corrida!
     c.jogador.voltas = VOLTAS_CORRIDA - 1
@@ -254,9 +267,11 @@ describe('corrida de patinetes', () => {
     expect(c.classificacaoFinal![0]).toBe('jogador')
     expect(c.classificacaoFinal).toHaveLength(11)
     expect(e.festa).toMatchObject({ cena: 'rua', x: PISTA[0]!.cx, z: PISTA[0]!.cz })
-    const final = c.classificacaoFinal
-    for (let i = 0; i < 30; i++) passoMundo(e, PARADO)
-    expect(c.classificacaoFinal).toBe(final)
+    // Quem chega depois entra atrás do jogador, pela ordem de chegada.
+    for (let i = 0; i < 60 * 120 && c.chegadas.length < 11; i++) passoMundo(e, PARADO)
+    expect(c.chegadas).toHaveLength(11)
+    expect(c.classificacaoFinal).toEqual(c.chegadas)
+    expect(c.classificacaoFinal![0]).toBe('jogador')
     passoMundo(e, { ...PARADO, interagir: true })
     expect(e.corrida).toBeNull()
   })

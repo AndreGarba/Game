@@ -1,15 +1,15 @@
-/* Fim da corrida: cartão no alto da tela, sem véu, para o confete na linha de chegada continuar à
-   vista embaixo. Pódio com as cores de ouro, prata e bronze; a linha do jogador em destaque. */
+/* Fim da corrida: cartão na metade direita da tela, sem véu; a câmera põe a linha de chegada e o
+   confete na metade esquerda. Pódio com as cores de ouro, prata e bronze; o jogador em destaque. */
 .resultado-corrida {
   position: absolute;
-  top: calc(var(--espaco-4) + var(--safe-topo));
-  left: 50%;
+  top: 50%;
+  right: calc(var(--espaco-4) + var(--safe-direita));
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--espaco-2);
-  width: min(92%, var(--largura-resultado));
-  max-height: calc(100% - var(--espaco-8));
+  width: min(46%, var(--largura-resultado));
+  max-height: calc(100% - var(--espaco-8) * 2);
   overflow-y: auto;
   padding: var(--espaco-4) var(--espaco-6);
   border: var(--borda-hud) solid var(--cor-hud-moldura);
@@ -21,14 +21,14 @@
     var(--sombra-2);
   color: var(--cor-hud-texto);
   text-align: center;
-  transform: translateX(-50%);
+  transform: translateY(-50%);
   animation: resultado-corrida-entra 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
 }
 
 @keyframes resultado-corrida-entra {
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(calc(var(--espaco-8) * -1)) scale(0.85);
+    transform: translate(var(--espaco-8), -50%) scale(0.85);
   }
 }
 

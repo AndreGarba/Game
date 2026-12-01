@@ -745,7 +745,7 @@ describe('mundo do RPG', { timeout: 20_000 }, () => {
       const cp = PISTA[c.jogador.proximo]!
       const dx = cp.cx - e.jogador.x
       const dz = cp.cz - e.jogador.z
-      passoMundo(e, { ...PARADO, dx: dx > 0.4 ? 1 : dx < -0.4 ? -1 : 0, dz: dz > 0.4 ? 1 : dz < -0.4 ? -1 : 0, correr: true })
+      passoMundo(e, { ...PARADO, dx: dx > 0.15 ? 1 : dx < -0.15 ? -1 : 0, dz: dz > 0.15 ? 1 : dz < -0.15 ? -1 : 0, correr: true })
       if (e.tick % 600 === 0) marcos.push(resumo())
     }
     expect(c.fase).toBe('resultado')

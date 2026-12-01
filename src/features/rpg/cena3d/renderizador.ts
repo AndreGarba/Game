@@ -5,6 +5,7 @@ import {
   FAIXAS_CARROS,
   LARGURA_CARRO,
   MESA_DA_CANETA,
+  PISTA,
   TICKS_CAINDO,
   TICKS_LEVANTANDO,
   TICKS_NO_CHAO,
@@ -71,6 +72,7 @@ const SOMBRAS = true
 const DESCIDA_NO_DIALOGO = 1.4
 const ALTURA_VISIVEL_CORRIDA = 15
 const FRENTE_NA_CORRIDA = 2.5
+const LINHA_NO_RESULTADO = 3.2
 // Manifestante: braços para cima, segurando o cabo do cartaz acima da cabeça.
 const BRACO_NO_CARTAZ = -2.75
 // Balanço do cartaz (rad) e velocidade (rad/s); cada um num ritmo, pela fase do id.
@@ -377,6 +379,9 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     const folga = estado.dialogo ? DESCIDA_NO_DIALOGO : 0
     const frente = naCorrida && estado.corrida!.fase === 'correndo' ? FRENTE_NA_CORRIDA : 0
     const destino = new THREE.Vector3(x + folga + j.dirX * frente, 0, z + folga + j.dirZ * frente)
+    // No resultado, a câmera vai para a linha de chegada e a deixa na metade esquerda da tela
+    // (+x −z é a direita da tela): o pódio fica à direita e o confete à vista.
+    if (naCorrida && estado.corrida!.fase === 'resultado') destino.set(PISTA[0]!.cx + LINHA_NO_RESULTADO, 0, PISTA[0]!.cz - LINHA_NO_RESULTADO)
     if (trocou) alvoCamera.copy(destino)
     else alvoCamera.lerp(destino, Math.min(1, dt * 6))
     camera.position.copy(alvoCamera).add(DESLOCAMENTO_CAMERA)

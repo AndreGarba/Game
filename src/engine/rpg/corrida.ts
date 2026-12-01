@@ -1,6 +1,6 @@
 import { caixasDosCarros } from './carros.ts'
 import { CENAS, GRID, LUGAR_DO_JOGADOR_NO_GRID, PISTA } from './cenas.ts'
-import { bloqueios, livre, moverCaixa, sobrepoe } from './colisao.ts'
+import { bloqueios, livre, moverCaixa } from './colisao.ts'
 import {
   ACEL_PATINETE,
   COMPRIMENTO_CARRO,
@@ -14,6 +14,7 @@ import {
   MARGEM_DESVIO,
   RAIO_FIGURANTE,
   RAIO_JOGADOR,
+  RASPAO_CORRIDA,
   RETA_PARA_TURBO,
   RIVAIS_CORRIDA,
   TICKS_INVULNERAVEL,
@@ -175,16 +176,22 @@ function correndo(estado: EstadoMundo, f: Figurante): boolean {
   return f.elenco !== null && estado.corrida !== null && estado.corrida.rivais.some((r) => r.id === f.elenco)
 }
 
-// Em (x, z), encosta num carro ou num pedestre de pé? Devolve o pedestre (para derrubá-lo junto),
-// true para carro, null para nada.
-function batida(estado: EstadoMundo, caixas: Retangulo[], x: number, z: number): Figurante | true | null {
-  for (const r of caixas) if (sobrepoe(x, z, RAIO_JOGADOR, r)) return true
-  const alcance = RAIO_JOGADOR + RAIO_FIGURANTE
+// Em (x, z), indo no sentido (ux, uz), encosta num carro ou num pedestre de pé? Devolve o pedestre
+// (para derrubá-lo junto), true para carro, null para nada. Raspão de lado não derruba: andando reto,
+// a caixa do patinete é RASPAO_CORRIDA mais estreita na largura (a colisão normal segura o
+// encostado); de frente, conta a caixa inteira.
+function batida(estado: EstadoMundo, caixas: Retangulo[], x: number, z: number, ux: number, uz: number): Figurante | true | null {
+  const reto = ux === 0 || uz === 0
+  const hx = reto && ux === 0 ? RAIO_JOGADOR - RASPAO_CORRIDA : RAIO_JOGADOR
+  const hz = reto && uz === 0 ? RAIO_JOGADOR - RASPAO_CORRIDA : RAIO_JOGADOR
+  for (const r of caixas) if (x + hx > r.x && x - hx < r.x + r.largura && z + hz > r.z && z - hz < r.z + r.profundidade) return true
   for (const f of estado.figurantes) {
     if (f.tombo > 0 || correndo(estado, f)) continue
     const dx = f.x - x
     const dz = f.z - z
-    if (dx < alcance && -dx < alcance && dz < alcance && -dz < alcance) return f
+    const ax = hx + RAIO_FIGURANTE
+    const az = hz + RAIO_FIGURANTE
+    if (dx < ax && -dx < ax && dz < az && -dz < az) return f
   }
   return null
 }
@@ -253,7 +260,7 @@ function passoJogador(estado: EstadoMundo, c: Corrida, entrada: Entrada, caixas:
   const px = ux * c.vel
   const pz = uz * c.vel
   if (j.invulneravel === 0) {
-    const bateu = batida(estado, caixas, j.x + px, j.z + pz)
+    const bateu = batida(estado, caixas, j.x + px, j.z + pz, j.dirX, j.dirZ)
     if (bateu) {
       atropelarPedestre(bateu, ux, uz)
       caiu(p, j, ux, uz)
@@ -358,7 +365,7 @@ function passoRival(estado: EstadoMundo, c: Corrida, r: Rival, caixas: Retangulo
   const px = ux * r.vel - uz * desvio
   const pz = uz * r.vel + ux * desvio
   if (r.invulneravel === 0) {
-    const bateu = batida(estado, caixas, r.x + px, r.z + pz)
+    const bateu = batida(estado, caixas, r.x + px, r.z + pz, Math.abs(px) * 4 < Math.abs(pz) ? 0 : px, Math.abs(pz) * 4 < Math.abs(px) ? 0 : pz)
     if (bateu) {
       atropelarPedestre(bateu, ux, uz)
       caiu(r, r, ux, uz)
@@ -436,7 +443,10 @@ export function passoCorrida(estado: EstadoMundo, entrada: Entrada): void {
     }
   }
   for (const r of c.rivais) passoRival(estado, c, r, caixas)
-  if (c.fase === 'resultado') return
+  if (c.fase === 'resultado') {
+    c.classificacaoFinal = classificacao(estado)
+    return
+  }
   const ordem = classificacao(estado)
   c.posicao = ordem.indexOf(ID_JOGADOR_CORRIDA) + 1
   if (c.jogador.chegada !== null) {
