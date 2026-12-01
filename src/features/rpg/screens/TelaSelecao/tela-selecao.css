@@ -43,8 +43,9 @@
   align-items: flex-start;
   gap: var(--espaco-1);
   min-height: 0;
+  /* Embaixo, o mesmo respiro do palco: o bloco do escolhido termina na linha do Voltar. */
   padding: calc(var(--espaco-4) + var(--safe-topo)) calc(var(--espaco-6) + var(--safe-direita))
-    calc(var(--espaco-4) + var(--safe-base)) var(--espaco-4);
+    calc(var(--espaco-6) + var(--safe-base)) var(--espaco-4);
 }
 
 .texto-hud.tela-selecao__titulo {

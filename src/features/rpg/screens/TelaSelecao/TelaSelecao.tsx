@@ -188,7 +188,7 @@ export function TelaSelecao({ aoEscolher, troca }: PropsTelaSelecao) {
           <p className="tela-selecao__titulo-personagem">{textos[escolhido.id]?.titulo}</p>
           <p className="tela-selecao__descricao">{textos[escolhido.id]?.descricao}</p>
         </div>
-        <p className="tela-selecao__dica">{t(troca ? 'selecao.dicaTroca' : 'selecao.dica')}</p>
+        {troca && <p className="tela-selecao__dica">{t('selecao.dicaTroca')}</p>}
       </div>
     </div>
   )
