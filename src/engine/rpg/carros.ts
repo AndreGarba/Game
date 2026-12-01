@@ -16,7 +16,7 @@ import {
 } from './constantes.ts'
 import type { Carro, EstadoMundo, Retangulo } from './tipos.ts'
 
-// Carros da avenida. Moram no motor, como a bola: param por causa do jogador a cada tick, e o
+// Carros da avenida e da rua de baixo do quarteirão. Moram no motor, como a bola: param por causa do jogador a cada tick, e o
 // jogador bate neles, então o mesmo log de entradas precisa dar o mesmo trânsito. Não sorteiam
 // nada (não gastam o `estado.rng`) e é só `+ − × ÷`.
 //
@@ -34,6 +34,11 @@ const INICIAIS: { faixa: number; x: number; variante: string }[] = [
   { faixa: 1, x: 32, variante: 'azul' },
   { faixa: 1, x: 70, variante: 'amarelo' },
   { faixa: 1, x: -8, variante: 'verde' },
+  // Rua de baixo do quarteirão.
+  { faixa: 2, x: 30, variante: 'cinza' },
+  { faixa: 2, x: 78, variante: 'azul' },
+  { faixa: 3, x: 8, variante: 'vermelho' },
+  { faixa: 3, x: 56, variante: 'branco' },
 ]
 
 export function criarCarros(): Carro[] {
@@ -113,6 +118,8 @@ export function passoCarros(estado: EstadoMundo): void {
     if (naRua) {
       pesar(folgaAte(c, j.x, j.z, RAIO_JOGADOR), true)
       for (const f of estado.figurantes) pesar(folgaAte(c, f.x, f.z, RAIO_FIGURANTE))
+      // Os rivais da corrida também: de pé ou caídos no asfalto.
+      for (const r of estado.corrida?.rivais ?? []) pesar(folgaAte(c, r.x, r.z, RAIO_JOGADOR))
     }
     pesar(folgaAte(c, b.x, b.z, RAIO_BOLA))
     pesar(folgaAteCarros(c, estado.carros))
