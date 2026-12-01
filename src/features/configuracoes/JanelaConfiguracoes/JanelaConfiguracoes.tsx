@@ -23,16 +23,16 @@ export function JanelaConfiguracoes() {
 
   return (
     <div className="janela-configuracoes__veu" onClick={(e) => e.target === e.currentTarget && history.back()}>
-      <div className="janela-configuracoes" role="dialog" aria-modal="true" aria-labelledby="janela-configuracoes-titulo">
-        <h2 id="janela-configuracoes-titulo" className="janela-configuracoes__titulo">
+      <div className="painel-hud janela-configuracoes" role="dialog" aria-modal="true" aria-labelledby="janela-configuracoes-titulo">
+        <h2 id="janela-configuracoes-titulo" className="texto-hud janela-configuracoes__titulo">
           {t('configuracoes.titulo')}
         </h2>
-        <button className="botao botao--icone janela-configuracoes__fechar" onClick={() => history.back()} aria-label={t('configuracoes.fechar')}>
+        <button className="botao botao--hud botao--icone janela-configuracoes__fechar" onClick={() => history.back()} aria-label={t('configuracoes.fechar')}>
           <span aria-hidden="true">✕</span>
         </button>
 
         <div className="janela-configuracoes__opcao">
-          <span className="janela-configuracoes__rotulo" id="janela-configuracoes-musica">
+          <span className="texto-hud janela-configuracoes__rotulo" id="janela-configuracoes-musica">
             {t('configuracoes.musica')}
             <small>{t('configuracoes.musicaDetalhe')}</small>
           </span>

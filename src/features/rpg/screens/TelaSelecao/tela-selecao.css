@@ -43,23 +43,23 @@
   align-items: flex-start;
   gap: var(--espaco-1);
   min-height: 0;
+  /* Embaixo, o mesmo respiro do palco: o bloco do escolhido termina na linha do Voltar. */
   padding: calc(var(--espaco-4) + var(--safe-topo)) calc(var(--espaco-6) + var(--safe-direita))
-    calc(var(--espaco-4) + var(--safe-base)) var(--espaco-4);
+    calc(var(--espaco-6) + var(--safe-base)) var(--espaco-4);
 }
 
-.tela-selecao__titulo {
+.texto-hud.tela-selecao__titulo {
   margin: 0;
   font-size: var(--texto-4);
-  font-weight: 800;
-  color: var(--cor-home-texto-suave);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-hud-moldura);
 }
 
-.tela-selecao__nome {
+.texto-hud.tela-selecao__nome {
   margin: 0;
   font-size: var(--texto-5);
-  font-weight: 900;
-  line-height: 1;
-  color: var(--cor-logo-creme);
+  line-height: 1.1;
 }
 
 /* Bloco próprio com o título e o texto do escolhido, embaixo dos cards. */
@@ -69,16 +69,15 @@
   gap: var(--espaco-1);
   width: 100%;
   padding: var(--espaco-2) var(--espaco-4);
-  border: 3px solid var(--cor-selecao-card-borda);
-  border-radius: var(--raio-4);
-  background: var(--cor-selecao-card);
 }
 
 .tela-selecao__titulo-personagem {
   margin: 0;
+  font-family: var(--fonte-display);
   font-size: var(--texto-2);
-  font-weight: 800;
-  color: var(--cor-destaque);
+  font-weight: 900;
+  color: var(--cor-hud-moldura);
+  text-shadow: var(--sombra-texto-hud);
 }
 
 /* Até três linhas: o texto de cada pessoa tem limite de 210 caracteres (tests/rpg.elenco.test.ts),
@@ -93,7 +92,7 @@
   line-clamp: 3;
   font-size: var(--texto-1);
   line-height: 1.35;
-  color: var(--cor-selecao-texto);
+  color: var(--cor-hud-tecla);
 }
 
 /* Grade de `--colunas` (TelaSelecao.tsx) com a altura que sobra no painel. Se não couber, rola
@@ -113,18 +112,33 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--cor-selecao-card-borda) transparent;
+  scrollbar-color: var(--cor-hud-moldura-escura) transparent;
 }
 
 .tela-selecao__confirmar {
-  /* A coluna do boneco é estreita: o botão encolhe em vez de vazar para a borda, e com o nome
-     mais longo ("Jogar com Barranqueiro") o Voltar desce para a linha de baixo. */
+  /* A coluna do boneco é estreita: o botão encolhe em vez de vazar para a borda. */
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
   padding-inline: var(--espaco-3);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Voltar: só a seta, no canto de cima à esquerda, por cima do palco. Desenhado pode ser menor
+   que o dedo; a área de toque não. */
+.botao.tela-selecao__voltar {
+  position: absolute;
+  top: calc(var(--espaco-4) + var(--safe-topo));
+  left: calc(var(--espaco-4) + var(--safe-esquerda));
+  z-index: 1;
+  font-size: var(--texto-4);
+}
+
+.tela-selecao__voltar::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((var(--tamanho-botao-icone) - var(--toque-minimo)) / 2 - var(--borda-hud)));
 }
 
 .tela-selecao__botoes {
@@ -135,29 +149,54 @@
   gap: var(--espaco-2);
 }
 
+/* Card no painel do HUD, com moldura dourada escura e espessura embaixo; apertado, afunda. O
+   escolhido sobe um pouco e ganha o contorno azul. */
 .tela-selecao__card {
   display: flex;
   flex-direction: column;
   gap: var(--espaco-1);
   min-width: 0;
+  margin-bottom: var(--profundidade-botao);
   padding: var(--espaco-1);
-  border: 3px solid var(--cor-selecao-card-borda);
-  border-radius: var(--raio-4);
-  background: var(--cor-selecao-card);
-  color: inherit;
+  border: var(--borda-hud) solid var(--cor-hud-moldura-escura);
+  border-radius: var(--raio-2);
+  background: linear-gradient(var(--cor-hud-painel-topo), var(--cor-hud-painel-base));
+  box-shadow:
+    inset 0 var(--borda-hud) 0 var(--cor-hud-brilho),
+    0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno),
+    0 var(--profundidade-botao) 0 var(--cor-hud-contorno);
+  color: var(--cor-hud-texto);
   font: inherit;
+  font-family: var(--fonte-display);
+  text-shadow: var(--sombra-texto-hud);
   cursor: pointer;
-  transition: transform 0.15s ease-out, border-color 0.15s;
+  transition:
+    transform 0.15s ease-out,
+    border-color 0.15s,
+    box-shadow 0.05s ease-out;
 }
 
 .tela-selecao__card--escolhido {
-  border-color: var(--cor-destaque);
+  border-color: var(--cor-selecao-escolhido);
+  box-shadow:
+    inset 0 var(--borda-hud) 0 var(--cor-hud-brilho),
+    0 0 0 var(--borda-hud) var(--cor-selecao-escolhido),
+    0 var(--profundidade-botao) 0 var(--cor-hud-contorno);
   transform: translateY(calc(var(--espaco-1) * -1));
 }
 
+.tela-selecao__card:active {
+  transform: translateY(var(--profundidade-botao));
+  box-shadow: 0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno);
+}
+
+.tela-selecao__card--escolhido:active {
+  box-shadow: 0 0 0 var(--borda-hud) var(--cor-selecao-escolhido);
+}
+
 .tela-selecao__card:focus-visible {
-  outline: 3px solid var(--cor-logo-creme);
-  outline-offset: 2px;
+  outline: var(--borda-hud) solid var(--cor-hud-texto);
+  outline-offset: var(--borda-hud);
 }
 
 .tela-selecao__retrato {
@@ -166,7 +205,7 @@
   /* Mais largo que alto: a terceira linha da grade aparece pela metade e mostra que a grade rola.
      O retrato 4 : 5 é cortado no centro. */
   aspect-ratio: 4 / 3;
-  border-radius: var(--raio-2);
+  border-radius: calc(var(--raio-2) / 2);
   background: var(--cor-selecao-card) var(--imagem, none) center / cover no-repeat;
 }
 
@@ -186,6 +225,8 @@
 
 .tela-selecao__dica {
   margin: var(--espaco-2) 0 0;
+  font-family: var(--fonte-display);
   font-size: var(--texto-1);
-  color: var(--cor-home-texto-suave);
+  font-weight: 800;
+  color: var(--cor-hud-tecla-lado);
 }

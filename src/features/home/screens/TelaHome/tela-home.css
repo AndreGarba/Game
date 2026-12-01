@@ -13,7 +13,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--espaco-3);
+  gap: var(--espaco-6);
   height: 100%;
   text-align: center;
 }
@@ -23,32 +23,11 @@
   line-height: 0;
 }
 
-/* O teto em cqh guarda espaço para o botão e a dica embaixo do logo. */
+/* O teto em cqh guarda espaço para o botão embaixo do logo. */
 .tela-home__logo {
   display: block;
   width: auto;
   height: min(var(--altura-logo-home), 60cqh);
-}
-
-/* Classe dupla: o .botao do global.css carrega depois desta folha e venceria no empate. */
-.botao.tela-home__jogar {
-  border-color: var(--cor-logo-ouro);
-  background: var(--cor-logo-creme);
-  color: var(--cor-logo-petroleo);
-}
-
-.botao.tela-home__jogar:hover:not(:disabled) {
-  background: var(--cor-logo-creme-claro);
-}
-
-.botao.tela-home__jogar:active:not(:disabled) {
-  background: var(--cor-logo-creme-escuro);
-}
-
-.tela-home__dica {
-  margin: 0;
-  font-size: var(--texto-2);
-  color: var(--cor-home-texto-suave);
 }
 
 .tela-home__icones {

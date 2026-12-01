@@ -600,6 +600,47 @@
   color: var(--cor-texto-suave);
 }
 
+/* Menu da pausa no painel do HUD, na escala das telas (fora de .tela-rpg__hud). Classe dupla
+   para vencer o fundo branco e a sombra do .tela-rpg__cartao. */
+.painel-hud.tela-rpg__pausa-menu {
+  gap: var(--espaco-4);
+  padding: var(--espaco-6);
+  background: linear-gradient(var(--cor-hud-painel-topo), var(--cor-hud-painel-base));
+  box-shadow:
+    inset 0 var(--borda-hud) 0 var(--cor-hud-brilho),
+    inset 0 calc(var(--borda-hud) * -2) 0 var(--cor-hud-sombra-interna),
+    0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno),
+    var(--sombra-hud);
+}
+
+.tela-rpg__pausa-menu .tela-rpg__titulo {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-hud-moldura);
+}
+
+.tela-rpg__pausa-menu .tela-rpg__dica {
+  font-family: var(--fonte-display);
+  font-weight: 800;
+  color: var(--cor-hud-tecla);
+}
+
+/* Continuar e Menu lado a lado, do mesmo tamanho, com um respiro a mais acima deles. */
+/* Com três botões na fileira, o cartão alarga para "Sair da corrida" caber sem espremer os outros. */
+.tela-rpg__pausa-menu--corrida {
+  width: min(100%, var(--largura-cartao-largo));
+}
+
+/* Colunas iguais para quantos botões houver: na corrida, o "Sair da corrida" entra no meio. */
+.tela-rpg__pausa-botoes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--espaco-3);
+  width: 100%;
+  margin-top: var(--espaco-2);
+}
+
 /* Aviso de cartão achado: no meio, logo abaixo da fileira de cima, baixo o bastante para não
    tampar o cartão 3D que sobe do esconderijo (ele sai perto do meio da tela, onde a câmera põe o
    jogador). Raios dourados girando atrás do cartão. */

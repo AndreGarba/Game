@@ -723,29 +723,24 @@ export function TelaRpg({ personagem }: { personagem: string }) {
 
       {fase === 'pausado' && (
         <div className="tela-rpg__veu">
-          <div className="tela-rpg__cartao" role="dialog" aria-modal="true" aria-labelledby="tela-rpg-pausa">
-            <h2 id="tela-rpg-pausa" className="tela-rpg__titulo">
+          <div className={`painel-hud tela-rpg__cartao tela-rpg__pausa-menu${corrida ? ' tela-rpg__pausa-menu--corrida' : ''}`} role="dialog" aria-modal="true" aria-labelledby="tela-rpg-pausa">
+            <h2 id="tela-rpg-pausa" className="texto-hud tela-rpg__titulo">
               {t('pausa.titulo')}
             </h2>
-            {corrida ? (
-              <p className="tela-rpg__dica">{t('rpg.corrida.dica')}</p>
-            ) : (
-              <>
-                <p className="tela-rpg__dica">{t('rpg.cartoes.dica', { total: TOTAL_CARTOES })}</p>
-                <p className="tela-rpg__dica">{t('home.comoJogar')}</p>
-              </>
-            )}
-            <button className="botao botao--primario" onClick={continuar} autoFocus>
-              {t('continuar')}
-            </button>
-            {corrida && (
-              <button className="botao" onClick={sairDaCorrida}>
-                {t('rpg.corrida.sair')}
+            <p className="tela-rpg__dica">{t('rpg.cartoes.dica', { total: TOTAL_CARTOES })}</p>
+            <div className="tela-rpg__pausa-botoes">
+              <button className="botao botao--hud botao--primario" onClick={continuar} autoFocus>
+                {t('continuar')}
               </button>
-            )}
-            <button className="botao" onClick={() => history.back()}>
-              {t('menu')}
-            </button>
+              {corrida && (
+                <button className="botao botao--hud" onClick={sairDaCorrida}>
+                  {t('rpg.corrida.sair')}
+                </button>
+              )}
+              <button className="botao botao--hud" onClick={() => history.back()}>
+                {t('menu')}
+              </button>
+            </div>
           </div>
         </div>
       )}

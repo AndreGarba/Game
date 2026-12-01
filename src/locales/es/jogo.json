@@ -6,7 +6,6 @@
   "home": {
     "jogar": "Jugar",
     "carregando": "Cargando… {{porcento}}%",
-    "comoJogar": "Flechas/WASD caminan · Shift corre · A (Espacio, E) interactúa · F/J golpea · B (Esc, Q) vuelve",
     "configuracoes": "Ajustes"
   },
   "configuracoes": {
@@ -268,13 +267,13 @@
       },
       "rogerio": {
         "nome": "Rogério",
-        "titulo": "Embajador de IA",
-        "descricao": "Asumió los recorridos más complejos del año, como la Portabilidad agnóstica. Lleva IA al proceso de UX con un agente de kickoff. Entregó también la Anuencia para Averbación."
+        "titulo": "Pionero de la Portabilidad",
+        "descricao": "Abrió nuevas rutas de la Portabilidad y evolucionó los journeys de contratación del INSS. Entre anuencias, desbloqueos y nuevas opciones de crédito, su misión es derribar barreras y abrir caminos."
       },
       "fernanda": {
         "nome": "Fernanda",
-        "titulo": "Dueña del Consignado",
-        "descricao": "R$ 10,81 mil M en producción en UX de Consignado, el 82,5% de la vertical. Llevó los recorridos al White Label sin detener la app actual. Lidera a Igor, Denise, Renan y Rogério."
+        "titulo": "Líder de la Misión",
+        "descricao": "Conectó los desafíos del Consignado con la visión de UX, guiando al equipo en varios canales y productos. Su poder: aclarar lo complejo, dar protagonismo a los diseñadores y llevar la experiencia al negocio."
       },
       "dea": {
         "nome": "Dea",
@@ -358,23 +357,23 @@
       },
       "igor": {
         "nome": "Igor",
-        "titulo": "Referente del Consignado",
-        "descricao": "Referente técnico de UX Consignado, con visión estratégica del negocio. Apoyó tres onboardings en el año."
+        "titulo": "Arquitecto del White Label",
+        "descricao": "Reconstruyó los journeys de contratación del Consignado, conectando INSS, Privado, FGTS y Convenios Públicos. Su poder es unir productos complejos en una sola experiencia: las bases del nuevo Consignado."
       },
       "paraguay": {
         "nome": "Paraguay",
-        "titulo": "Diseñador del equipo",
-        "descricao": "Forma parte del equipo de diseño del banco."
+        "titulo": "Maestro de las Misiones",
+        "descricao": "Organizó y priorizó las demandas del equipo, convirtiendo distintos desafíos en un plan de acción claro. Su poder es mantener las misiones en el camino y crear las condiciones para que las entregas sucedan."
       },
       "denise": {
         "nome": "Denise",
-        "titulo": "Voz del bot",
-        "descricao": "Única diseñadora de bot y WhatsApp en Consignado y Vehículos al mismo tiempo. Emprendedora, crea journeys desde cero."
+        "titulo": "Estratega de la Retención",
+        "descricao": "Comanda los journeys de Consignado en WhatsApp, convirtiendo conversaciones en caminos simples para contratar. Entre portabilidad, refinanciamientos y retención, vuelve fluidas operaciones complejas."
       },
       "renan_martins": {
         "nome": "Renan Martins",
-        "titulo": "Embajador de Orquestra",
-        "descricao": "Llegó en abril y se integró rápido al equipo. Embajador de Orquestra, el design system del banco, en Consignado."
+        "titulo": "Guardián de la Formalización",
+        "descricao": "Fortaleció los journeys de Formalización Digital y la exhibición del Seguro Prestamista. Creó prototipos estratégicos para decisiones del liderazgo y defensas del Jurídico, con claridad y seguridad."
       },
       "filipe": {
         "nome": "Filipe Neves",
@@ -473,18 +472,14 @@
       "voce": "Tú",
       "semTempo": "—",
       "continuar": "Volver a explorar",
-      "sair": "Salir de la carrera",
-      "dica": "Tres vueltas a la manzana. Esquiva los coches y a quien cruza la calle; » (Shift) activa el turbo, que se recarga en 15 s."
+      "sair": "Salir de la carrera"
     }
   },
   "selecao": {
     "titulo": "Elige tu personaje",
-    "confirmar": "Jugar con {{nome}}",
+    "confirmar": "Seleccionar",
     "voltar": "Volver",
-    "dica": "Flechas o toque para elegir, A o Enter para jugar. Quien no elijas camina por el mapa.",
     "tituloTroca": "Cambiar de personaje",
-    "trocarPara": "Cambiar a {{nome}}",
-    "continuarCom": "Seguir con {{nome}}",
     "dicaTroca": "Sigues en el mismo lugar, con las tarjetas y el tiempo. Quien sale camina por el mapa donde estaba quien entra."
   }
 }
