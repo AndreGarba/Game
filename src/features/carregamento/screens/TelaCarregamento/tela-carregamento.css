@@ -32,20 +32,6 @@
   max-height: min(var(--altura-logo-carregamento), 40cqh);
 }
 
-/* Só o nome da marca, escrito, enquanto o arquivo oficial não está no slot. */
-.tela-carregamento__logo-provisorio {
-  display: inline-block;
-  padding: var(--espaco-3) var(--espaco-6);
-  border: var(--borda-hud) dashed var(--cor-carregamento-provisorio);
-  border-radius: var(--raio-2);
-  color: var(--cor-hud-texto);
-  font-family: var(--fonte-display);
-  font-size: var(--texto-6);
-  font-weight: 900;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
 .tela-carregamento__barra {
   position: relative;
   width: min(var(--largura-barra-carregamento), 70cqw);

@@ -245,11 +245,17 @@ Os quatro slides do feirão somam 1,7 MB (de 367 a 537 KB cada).
 
 Fora de `src/features/rpg/arte/`: a tela de carregamento abre antes do jogo. **Não desenhe no
 ChatGPT:** é a marca do BTG Pactual, e entra só o arquivo oficial (manual de marca ou time de
-brand), sem redesenho. Sem o arquivo, a tela escreve "BTG Pactual" numa moldura tracejada, como
-provisório. **Hoje o slot está vazio**: o repositório, a store e o Figma não tinham o logo.
+brand), sem redesenho. Original em `media/referencias/logo-btg-pactual.png` na store, convertido
+para WebP sem perda (22 KB → 9,6 KB, pixel a pixel igual).
 
 | Arquivo | O quê | Proporção | Tamanho | Formato |
 | --- | --- | --- | --- | --- |
+| `logo-btg-pactual.webp` | Logo oficial do BTG Pactual, **branco** com fundo transparente (a tela é cinza-escuro quase preto), centralizado acima da barra | 1232 : 481 (~2,56 : 1; não é esticado) | 1232 × 481; até 520 × 180 px na tela de referência | WebP sem perda, com transparência |
+
+A tela importa o arquivo direto: trocar o logo é substituir o arquivo com o mesmo nome. Logo
+noutra proporção ou formato muda também o `width`/`height` e o import em `TelaCarregamento.tsx`.
+
+--- | --- | --- | --- | --- |
 | `logo-btg-pactual` | Logo oficial do BTG Pactual na versão para **fundo escuro** (a tela é cinza-escuro quase preto), centralizado acima da barra | a do arquivo oficial (não é esticado) | até 520 × 180 px na tela de referência; SVG, ou PNG/WebP com ~1040 px de largura | **SVG** (preferido), `.webp` ou `.png`, com transparência |
 
 Se houver mais de um, vale o `.svg`, depois o `.webp`, depois o `.png`.

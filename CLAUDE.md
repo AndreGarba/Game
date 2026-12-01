@@ -60,7 +60,7 @@ src/
 ├─ engine/          motor do jogo — puro, determinístico (ver "Motor do jogo"); engine/rpg/ é o mundo do RPG
 ├─ data/            ranking (Supabase), id do jogador, recorde, preferências
 ├─ features/
-│  ├─ carregamento/ primeira tela: logo do BTG Pactual (slot de arte) e barra da carga da arte
+│  ├─ carregamento/ primeira tela: logo do BTG Pactual e barra da carga da arte
 │  ├─ orientacao/   pedido de girar o celular (Lottie)
 │  ├─ home/         tela inicial (Jogar, configurações, ranking)
 │  ├─ rpg/          RPG isométrico: TelaSelecao, TelaRpg, controlador, controles, cena 3D, paleta e slots de arte
@@ -585,9 +585,9 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   `TelaCarregamento` (`src/features/carregamento/screens/`), que mostra o logo do BTG Pactual e,
   embaixo, uma barra com o progresso real dela (`useCargaDaArte`) e só segue para a home com
   `liberada` (depois de 15 s libera de qualquer jeito e o canvas desenha o vetor de reserva). A
-  home continua conferindo `liberada` no Jogar. O logo é um slot (`logo-btg-pactual` em
-  `src/features/carregamento/arte/`, `docs/ASSETS.md` seção 8): só o arquivo oficial da marca,
-  nunca redesenhado; sem ele, a tela escreve o nome como provisório. A antiga abertura animada da
+  home continua conferindo `liberada` no Jogar. O logo é o arquivo oficial da marca, branco com
+  fundo transparente (`src/features/carregamento/arte/logo-btg-pactual.webp`, `docs/ASSETS.md`
+  seção 8), nunca redesenhado. A antiga abertura animada da
   GAS Games saiu do jogo. A splash da casca Android ainda usa a cor clara dela (`#F8F7FA` em
   `res/values/cores.xml`): trocar pela do carregamento é versão nova da casca. Motivo: um `<img>` só é decodificado no
   primeiro `drawImage`, dentro do quadro. Medido no desktop: até 22 ms por imagem (um quadro tem

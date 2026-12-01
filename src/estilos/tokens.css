@@ -14,8 +14,6 @@
   --cor-veu: rgba(15, 23, 42, 0.45);
   /* Faixas em volta da moldura 16:9, onde a janela sobra. */
   --cor-faixa-moldura: #000000;
-  /* Borda tracejada do nome da marca enquanto o logo oficial não está no slot. */
-  --cor-carregamento-provisorio: rgba(255, 255, 255, 0.45);
   /* Home: fundo escuro e o botão Jogar com as cores tiradas do logo Distrito UX (creme das
      letras, contorno dourado, sombra verde-petróleo). */
   --cor-home-fundo-topo: #2b2f33;

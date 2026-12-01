@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCargaDaArte } from '../../../jogo/useCargaDaArte.ts'
-import { urlDoLogoBtg } from '../../logoBtg.ts'
+import logo from '../../arte/logo-btg-pactual.webp'
 import './tela-carregamento.css'
 
 // A barra cheia fica um instante na tela: com a arte já no cache, ir direto para a home seria um
@@ -30,11 +30,7 @@ export function TelaCarregamento({ aoTerminar }: { aoTerminar: () => void }) {
     <div className="tela-carregamento">
       <div className="tela-carregamento__centro">
         <h1 className="tela-carregamento__marca">
-          {urlDoLogoBtg ? (
-            <img className="tela-carregamento__logo" src={urlDoLogoBtg} alt={t('carregamento.logo')} decoding="async" />
-          ) : (
-            <span className="tela-carregamento__logo-provisorio">{t('carregamento.marca')}</span>
-          )}
+          <img className="tela-carregamento__logo" src={logo} alt={t('carregamento.logo')} width={1232} height={481} />
         </h1>
         <div
           className="tela-carregamento__barra"

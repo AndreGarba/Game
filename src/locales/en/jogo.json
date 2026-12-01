@@ -21,7 +21,6 @@
     "continuarEmPe": "Play upright"
   },
   "carregamento": {
-    "marca": "BTG Pactual",
     "logo": "BTG Pactual logo",
     "carregando": "Loading… {{porcento}}%"
   },

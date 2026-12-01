@@ -81,7 +81,7 @@ npm run sim:partidas -- --partidas 30 --minutos 5
 Para conferir se sobrou algo: `git grep -n -i -E "game-template|game template|com\.example\.game|GameTemplate"`.
 
 A tela de carregamento (`src/features/carregamento/`) mostra o logo do BTG Pactual: jogo de outra
-marca troca o arquivo do slot (`docs/ASSETS.md`, seção 8) e o nome em `carregamento.marca`.
+marca troca o arquivo `arte/logo-btg-pactual.webp` (`docs/ASSETS.md`, seção 8).
 
 ## Estrutura
 
