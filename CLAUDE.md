@@ -179,6 +179,15 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
  `--botao-acao-minimo`…), porque no celular deitado `--px` é ~0,54. O botão desenhado pode ser
  menor que o dedo, mas a área de toque não: um `::after` invisível cresce até `--toque-minimo`
  (44 px), descontada a borda.
+ **As telas fora do jogo usam o mesmo visual, na escala normal**: a home (o Jogar e a dica num
+ painel embaixo do logo, e o ⚙), a janela de configurações (com o switch: trilho afundado e pino
+ claro com espessura, que afunda ao apertar), a seleção de personagens e o menu da pausa. Peças
+ compartilhadas em `global.css`: `.painel-hud` (o painel), `.texto-hud` (fonte display com
+ contorno) e o modificador `.botao--hud` do `.botao` (secundário no painel, `--primario` laranja;
+ espessura de `--profundidade-botao` que some no `:active`). Tudo com os tokens `--cor-hud-*`; a
+ escala reduzida continua só dentro de `.tela-rpg__hud`. A folha da tela pode carregar antes ou
+ depois do `global.css` (o RPG é chunk à parte), então override de cor ou fundo dessas peças
+ usa classe dupla (`.texto-hud.tela-home__dica`).
 - **Elenco jogável** (`ELENCO` em `src/engine/rpg/elenco.ts`): depois do Jogar, a `TelaSelecao`
   (`src/features/rpg/screens/TelaSelecao/`) mostra um card por personagem e o escolhido em 3D num
   palco (`cena3d/vitrine.ts`); o id vai para `criarMundo(semente, personagem)` e fica em
@@ -215,7 +224,11 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   `Aparencia`), `rpg.elenco.<id>.nome`, `.titulo` e `.descricao`
   nos três idiomas e, se quiser, um retrato em `arte/retratos/<id>` (sem ele, o card mostra um
   retrato desenhado em 3D). O card mostra só o nome; o título e a descrição ficam no bloco do
-  escolhido, embaixo dos cards. **Os cards são uma grade de `COLUNAS` (9) por linha**
+  escolhido, embaixo dos cards. **A grade abre com Rici, Garba, Fernanda e Fábio**, e os outros
+  seguem a ordem do `ELENCO` (`ELENCO_NA_SELECAO` em `src/features/rpg/ordemDaSelecao.ts`). A
+  ordem é só de exibição: mudar a do `ELENCO` mudaria o sorteio de onde cada um anda e o golden
+  master. O card escolhido sobe um pouco e ganha contorno azul (`--cor-selecao-escolhido`).
+  **Os cards são uma grade de `COLUNAS` (9) por linha**
   (`TelaSelecao.tsx`), nos dois terços da direita da tela: ← → andam um card, ↑ ↓ andam uma linha
   (com volta), e o toque escolhe. Com 25 pessoas (cabem 27), as três linhas cabem sem rolar; se a grade
   passar da altura, ela rola na vertical (toque arrasta) e o teclado traz o escolhido para a vista,

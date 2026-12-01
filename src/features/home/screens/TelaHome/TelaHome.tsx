@@ -49,15 +49,17 @@ export function TelaHome({ aoJogar }: { aoJogar: () => void }) {
         <h1 className="tela-home__titulo">
           <img className="tela-home__logo" src={logo} alt={t('titulo')} width={898} height={800} decoding="async" />
         </h1>
-        <button className="botao botao--grande tela-home__jogar" onClick={aoJogar} disabled={!podeJogar}>
-          {podeJogar ? t('home.jogar') : t('home.carregando', { porcento: Math.round(carga.progresso * 100) })}
-        </button>
-        <p className="tela-home__dica">{t('home.comoJogar')}</p>
+        <div className="painel-hud tela-home__menu">
+          <button className="botao botao--hud botao--primario botao--grande tela-home__jogar" onClick={aoJogar} disabled={!podeJogar}>
+            {podeJogar ? t('home.jogar') : t('home.carregando', { porcento: Math.round(carga.progresso * 100) })}
+          </button>
+          <p className="texto-hud tela-home__dica">{t('home.comoJogar')}</p>
+        </div>
       </div>
       <div className="tela-home__icones">
         <button
           ref={botaoConfiguracoesRef}
-          className="botao botao--icone"
+          className="botao botao--hud botao--icone"
           onClick={() => setConfiguracoesAbertas(true)}
           aria-label={t('home.configuracoes')}
           aria-haspopup="dialog"
@@ -66,7 +68,7 @@ export function TelaHome({ aoJogar }: { aoJogar: () => void }) {
         </button>
         {RANKING_NA_HOME && (
           <button
-            className="botao botao--icone"
+            className="botao botao--hud botao--icone"
             onClick={() => (rankingAberto ? history.back() : setRankingAberto(true))}
             aria-label={t('ranking.titulo')}
             aria-expanded={rankingAberto}

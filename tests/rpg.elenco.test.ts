@@ -5,6 +5,7 @@ import { CENAS, type Entrada, type EstadoMundo, type IdCena } from '../src/engin
 import { CENAS_DO_ELENCO, ELENCO, PERSONAGEM_PADRAO } from '../src/engine/rpg/elenco.ts'
 import { TICKS_SOCO_IMPACTO } from '../src/engine/rpg/constantes.ts'
 import { criarMundo, passoMundo } from '../src/engine/rpg/mundo.ts'
+import { ELENCO_NA_SELECAO } from '../src/features/rpg/ordemDaSelecao.ts'
 import { APARENCIAS } from '../src/features/rpg/visual/paleta.ts'
 import en from '../src/locales/en/jogo.json'
 import es from '../src/locales/es/jogo.json'
@@ -120,5 +121,19 @@ describe('elenco jogável', () => {
     passoMundo(e, { ...PARADO, socar: true })
     for (let t = 1; t < TICKS_SOCO_IMPACTO; t++) passoMundo(e, PARADO)
     expect(g.tombo).toBe(1)
+  })
+})
+
+describe('ordem da seleção', () => {
+  it('abre com Rici, Garba, Fernanda e Fábio e segue a ordem do ELENCO, sem perder ninguém', () => {
+    const ids = ELENCO_NA_SELECAO.map((p) => p.id)
+    expect(ids.slice(0, 4)).toEqual(['rici', 'garba', 'fernanda', 'fabio'])
+    const resto = ELENCO.map((p) => p.id).filter((id) => !ids.slice(0, 4).includes(id))
+    expect(ids.slice(4)).toEqual(resto)
+    expect(ids).toHaveLength(ELENCO.length)
+  })
+
+  it('não mexe na ordem do motor', () => {
+    expect(ELENCO.slice(0, 4).map((p) => p.id)).toEqual(['rici', 'garba', 'rogerio', 'fernanda'])
   })
 })
