@@ -110,7 +110,7 @@ function soltar(atual: Tocando, ctx: AudioContext) {
   atual.fonte.stop(agora + TROCA_S + 0.05)
 }
 
-/** Troca a trilha de fundo, com fade. `null` para a música (a abertura tem som próprio). */
+/** Troca a trilha de fundo, com fade. `null` para a música. */
 export function tocarTrilha(nome: NomeTrilha | null) {
   pedida = nome
   const ctx = obterContextoAudio()

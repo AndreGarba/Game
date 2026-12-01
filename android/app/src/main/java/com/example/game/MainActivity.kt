@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
             domStorageEnabled = true
             @Suppress("DEPRECATION")
             databaseEnabled = true
-            // A abertura da GAS Games toca som antes do primeiro toque.
+            // A música da home toca antes do primeiro toque.
             mediaPlaybackRequiresUserGesture = false
             // O site vem por https; nada de file:// nem content:// dentro da WebView.
             allowFileAccess = false

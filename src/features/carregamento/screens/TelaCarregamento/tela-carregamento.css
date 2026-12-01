@@ -1,0 +1,88 @@
+/* Carregamento: logo do BTG Pactual e, embaixo, a barra no painel do HUD (degradê escuro e
+   moldura dourada), sobre o fundo escuro da home. */
+.tela-carregamento {
+  container-type: size;
+  position: relative;
+  height: var(--altura-tela, 100svh);
+  padding: calc(var(--espaco-4) + var(--safe-topo)) calc(var(--espaco-4) + var(--safe-direita))
+    calc(var(--espaco-4) + var(--safe-base)) calc(var(--espaco-4) + var(--safe-esquerda));
+  background: linear-gradient(var(--cor-home-fundo-topo), var(--cor-home-fundo-base));
+}
+
+.tela-carregamento__centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-6);
+  height: 100%;
+  text-align: center;
+}
+
+.tela-carregamento__marca {
+  margin: 0;
+  line-height: 0;
+}
+
+.tela-carregamento__logo {
+  display: block;
+  width: auto;
+  max-width: min(var(--largura-logo-carregamento), 80cqw);
+  height: auto;
+  max-height: min(var(--altura-logo-carregamento), 40cqh);
+}
+
+/* Só o nome da marca, escrito, enquanto o arquivo oficial não está no slot. */
+.tela-carregamento__logo-provisorio {
+  display: inline-block;
+  padding: var(--espaco-3) var(--espaco-6);
+  border: var(--borda-hud) dashed var(--cor-carregamento-provisorio);
+  border-radius: var(--raio-2);
+  color: var(--cor-hud-texto);
+  font-family: var(--fonte-display);
+  font-size: var(--texto-6);
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tela-carregamento__barra {
+  position: relative;
+  width: min(var(--largura-barra-carregamento), 70cqw);
+  height: var(--altura-barra-carregamento);
+  overflow: hidden;
+  border: var(--borda-hud) solid var(--cor-hud-moldura);
+  border-radius: var(--raio-total);
+  background: linear-gradient(var(--cor-hud-painel-base), var(--cor-hud-painel-topo));
+  box-shadow:
+    0 0 0 calc(var(--borda-hud) / 2) var(--cor-hud-contorno),
+    inset 0 calc(var(--borda-hud) * -1) 0 var(--cor-hud-sombra-interna),
+    var(--sombra-hud);
+}
+
+.tela-carregamento__preenchimento {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(var(--cor-hud-moldura), var(--cor-hud-moldura-escura));
+  box-shadow: inset 0 calc(var(--borda-hud) / 2) 0 var(--cor-hud-brilho);
+  transform: scaleX(var(--progresso, 0));
+  transform-origin: left center;
+  transition: transform 0.25s ease-out;
+}
+
+.tela-carregamento__texto {
+  margin: 0;
+  color: var(--cor-hud-texto);
+  font-family: var(--fonte-display);
+  font-size: var(--texto-3);
+  font-weight: 800;
+  text-shadow: var(--sombra-texto-hud);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tela-carregamento__preenchimento {
+    transition: none;
+  }
+}

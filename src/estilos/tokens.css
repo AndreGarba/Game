@@ -14,8 +14,8 @@
   --cor-veu: rgba(15, 23, 42, 0.45);
   /* Faixas em volta da moldura 16:9, onde a janela sobra. */
   --cor-faixa-moldura: #000000;
-  /* fundoClaro da animação da GAS Games (logoGas/gas-logo.js). */
-  --cor-abertura-fundo: #f8f7fa;
+  /* Borda tracejada do nome da marca enquanto o logo oficial não está no slot. */
+  --cor-carregamento-provisorio: rgba(255, 255, 255, 0.45);
   /* Home: fundo escuro e o botão Jogar com as cores tiradas do logo Distrito UX (creme das
      letras, contorno dourado, sombra verde-petróleo). */
   --cor-home-fundo-topo: #2b2f33;
@@ -62,6 +62,10 @@
   --tamanho-animacao-destaque: 160px;
   --tamanho-botao-icone: 40px;
   --altura-logo-home: 260px;
+  --largura-logo-carregamento: 340px;
+  --altura-logo-carregamento: 120px;
+  --largura-barra-carregamento: 360px;
+  --altura-barra-carregamento: 18px;
   /* Controles de toque do RPG (valores de fora da moldura; dentro dela, ver .moldura-tela). */
   --tamanho-direcional: 120px;
   --tamanho-botao-acao: 58px;
@@ -180,6 +184,10 @@
   --tamanho-animacao-destaque: calc(var(--px) * 240);
   --tamanho-botao-icone: calc(var(--px) * 60);
   --altura-logo-home: calc(var(--px) * 400);
+  --largura-logo-carregamento: calc(var(--px) * 520);
+  --altura-logo-carregamento: calc(var(--px) * 180);
+  --largura-barra-carregamento: calc(var(--px) * 560);
+  --altura-barra-carregamento: calc(var(--px) * 28);
   /* Direcional com um quarto da altura e botões no alcance do polegar no tablet; no desktop o
      teclado manda, e o HUD não pode tampar a rua. */
   --tamanho-direcional: calc(var(--px) * 180);

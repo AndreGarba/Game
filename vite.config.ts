@@ -21,9 +21,9 @@ export default defineConfig({
         display: 'fullscreen',
         display_override: ['fullscreen', 'standalone'],
         orientation: 'landscape',
-        // Cor do primeiro quadro da abertura: a tela de carregamento do Android emenda nela.
-        background_color: '#f8f7fa',
-        theme_color: '#f8f7fa',
+        // Topo do fundo da tela de carregamento (--cor-home-fundo-topo): a splash da PWA emenda nela.
+        background_color: '#2b2f33',
+        theme_color: '#2b2f33',
         icons: [
           { src: '/icones/icone-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icones/icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -41,7 +41,7 @@ export default defineConfig({
     }),
   ],
   // O pedaço da TelaRpg leva o three.js (~520 kB, 140 kB com gzip). Ele é import() à parte e baixa
-  // durante a abertura, então o aviso padrão de 500 kB não diz nada aqui.
+  // durante o carregamento, então o aviso padrão de 500 kB não diz nada aqui.
   build: { chunkSizeWarningLimit: 600 },
   server: { host: true },
 })

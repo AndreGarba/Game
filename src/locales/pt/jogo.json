@@ -20,10 +20,10 @@
     "texto": "Na horizontal você vê mais da pista e os obstáculos chegam com mais tempo.",
     "continuarEmPe": "Jogar na vertical"
   },
-  "abertura": {
-    "marca": "GAS Games",
-    "pularToque": "Toque para pular a abertura",
-    "pularTeclado": "Clique ou aperte qualquer tecla para pular a abertura"
+  "carregamento": {
+    "marca": "BTG Pactual",
+    "logo": "Logo do BTG Pactual",
+    "carregando": "Carregando… {{porcento}}%"
   },
   "hud": {
     "pontos": "{{valor}} pts",

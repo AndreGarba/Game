@@ -72,8 +72,8 @@ async function decodificar(src: string, escalaUtil: number): Promise<Arte | null
 }
 
 /**
- * Baixa e decodifica as imagens do canvas antes de elas serem desenhadas. Chamar cedo (na
- * abertura); chamar de novo com as mesmas imagens não baixa nada. `escalaUtil` (por src) é para
+ * Baixa e decodifica as imagens do canvas antes de elas serem desenhadas. Chamar cedo (no
+ * carregamento); chamar de novo com as mesmas imagens não baixa nada. `escalaUtil` (por src) é para
  * folhas com mais resolução do que a tela mostra. Imagem nova do canvas entra por aqui, nunca por
  * `new Image()` solto.
  */
