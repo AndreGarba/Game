@@ -6,7 +6,6 @@
   "home": {
     "jogar": "Jogar",
     "carregando": "Carregando… {{porcento}}%",
-    "comoJogar": "Setas/WASD andam · Shift corre · A (Espaço, E) interage · F/J soca · B (Esc, Q) volta",
     "configuracoes": "Configurações"
   },
   "configuracoes": {

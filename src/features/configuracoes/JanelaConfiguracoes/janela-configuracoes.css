@@ -19,15 +19,14 @@
   position: relative;
   width: min(100%, var(--largura-janela));
   padding: var(--espaco-4) var(--espaco-6) var(--espaco-6);
-  border-radius: var(--raio-4);
-  background: var(--cor-superficie);
-  box-shadow: var(--sombra-2);
 }
 
-.janela-configuracoes__titulo {
+.texto-hud.janela-configuracoes__titulo {
   margin: 0 0 var(--espaco-4);
   font-size: var(--texto-4);
-  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-hud-moldura);
 }
 
 .janela-configuracoes__fechar {
@@ -42,57 +41,72 @@
   gap: var(--espaco-4);
 }
 
-.janela-configuracoes__rotulo {
+.texto-hud.janela-configuracoes__rotulo {
   flex: 1;
   min-width: 0;
   font-size: var(--texto-3);
-  font-weight: 800;
 }
 
 .janela-configuracoes__rotulo small {
   display: block;
   font-size: var(--texto-1);
-  font-weight: 700;
-  color: var(--cor-texto-suave);
+  font-weight: 800;
+  color: var(--cor-hud-tecla-lado);
 }
 
-/* Switch: trilho com o pino que desliza. O estado sai do aria-checked, não de classe. */
+/* Switch com cara de HUD: trilho afundado no painel, com moldura dourada escura, e o pino claro
+   com espessura embaixo, como as teclas do HUD. Apertado, o pino afunda. O estado sai do
+   aria-checked, não de classe. */
 .interruptor {
   position: relative;
   flex: none;
   width: calc(var(--tamanho-botao-icone) * 1.6);
   height: var(--tamanho-botao-icone);
   padding: 0;
-  border: 0;
+  border: var(--borda-hud) solid var(--cor-hud-moldura-escura);
   border-radius: var(--raio-total);
-  background: var(--cor-trilho);
+  background: var(--cor-hud-contorno);
+  box-shadow:
+    inset 0 calc(var(--borda-hud) * 2) 0 var(--cor-hud-sombra-interna),
+    0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno);
   cursor: pointer;
   transition: background 0.18s;
 }
 
 .interruptor[aria-checked='true'] {
-  background: var(--cor-destaque);
+  border-color: var(--cor-hud-moldura);
+  background: linear-gradient(var(--cor-destaque-escuro), var(--cor-destaque));
 }
 
 .interruptor:focus-visible {
-  outline: 3px solid var(--cor-destaque);
-  outline-offset: 3px;
+  outline: var(--borda-hud) solid var(--cor-hud-texto);
+  outline-offset: var(--borda-hud);
 }
 
+/* O pino fica dentro da borda: as medidas descontam as duas bordas do trilho. */
 .interruptor__pino {
   position: absolute;
   top: var(--espaco-1);
   left: var(--espaco-1);
-  width: calc(var(--tamanho-botao-icone) - var(--espaco-2));
-  height: calc(var(--tamanho-botao-icone) - var(--espaco-2));
+  width: calc(var(--tamanho-botao-icone) - var(--espaco-2) - var(--borda-hud) * 2 - var(--profundidade-botao));
+  height: calc(var(--tamanho-botao-icone) - var(--espaco-2) - var(--borda-hud) * 2 - var(--profundidade-botao));
+  border: var(--borda-hud) solid var(--cor-hud-contorno);
   border-radius: var(--raio-total);
-  background: var(--cor-superficie);
-  box-shadow: var(--sombra-1);
-  transition: translate 0.18s ease-out;
+  background: linear-gradient(var(--cor-hud-tecla), var(--cor-hud-tecla-lado));
+  box-shadow: 0 var(--profundidade-botao) 0 var(--cor-hud-contorno);
+  transition:
+    translate 0.18s ease-out,
+    transform 0.05s ease-out,
+    box-shadow 0.05s ease-out;
+}
+
+.interruptor:active .interruptor__pino {
+  transform: translateY(var(--profundidade-botao));
+  box-shadow: 0 0 0 var(--cor-hud-contorno);
 }
 
 .interruptor[aria-checked='true'] .interruptor__pino {
-  translate: calc(var(--tamanho-botao-icone) * 0.6) 0;
+  translate: calc(var(--tamanho-botao-icone) * 0.6 + var(--profundidade-botao)) 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

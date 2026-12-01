@@ -76,6 +76,71 @@ button {
   line-height: 1;
 }
 
+/* Painel e botões com a cara do HUD do RPG, para as telas fora do jogo (home, configurações,
+   seleção e pausa). Usam os mesmos tokens do HUD, mas na escala das telas: a escala reduzida vale
+   só dentro de .tela-rpg__hud. */
+.painel-hud {
+  border: var(--borda-hud) solid var(--cor-hud-moldura);
+  border-radius: var(--raio-4);
+  background: linear-gradient(var(--cor-hud-painel-topo), var(--cor-hud-painel-base));
+  box-shadow:
+    inset 0 var(--borda-hud) 0 var(--cor-hud-brilho),
+    inset 0 calc(var(--borda-hud) * -2) 0 var(--cor-hud-sombra-interna),
+    0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno),
+    var(--sombra-hud);
+  color: var(--cor-hud-texto);
+}
+
+.texto-hud {
+  color: var(--cor-hud-texto);
+  font-family: var(--fonte-display);
+  font-weight: 900;
+  text-shadow: var(--sombra-texto-hud);
+}
+
+/* Botão com espessura embaixo (--profundidade-botao) que afunda quando apertado. Classe dupla
+   para vencer o .botao e as variantes dele. O secundário é o painel do HUD; o primário, laranja. */
+.botao.botao--hud {
+  --botao-claro: var(--cor-hud-painel-topo);
+  --botao: var(--cor-hud-painel-base);
+  --botao-lado: var(--cor-hud-moldura-escura);
+  margin-bottom: var(--profundidade-botao);
+  border: var(--borda-hud) solid var(--cor-hud-moldura);
+  border-radius: var(--raio-2);
+  background: linear-gradient(var(--botao-claro), var(--botao));
+  box-shadow:
+    inset 0 var(--borda-hud) 0 var(--cor-hud-brilho),
+    inset 0 calc(var(--borda-hud) * -2) 0 var(--cor-hud-sombra-interna),
+    0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno),
+    0 var(--profundidade-botao) 0 var(--botao-lado),
+    var(--sombra-hud);
+  color: var(--cor-hud-texto);
+  font-family: var(--fonte-display);
+  font-weight: 900;
+  text-shadow: var(--sombra-texto-hud);
+  transition:
+    transform 0.05s ease-out,
+    box-shadow 0.05s ease-out;
+}
+
+.botao.botao--hud.botao--primario {
+  --botao-claro: var(--cor-destaque-claro);
+  --botao: var(--cor-destaque);
+  --botao-lado: var(--cor-destaque-escuro);
+}
+
+.botao.botao--hud:active:not(:disabled) {
+  transform: translateY(var(--profundidade-botao));
+  box-shadow:
+    inset 0 calc(var(--borda-hud) * 2) 0 var(--cor-hud-sombra-interna),
+    0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno);
+}
+
+.botao.botao--hud:focus-visible {
+  outline: var(--borda-hud) solid var(--cor-hud-texto);
+  outline-offset: var(--borda-hud);
+}
+
 #raiz {
   display: grid;
   place-items: center;

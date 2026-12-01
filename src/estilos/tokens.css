@@ -16,20 +16,14 @@
   --cor-faixa-moldura: #000000;
   /* fundoClaro da animação da GAS Games (logoGas/gas-logo.js). */
   --cor-abertura-fundo: #f8f7fa;
-  /* Home: fundo escuro e o botão Jogar com as cores tiradas do logo Distrito UX (creme das
-     letras, contorno dourado, sombra verde-petróleo). */
+  /* Home: fundo escuro atrás do logo; o menu usa o painel do HUD. */
   --cor-home-fundo-topo: #2b2f33;
   --cor-home-fundo-base: #000000;
-  --cor-home-texto-suave: #c9ced6;
-  --cor-logo-creme: #fadcae;
-  --cor-logo-creme-claro: #fdebcf;
-  --cor-logo-creme-escuro: #eec58c;
-  --cor-logo-ouro: #cf8519;
-  --cor-logo-petroleo: #023845;
-  /* Seleção de personagens: o fundo escuro da home, cards translúcidos e o escolhido em laranja. */
+  /* Seleção de personagens: o fundo escuro da home e os cards no painel do HUD. */
   --cor-selecao-card: rgba(255, 255, 255, 0.08);
-  --cor-selecao-card-borda: rgba(255, 255, 255, 0.18);
   --cor-selecao-texto: #f4f6fb;
+  /* Contorno do card escolhido. */
+  --cor-selecao-escolhido: #3fa9ff;
 
   --espaco-1: 4px;
   --espaco-2: 8px;
