@@ -145,15 +145,13 @@ export function TelaSelecao({ aoEscolher, troca }: PropsTelaSelecao) {
         <canvas ref={canvasRef} className="tela-selecao__vitrine" aria-hidden="true" />
         <div className="tela-selecao__botoes">
           <button className="botao botao--hud botao--primario botao--grande tela-selecao__confirmar" onClick={() => confirmar(indice)}>
-            {t(troca ? (escolhido.id === troca.atual ? 'selecao.continuarCom' : 'selecao.trocarPara') : 'selecao.confirmar', {
-              nome: textos[escolhido.id]?.nome,
-            })}
-          </button>
-          <button className="botao botao--hud tela-selecao__voltar" onClick={() => history.back()}>
-            {t('selecao.voltar')}
+            {t('selecao.confirmar')}
           </button>
         </div>
       </div>
+      <button className="botao botao--hud botao--icone tela-selecao__voltar" onClick={() => history.back()} aria-label={t('selecao.voltar')}>
+        <span aria-hidden="true">←</span>
+      </button>
       <div className="tela-selecao__painel">
         <h1 className="texto-hud tela-selecao__titulo">{t(troca ? 'selecao.tituloTroca' : 'selecao.titulo')}</h1>
         <p className="texto-hud tela-selecao__nome">{textos[escolhido.id]?.nome}</p>
@@ -188,7 +186,7 @@ export function TelaSelecao({ aoEscolher, troca }: PropsTelaSelecao) {
           <p className="tela-selecao__titulo-personagem">{textos[escolhido.id]?.titulo}</p>
           <p className="tela-selecao__descricao">{textos[escolhido.id]?.descricao}</p>
         </div>
-        <p className="tela-selecao__dica">{t(troca ? 'selecao.dicaTroca' : 'selecao.dica')}</p>
+        {troca && <p className="tela-selecao__dica">{t('selecao.dicaTroca')}</p>}
       </div>
     </div>
   )
