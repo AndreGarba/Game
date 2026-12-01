@@ -571,13 +571,14 @@ export function TelaRpg({ personagem }: { personagem: string }) {
               {t('pausa.titulo')}
             </h2>
             <p className="tela-rpg__dica">{t('rpg.cartoes.dica', { total: TOTAL_CARTOES })}</p>
-            <p className="tela-rpg__dica">{t('home.comoJogar')}</p>
-            <button className="botao botao--hud botao--primario" onClick={continuar} autoFocus>
-              {t('continuar')}
-            </button>
-            <button className="botao botao--hud" onClick={() => history.back()}>
-              {t('menu')}
-            </button>
+            <div className="tela-rpg__pausa-botoes">
+              <button className="botao botao--hud botao--primario" onClick={continuar} autoFocus>
+                {t('continuar')}
+              </button>
+              <button className="botao botao--hud" onClick={() => history.back()}>
+                {t('menu')}
+              </button>
+            </div>
           </div>
         </div>
       )}

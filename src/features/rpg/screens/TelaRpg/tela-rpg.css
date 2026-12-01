@@ -603,7 +603,8 @@
 /* Menu da pausa no painel do HUD, na escala das telas (fora de .tela-rpg__hud). Classe dupla
    para vencer o fundo branco e a sombra do .tela-rpg__cartao. */
 .painel-hud.tela-rpg__pausa-menu {
-  gap: var(--espaco-3);
+  gap: var(--espaco-4);
+  padding: var(--espaco-6);
   background: linear-gradient(var(--cor-hud-painel-topo), var(--cor-hud-painel-base));
   box-shadow:
     inset 0 var(--borda-hud) 0 var(--cor-hud-brilho),
@@ -624,8 +625,13 @@
   color: var(--cor-hud-tecla);
 }
 
-.tela-rpg__pausa-menu .botao {
-  min-width: var(--largura-botao-grande);
+/* Continuar e Menu lado a lado, do mesmo tamanho, com um respiro a mais acima deles. */
+.tela-rpg__pausa-botoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  width: 100%;
+  margin-top: var(--espaco-2);
 }
 
 /* Aviso de cartão achado: no meio, logo abaixo da fileira de cima, baixo o bastante para não
