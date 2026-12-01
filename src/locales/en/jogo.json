@@ -117,7 +117,8 @@
       "conversar": "Talk to {{nome}}",
       "olhar": "Check the {{nome}}",
       "revistar": "Search for the card",
-      "quadro": "See Deliveries 2026"
+      "quadro": "See Deliveries 2026",
+      "corrida": "Start a scooter race"
     },
     "dialogo": {
       "proxima": "A ▸ next",
@@ -131,7 +132,8 @@
       "correr": "Run (hold)",
       "socar": "Punch",
       "trocarPersonagem": "Switch character",
-      "chutar": "Kick (hold to charge)"
+      "chutar": "Kick (hold to charge)",
+      "turbo": "Boost"
     },
     "dialogos": {
       "livia": [
@@ -453,6 +455,26 @@
         "Badges that work on the first try!",
         "Free coffee on the 3rd floor now!"
       ]
+    },
+    "corrida": {
+      "volta": "Lap {{volta}}/{{total}}",
+      "posicao": "Pos. {{posicao}}/{{total}}",
+      "turbo": "Boost",
+      "turboPronto": "Ready!",
+      "turboLigado": "Boost!",
+      "vai": "Go!",
+      "caiu": "You fell off the scooter!",
+      "resultadoTitulo": "Race over!",
+      "vencedor": "{{nome}} wins!",
+      "voceVenceu": "You win!",
+      "suaPosicao": "Your position: {{posicao}} of {{total}}",
+      "seuTempo": "Your time: {{tempo}}",
+      "podio": "Podium",
+      "voce": "You",
+      "semTempo": "—",
+      "continuar": "Back to exploring",
+      "sair": "Leave the race",
+      "dica": "Three laps around the block. Dodge the cars and people crossing the street; » (Shift) fires the boost, which recharges in 15 s."
     }
   },
   "selecao": {

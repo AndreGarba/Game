@@ -4,7 +4,20 @@ import { BotaoToque } from '../../../../components/BotaoToque/BotaoToque.tsx'
 import { DirecionalToque } from '../../../../components/DirecionalToque/DirecionalToque.tsx'
 import { IconeBola } from '../../../../components/IconeBola/IconeBola.tsx'
 import { IconeSoco } from '../../../../components/IconeSoco/IconeSoco.tsx'
-import { personagemDoElenco, TICKS_CANETA, TICKS_POR_SEGUNDO, TOTAL_CARTOES, type Alvo, type DialogoAberto, type EstadoMundo, type IdCena } from '../../../../engine/rpg/index.ts'
+import {
+  ID_JOGADOR_CORRIDA,
+  personagemDoElenco,
+  RIVAIS_CORRIDA,
+  TICKS_CANETA,
+  TICKS_POR_SEGUNDO,
+  TOTAL_CARTOES,
+  VOLTAS_CORRIDA,
+  type Alvo,
+  type DialogoAberto,
+  type EstadoMundo,
+  type FaseCorrida,
+  type IdCena,
+} from '../../../../engine/rpg/index.ts'
 import { localeAtual } from '../../../../i18n/index.ts'
 import { densidadeDoJogo } from '../../../jogo/densidade.ts'
 import { abafarMusica } from '../../../musica/tocadorMusica.ts'
@@ -13,7 +26,8 @@ import { useVoltarNativoEmCamadas } from '../../../navegacao/useVoltarNativoEmCa
 import { CanetaBalancando } from '../../caneta/CanetaMounjaro.tsx'
 import { CartaoGirando, IconeCartao } from '../../cartao/CartaoUltrablue.tsx'
 import { criarRenderizador } from '../../cena3d/renderizador.ts'
-import { criarControladorRpg, potenciaDaCarga, type ControladorRpg } from '../../controladorRpg.ts'
+import { cargaDoTurbo, criarControladorRpg, potenciaDaCarga, relogioDaCorrida, type ControladorRpg } from '../../controladorRpg.ts'
+import { ResultadoCorrida } from '../../corrida/ResultadoCorrida.tsx'
 import { direcaoNoMundo } from '../../direcao.ts'
 import { ModalEntregas } from '../../entregas/ModalEntregas.tsx'
 import { TelaSelecao } from '../TelaSelecao/TelaSelecao.tsx'
@@ -43,6 +57,44 @@ interface Hud {
   bolaPerto: boolean
   // Potência do chute sendo carregado (R segurado), de 0 a 1 em passos de 1/20; 0 sem carga.
   potencia: number
+  corrida: HudCorrida | null
+}
+
+// Corrida de patinetes, como o HUD mostra: muda no máximo uma vez por segundo, fora as voltas, a
+// posição e o turbo (em passos de 1/20).
+export interface HudCorrida {
+  fase: FaseCorrida
+  volta: number
+  posicao: number
+  // Carga do turbo (0 a 1) e se está ligado agora.
+  turbo: number
+  turboLigado: boolean
+  // Segundos inteiros para a largada (3, 2, 1; 0 já largou) e segundos de prova.
+  contagem: number
+  segundos: number
+  quedas: number
+  classificacao: string[] | null
+  // Ticks de prova de quem já cruzou a linha na última volta, por id.
+  chegadas: Record<string, number>
+}
+
+function hudDaCorrida(e: EstadoMundo): HudCorrida | null {
+  const c = e.corrida
+  if (!c) return null
+  const chegadas: Record<string, number> = {}
+  for (const r of c.rivais) if (r.chegada !== null) chegadas[r.id] = r.chegada - c.largada
+  if (c.jogador.chegada !== null) chegadas[ID_JOGADOR_CORRIDA] = c.jogador.chegada - c.largada
+  return {
+    fase: c.fase,
+    volta: Math.min(VOLTAS_CORRIDA, c.jogador.voltas + 1),
+    posicao: c.posicao,
+    turbo: cargaDoTurbo(e),
+    turboLigado: c.jogador.turbo > 0,
+    ...relogioDaCorrida(e),
+    quedas: c.jogador.quedas,
+    classificacao: c.classificacaoFinal,
+    chegadas,
+  }
 }
 
 // Aviso da última revista: `chave` é o tick dela, para o React refazer a animação a cada achado.
@@ -62,10 +114,20 @@ const MS_GOL = 2400
 const MS_DEFESA = 1400
 
 // Grito do campo: gol do jogador, gol da Livia ou defesa dela. `chave` é o tick do lance.
+// `caiu`: o jogador caiu do patinete na corrida.
 interface Lance {
   chave: number
-  tipo: 'gol' | 'golLivia' | 'defesa'
+  tipo: 'gol' | 'golLivia' | 'defesa' | 'caiu'
 }
+
+const TEXTO_DO_LANCE = {
+  gol: 'rpg.futebol.gol',
+  golLivia: 'rpg.futebol.golLivia',
+  defesa: 'rpg.futebol.defesa',
+  caiu: 'rpg.corrida.caiu',
+} as const
+// Quanto tempo o "Caiu do patinete!" fica na tela.
+const MS_CAIU = 1400
 
 function hudDe(e: EstadoMundo): Hud {
   return {
@@ -79,6 +141,7 @@ function hudDe(e: EstadoMundo): Hud {
     concluidoEm: e.cartoes.concluidoEm,
     bolaPerto: e.bola.aoAlcance,
     potencia: potenciaDaCarga(e),
+    corrida: hudDaCorrida(e),
   }
 }
 
@@ -122,6 +185,10 @@ export function TelaRpg({ personagem }: { personagem: string }) {
   const [fechandoQuadro, setFechandoQuadro] = useState(false)
   const fechandoQuadroRef = useRef(false)
 
+  // Mesmo cuidado do quadro para o resultado da corrida: quem fecha é o motor.
+  const [fechandoCorrida, setFechandoCorrida] = useState(false)
+  const fechandoCorridaRef = useRef(false)
+
   const nomes = t('rpg.nomes', { returnObjects: true }) as unknown as Record<string, string>
   const cenas = t('rpg.cenas', { returnObjects: true }) as unknown as Record<IdCena, string>
   const dialogos = t('rpg.dialogos', { returnObjects: true }) as unknown as Record<string, string[]>
@@ -146,9 +213,18 @@ export function TelaRpg({ personagem }: { personagem: string }) {
     mudarFase('jogando')
   }, [mudarFase])
 
-  const apertarA = useCallback(() => {
-    controladorRef.current?.enviar('interagir')
+  // Fechar o resultado da corrida passa pelo histórico (a camada do voltar nativo). Marca antes do
+  // back(), que é assíncrono: um segundo toque no mesmo quadro tiraria a camada do jogo.
+  const fecharResultado = useCallback(() => {
+    if (fechandoCorridaRef.current) return
+    fechandoCorridaRef.current = true
+    history.back()
   }, [])
+
+  const apertarA = useCallback(() => {
+    if (controladorRef.current?.estado.corrida?.fase === 'resultado') return fecharResultado()
+    controladorRef.current?.enviar('interagir')
+  }, [fecharResultado])
 
   // Quem fecha o quadro é o motor (o `voltar` solta os balões); a modal só some quando ele roda.
   const fecharQuadroNoMundo = useCallback(() => {
@@ -161,6 +237,24 @@ export function TelaRpg({ personagem }: { personagem: string }) {
   const quadroAberto = hud?.quadro ?? null
   useVoltarNativoEmCamadas(quadroAberto !== null && !fechandoQuadro, fecharQuadroNoMundo)
 
+  const fecharCorridaNoMundo = useCallback(() => {
+    fechandoCorridaRef.current = true
+    setFechandoCorrida(true)
+    if (faseRef.current === 'pausado') continuar()
+    controladorRef.current?.enviar('voltar')
+  }, [continuar])
+
+  const corrida = hud?.corrida ?? null
+  const resultadoAberto = corrida?.fase === 'resultado'
+  useVoltarNativoEmCamadas(resultadoAberto && !fechandoCorrida, fecharCorridaNoMundo)
+
+  // Sair da corrida pela pausa: fora do passo, como a troca de personagem.
+  const sairDaCorrida = useCallback(() => {
+    const controlador = controladorRef.current
+    if (controlador?.abandonarCorrida()) setHud(hudDe(controlador.estado))
+    continuar()
+  }, [continuar])
+
   // B fecha o quadro (pelo voltar nativo) ou o diálogo; sem nada aberto, abre o menu (pausa). Na
   // pausa, B volta para o jogo.
   const apertarB = useCallback(() => {
@@ -171,9 +265,10 @@ export function TelaRpg({ personagem }: { personagem: string }) {
       if (!fechandoQuadroRef.current) history.back()
       return
     }
+    if (controladorRef.current?.estado.corrida?.fase === 'resultado') return fecharResultado()
     if (controladorRef.current?.estado.dialogo) controladorRef.current.enviar('voltar')
     else pausar()
-  }, [continuar, pausar])
+  }, [continuar, pausar, fecharResultado])
 
   const socar = useCallback(() => {
     controladorRef.current?.enviar('socar')
@@ -186,7 +281,7 @@ export function TelaRpg({ personagem }: { personagem: string }) {
   // Trocar de personagem: abre a seleção por cima, com o mundo parado. Fechar (Voltar, Esc, voltar
   // do celular) passa pelo `history.back()` da camada e volta para o jogo como estava.
   const abrirTroca = useCallback(() => {
-    if (faseRef.current !== 'jogando' || controladorRef.current?.estado.quadro) return
+    if (faseRef.current !== 'jogando' || controladorRef.current?.estado.quadro || controladorRef.current?.estado.corrida) return
     controladorRef.current?.pausar()
     mudarFase('trocando')
   }, [mudarFase])
@@ -258,6 +353,24 @@ export function TelaRpg({ personagem }: { personagem: string }) {
         if (!novo.quadro && fechandoQuadroRef.current) {
           fechandoQuadroRef.current = false
           setFechandoQuadro(false)
+        }
+        if (novo.corrida?.fase !== 'resultado' && fechandoCorridaRef.current) {
+          fechandoCorridaRef.current = false
+          setFechandoCorrida(false)
+        }
+        const c = novo.corrida
+        const ca = anterior?.corrida ?? null
+        if (c) {
+          if (c.fase === 'largada' && c.contagem !== ca?.contagem) tocarEfeito('contagem')
+          if (c.fase === 'correndo' && ca?.fase === 'largada') tocarEfeito('largada')
+          if (c.turboLigado && !ca?.turboLigado) tocarEfeito('turbo')
+          if (ca && c.quedas > ca.quedas) {
+            tocarEfeito('queda')
+            setLance({ chave: estado.tick, tipo: 'caiu' })
+            clearTimeout(tempoGol)
+            tempoGol = setTimeout(() => setLance(null), MS_CAIU)
+          }
+          if (c.fase === 'resultado' && ca?.fase !== 'resultado') tocarEfeito('fim')
         }
         const revista = estado.cartoes.ultimaRevista
         if (revista && revista.tick !== ultimaRevista) {
@@ -354,6 +467,7 @@ export function TelaRpg({ personagem }: { personagem: string }) {
     }
     if (alvo.tipo === 'revistar') return t('rpg.acao.revistar')
     if (alvo.tipo === 'quadro') return t('rpg.acao.quadro')
+    if (alvo.tipo === 'corrida') return t('rpg.acao.corrida')
     const nome = nomes[alvo.id] ?? alvo.id
     return alvo.tipo === 'conversa' ? t('rpg.acao.conversar', { nome }) : t('rpg.acao.olhar', { nome })
   }
@@ -375,6 +489,13 @@ export function TelaRpg({ personagem }: { personagem: string }) {
               <IconeLugar />
               <span className="tela-rpg__lugar-nome">{cenas[hud.cena]}</span>
             </p>
+            {corrida && (
+              <p className="tela-rpg__corrida" role="status">
+                <span className="tela-rpg__corrida-volta">{t('rpg.corrida.volta', { volta: numero(corrida.volta), total: numero(VOLTAS_CORRIDA) })}</span>
+                <span className="tela-rpg__corrida-posicao">{t('rpg.corrida.posicao', { posicao: numero(corrida.posicao), total: numero(RIVAIS_CORRIDA + 1) })}</span>
+                <span className="tela-rpg__corrida-tempo">{formatarTempo(corrida.segundos * TICKS_POR_SEGUNDO, localeAtual())}</span>
+              </p>
+            )}
             {/* `key` no achado (não no número): o HUD volta a montar quando o quadro fecha, e o
                 contador não pode pular de novo sem cartão novo. */}
             <p
@@ -412,11 +533,22 @@ export function TelaRpg({ personagem }: { personagem: string }) {
               )}
             </div>
           )}
-          {lance && (
-            <p key={`${lance.tipo}${lance.chave}`} className={`tela-rpg__gol tela-rpg__gol--${lance.tipo}`} role="status">
-              {t(`rpg.futebol.${lance.tipo}`)}
+          {corrida?.fase === 'largada' && corrida.contagem > 0 && (
+            <p key={corrida.contagem} className="tela-rpg__contagem" aria-live="assertive">
+              {numero(corrida.contagem)}
             </p>
           )}
+          {corrida?.fase === 'correndo' && corrida.segundos === 0 && (
+            <p className="tela-rpg__contagem tela-rpg__contagem--vai" aria-live="assertive">
+              {t('rpg.corrida.vai')}
+            </p>
+          )}
+          {lance && (
+            <p key={`${lance.tipo}${lance.chave}`} className={`tela-rpg__gol tela-rpg__gol--${lance.tipo}`} role="status">
+              {t(TEXTO_DO_LANCE[lance.tipo])}
+            </p>
+          )}
+          {!corrida && (
           <button
             className={`tela-rpg__trocar${apertadas.comandos.has('trocar') ? ' tela-rpg__icone--apertado' : ''}`}
             onClick={abrirTroca}
@@ -432,6 +564,7 @@ export function TelaRpg({ personagem }: { personagem: string }) {
               <IconeTrocar />
             )}
           </button>
+          )}
           <button
             className={`tela-rpg__pausa${ARTE_HUD.botaoPausa && !temTeclado ? ' tela-rpg__pausa--arte' : ''}${apertadas.comandos.has('b') ? ' tela-rpg__icone--apertado' : ''}`}
             style={temTeclado ? undefined : comImagem(ARTE_HUD.botaoPausa)}
@@ -497,7 +630,25 @@ export function TelaRpg({ personagem }: { personagem: string }) {
               {hud.potencia >= 1 && <span className="tela-rpg__potencia-selo">{t('rpg.futebol.potenciaMaxima')}</span>}
             </div>
           )}
-          {(hud.bolaPerto || hud.potencia > 0) && !dialogo && (
+          {corrida && corrida.fase !== 'resultado' && (
+            <div
+              className={`tela-rpg__turbo${corrida.turboLigado ? ' tela-rpg__turbo--ligado' : corrida.turbo >= 1 ? ' tela-rpg__turbo--pronto' : ''}`}
+              style={{ '--turbo': corrida.turbo } as CSSProperties}
+              role="meter"
+              aria-label={t('rpg.corrida.turbo')}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(corrida.turbo * 100)}
+            >
+              <span className="tela-rpg__turbo-rotulo">
+                {corrida.turboLigado ? t('rpg.corrida.turboLigado') : corrida.turbo >= 1 ? t('rpg.corrida.turboPronto') : t('rpg.corrida.turbo')}
+              </span>
+              <span className="tela-rpg__turbo-trilho" aria-hidden="true">
+                <span className="tela-rpg__turbo-barra" />
+              </span>
+            </div>
+          )}
+          {!corrida && (hud.bolaPerto || hud.potencia > 0) && !dialogo && (
             <div className="tela-rpg__chute">
               <BotaoToque
                 rotulo={<IconeBola />}
@@ -514,7 +665,7 @@ export function TelaRpg({ personagem }: { personagem: string }) {
           <div className="tela-rpg__botoes">
             <BotaoToque
               rotulo="»"
-              descricao={t('rpg.controles.correr')}
+              descricao={corrida ? t('rpg.controles.turbo') : t('rpg.controles.correr')}
               aoApertar={() => (controles.correrToque.current = true)}
               aoSoltar={() => (controles.correrToque.current = false)}
               variante="secundario"
@@ -535,6 +686,7 @@ export function TelaRpg({ personagem }: { personagem: string }) {
               apertadoFora={apertadas.comandos.has('b')}
               atalhos={atalhosDoComando('b')}
             />
+            {!corrida && (
             <BotaoToque
               rotulo={<IconeSoco />}
               descricao={t('rpg.controles.socar')}
@@ -546,6 +698,7 @@ export function TelaRpg({ personagem }: { personagem: string }) {
               apertadoFora={apertadas.comandos.has('soco')}
               atalhos={atalhosDoComando('soco')}
             />
+            )}
             <BotaoToque
               rotulo="A"
               descricao={t('rpg.controles.interagir')}
@@ -562,6 +715,10 @@ export function TelaRpg({ personagem }: { personagem: string }) {
 
       {quadroAberto && <ModalEntregas quadro={quadroAberto} />}
 
+      {resultadoAberto && corrida.classificacao && (
+        <ResultadoCorrida classificacao={corrida.classificacao} chegadas={corrida.chegadas} aoContinuar={fecharResultado} />
+      )}
+
       {fase === 'trocando' && hud && <TelaSelecao troca={{ atual: hud.personagem }} aoEscolher={escolherNaTroca} />}
 
       {fase === 'pausado' && (
@@ -570,11 +727,22 @@ export function TelaRpg({ personagem }: { personagem: string }) {
             <h2 id="tela-rpg-pausa" className="tela-rpg__titulo">
               {t('pausa.titulo')}
             </h2>
-            <p className="tela-rpg__dica">{t('rpg.cartoes.dica', { total: TOTAL_CARTOES })}</p>
-            <p className="tela-rpg__dica">{t('home.comoJogar')}</p>
+            {corrida ? (
+              <p className="tela-rpg__dica">{t('rpg.corrida.dica')}</p>
+            ) : (
+              <>
+                <p className="tela-rpg__dica">{t('rpg.cartoes.dica', { total: TOTAL_CARTOES })}</p>
+                <p className="tela-rpg__dica">{t('home.comoJogar')}</p>
+              </>
+            )}
             <button className="botao botao--primario" onClick={continuar} autoFocus>
               {t('continuar')}
             </button>
+            {corrida && (
+              <button className="botao" onClick={sairDaCorrida}>
+                {t('rpg.corrida.sair')}
+              </button>
+            )}
             <button className="botao" onClick={() => history.back()}>
               {t('menu')}
             </button>

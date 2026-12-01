@@ -22,6 +22,7 @@ import { APARENCIAS, COR_ANEL_JOGADOR, COR_CARTAZ, COR_CEU, COR_OBJETO, LUZ } fr
 import { criarBola3d } from './bola3d.ts'
 import { criarCaneta3d } from './caneta.ts'
 import { criarCartao3d } from './cartao.ts'
+import { BRACO_NO_GUIDAO, ELEVACAO_PATINETE, criarCorrida3d } from './corrida3d.ts'
 import { Fabrica } from './fabrica.ts'
 import { criarFesta3d } from './festa.ts'
 import { escalaDoFino } from './fino.ts'
@@ -68,9 +69,8 @@ const DESLOCAMENTO_CAMERA = new THREE.Vector3(30, 30, 30)
 const RADIANOS_POR_TICK = (2 * Math.PI) / 26
 const SOMBRAS = true
 const DESCIDA_NO_DIALOGO = 1.4
-// Altura da prancha do patinete e o braço esticado até o guidão.
-const ELEVACAO_PATINETE = 0.16
-const BRACO_NO_GUIDAO = -1.05
+const ALTURA_VISIVEL_CORRIDA = 15
+const FRENTE_NA_CORRIDA = 2.5
 // Manifestante: braços para cima, segurando o cabo do cartaz acima da cabeça.
 const BRACO_NO_CARTAZ = -2.75
 // Balanço do cartaz (rad) e velocidade (rad/s); cada um num ritmo, pela fase do id.
@@ -185,6 +185,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
   const festa = criarFesta3d(fabricaJogador, cena)
   const bola = criarBola3d(fabricaJogador, cena)
   const teleporte = criarTeleporte3d(fabricaJogador, cena)
+  const corrida = criarCorrida3d(fabricaJogador, cena)
 
   let fabricaCena = new Fabrica()
   let montada: CenaMontada | null = null
@@ -218,11 +219,14 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     livia = null
     liviaNaTela = false
     idMontada = id
+    alturaVisivel = ALTURA_VISIVEL[id]
     ajustarCamera()
   }
 
+  // Na corrida a câmera abre (vê mais rua à frente do patinete) e volta ao normal no fim.
+  let alturaVisivel = ALTURA_VISIVEL.rua
   function ajustarCamera() {
-    const h = ALTURA_VISIVEL[idMontada ?? 'rua']
+    const h = alturaVisivel
     const w = (h * largura) / altura
     camera.left = -w / 2
     camera.right = w / 2
@@ -269,6 +273,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     } else if (j.chute > 0) {
       animarChute(jogador, Math.min(1, (j.chute - 1 + alfa) / (TICKS_CHUTE - 1)), (TICKS_CHUTE_IMPACTO - 1) / (TICKS_CHUTE - 1))
     }
+    corrida.desenhar(estado, alfa, tempo, dt, jogador, poseDoTombo)
     if (jogador.anel) jogador.anel.visible = j.invulneravel === 0 || Math.floor(tempo * PISCADAS_POR_SEGUNDO * 2) % 2 === 0
     jogador.corpo.scale.setScalar(1)
     teleporte.desenhar(tempo, x, z, jogador)
@@ -314,6 +319,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
         montada?.grupo.add(p.raiz)
         figurantes.set(fig.id, p)
       }
+      p.raiz.visible = !(fig.elenco !== null && estado.corrida?.rivais.some((r) => r.id === fig.elenco))
       const fx = trocou ? fig.x : fig.xAnterior + (fig.x - fig.xAnterior) * alfa
       const fz = trocou ? fig.z : fig.zAnterior + (fig.z - fig.zAnterior) * alfa
       p.raiz.position.set(fx, 0, fz)
@@ -360,9 +366,17 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     festa.desenhar(estado, dt, tempo, trocou)
     bola.desenhar(estado, dt, trocou)
 
+    const naCorrida = estado.cena === 'rua' && estado.corrida !== null
+    const alturaAlvo = naCorrida ? ALTURA_VISIVEL_CORRIDA : ALTURA_VISIVEL[estado.cena]
+    if (Math.abs(alturaAlvo - alturaVisivel) > 0.01) {
+      alturaVisivel += (alturaAlvo - alturaVisivel) * Math.min(1, dt * 3)
+      ajustarCamera()
+    }
     // Com diálogo aberto, a câmera desce (+x, +z) e o jogador sobe na tela, acima da caixa de fala.
+    // Na corrida, olha um pouco à frente do patinete, no sentido em que ele vai.
     const folga = estado.dialogo ? DESCIDA_NO_DIALOGO : 0
-    const destino = new THREE.Vector3(x + folga, 0, z + folga)
+    const frente = naCorrida && estado.corrida!.fase === 'correndo' ? FRENTE_NA_CORRIDA : 0
+    const destino = new THREE.Vector3(x + folga + j.dirX * frente, 0, z + folga + j.dirZ * frente)
     if (trocou) alvoCamera.copy(destino)
     else alvoCamera.lerp(destino, Math.min(1, dt * 6))
     camera.position.copy(alvoCamera).add(DESLOCAMENTO_CAMERA)
@@ -539,6 +553,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
   }
 
   function destruir() {
+    corrida.destruir()
     fabricaCena.descartar()
     fabricaJogador.descartar()
     fabricaBoneco.descartar()

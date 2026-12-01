@@ -117,7 +117,8 @@
       "conversar": "Falar com {{nome}}",
       "olhar": "Ver {{nome}}",
       "revistar": "Procurar o cartão",
-      "quadro": "Ver as Entregas 2026"
+      "quadro": "Ver as Entregas 2026",
+      "corrida": "Começar corrida de patinetes"
     },
     "dialogo": {
       "proxima": "A ▸ continuar",
@@ -131,7 +132,8 @@
       "correr": "Correr (segure)",
       "socar": "Soco",
       "trocarPersonagem": "Trocar de personagem",
-      "chutar": "Chutar (segure para carregar)"
+      "chutar": "Chutar (segure para carregar)",
+      "turbo": "Turbo"
     },
     "dialogos": {
       "livia": [
@@ -453,6 +455,26 @@
         "Crachá que abre a catraca de primeira!",
         "Café grátis no 3º andar já!"
       ]
+    },
+    "corrida": {
+      "volta": "Volta {{volta}}/{{total}}",
+      "posicao": "Pos. {{posicao}}/{{total}}",
+      "turbo": "Turbo",
+      "turboPronto": "Pronto!",
+      "turboLigado": "Turbo!",
+      "vai": "Vai!",
+      "caiu": "Caiu do patinete!",
+      "resultadoTitulo": "Fim da corrida!",
+      "vencedor": "{{nome}} venceu!",
+      "voceVenceu": "Você venceu!",
+      "suaPosicao": "Sua posição: {{posicao}} de {{total}}",
+      "seuTempo": "Seu tempo: {{tempo}}",
+      "podio": "Pódio",
+      "voce": "Você",
+      "semTempo": "—",
+      "continuar": "Voltar a explorar",
+      "sair": "Sair da corrida",
+      "dica": "Três voltas no quarteirão. Desvie dos carros e de quem atravessa a rua; o » (Shift) liga o turbo, que recarrega em 15 s."
     }
   },
   "selecao": {

@@ -1,0 +1,125 @@
+/* Fim da corrida: cartão no alto da tela, sem véu, para o confete na linha de chegada continuar à
+   vista embaixo. Pódio com as cores de ouro, prata e bronze; a linha do jogador em destaque. */
+.resultado-corrida {
+  position: absolute;
+  top: calc(var(--espaco-4) + var(--safe-topo));
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-2);
+  width: min(92%, var(--largura-resultado));
+  max-height: calc(100% - var(--espaco-8));
+  overflow-y: auto;
+  padding: var(--espaco-4) var(--espaco-6);
+  border: var(--borda-hud) solid var(--cor-hud-moldura);
+  border-radius: var(--raio-4);
+  background: linear-gradient(var(--cor-hud-painel-topo), var(--cor-hud-painel-base));
+  box-shadow:
+    inset 0 var(--borda-hud) 0 var(--cor-hud-brilho),
+    0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno),
+    var(--sombra-2);
+  color: var(--cor-hud-texto);
+  text-align: center;
+  transform: translateX(-50%);
+  animation: resultado-corrida-entra 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+@keyframes resultado-corrida-entra {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(calc(var(--espaco-8) * -1)) scale(0.85);
+  }
+}
+
+.resultado-corrida__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: var(--texto-4);
+  font-weight: 900;
+  text-transform: uppercase;
+  text-shadow: var(--sombra-texto-hud);
+}
+
+.resultado-corrida__vencedor {
+  margin: 0;
+  color: var(--cor-hud-moldura);
+  font-family: var(--fonte-display);
+  font-size: var(--texto-5);
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: var(--sombra-texto-hud);
+}
+
+.resultado-corrida__podio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-1);
+  width: 100%;
+  margin: var(--espaco-1) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultado-corrida__lugar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-1) var(--espaco-3);
+  border-radius: var(--raio-2);
+  background: var(--cor-potencia-trilho);
+  font-size: var(--texto-3);
+  font-weight: 800;
+  text-align: left;
+}
+
+.resultado-corrida__lugar--voce {
+  box-shadow: 0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-destaque);
+}
+
+.resultado-corrida__numero {
+  display: grid;
+  place-items: center;
+  min-width: calc(var(--texto-3) * 1.6);
+  height: calc(var(--texto-3) * 1.6);
+  border-radius: var(--raio-total);
+  background: var(--cor-hud-tecla-lado);
+  color: var(--cor-hud-contorno);
+  font-weight: 900;
+}
+
+.resultado-corrida__lugar--1 .resultado-corrida__numero {
+  background: var(--cor-podio-1);
+}
+
+.resultado-corrida__lugar--2 .resultado-corrida__numero {
+  background: var(--cor-podio-2);
+}
+
+.resultado-corrida__lugar--3 .resultado-corrida__numero {
+  background: var(--cor-podio-3);
+}
+
+.resultado-corrida__nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resultado-corrida__tempo {
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-hud-tecla);
+}
+
+.resultado-corrida__seu {
+  margin: 0 0 var(--espaco-1);
+  font-size: var(--texto-2);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resultado-corrida {
+    animation: none;
+  }
+}

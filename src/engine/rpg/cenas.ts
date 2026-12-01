@@ -125,6 +125,9 @@ const FIM_DAS_LATERAIS = PROFUNDIDADE_RUA + ALEM_DA_BORDA
 
 // Chão do quarteirão: calçadas (nível 1), asfalto por cima da ciclofaixa nos cruzamentos (nível 3),
 // linha tracejada e faixas de pedestre (nível 4).
+// Linha de chegada da corrida, na avenida logo depois da esquina com a rua da esquerda.
+const LINHA_DE_CHEGADA = { x: 19.5, z: 11, largura: 1.5, profundidade: 6 }
+
 function ruasDoQuarteirao() {
   const c = Q.calcada
   const fimBaixo = Q.baixo.z + Q.baixo.profundidade
@@ -154,6 +157,15 @@ function ruasDoQuarteirao() {
   for (const x of FAIXAS_DE_PEDESTRE_BAIXO) {
     for (let i = 0; i < 6; i++) {
       saida.push({ visual: 'faixa', x, z: Q.baixo.z + 0.4 + i * 0.98, largura: LARGURA_FAIXA_PEDESTRE, profundidade: 0.45, nivel: 4 })
+    }
+  }
+  // Linha de chegada xadrez no checkpoint 0: faixa branca com quadrados pretos alternados.
+  const chegada = LINHA_DE_CHEGADA
+  saida.push({ visual: 'faixa', ...chegada, nivel: 4 })
+  const lado = 0.5
+  for (let i = 0; i < chegada.largura / lado; i++) {
+    for (let k = 0; k < chegada.profundidade / lado; k++) {
+      if ((i + k) % 2 === 0) saida.push({ visual: 'xadrez', x: chegada.x + i * lado, z: chegada.z + k * lado, largura: lado, profundidade: lado, nivel: 5 })
     }
   }
   return saida
@@ -206,7 +218,7 @@ function checkpoint(r: { x: number; z: number; largura: number; profundidade: nu
 // da esquina da avenida com a rua da esquerda. A volta só conta passando por todos, em ordem.
 const AV = { z: 11, profundidade: 6 }
 export const PISTA: readonly Checkpoint[] = [
-  checkpoint({ x: 19.5, z: AV.z, largura: 1.5, profundidade: AV.profundidade }, 1, 0),
+  checkpoint(LINHA_DE_CHEGADA, 1, 0),
   checkpoint({ x: 52, z: AV.z, largura: 2, profundidade: AV.profundidade }, 1, 0),
   checkpoint({ x: Q.direita.x, z: AV.z, largura: Q.direita.largura, profundidade: AV.profundidade }, 0, 1),
   checkpoint({ x: Q.direita.x, z: 30.5, largura: Q.direita.largura, profundidade: 2 }, 0, 1),

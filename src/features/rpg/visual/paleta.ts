@@ -39,6 +39,8 @@ export const COR_PISO: Record<string, string> = {
   'piso-masp': '#b7b4ad',
   'pedra-escura': '#6f7378',
   gramado: '#5f9e45',
+  // Quadrados pretos da linha de chegada da corrida de patinetes, sobre a faixa branca.
+  xadrez: '#1d2126',
 }
 
 // Campo de futebol: listras mais claras no gramado e as linhas; gol com trave branca e rede.
@@ -61,6 +63,9 @@ export const COR_PREDIO: Record<string, { parede: string; janela: string; detalh
   comercial: { parede: '#c7a7c9', janela: '#5d6c8f', detalhe: '#6b4a72', placa: '#6b4a72', textoPlaca: '#ffffff' },
   // Torres de vidro depois do feirão, como as da foto da Baleia.
   torre: { parede: '#9cc3dc', janela: '#2d5f86', detalhe: '#e9eef2', placa: '#2d5f86', textoPlaca: '#ffffff' },
+  // Prédios da quadra atrás da rua da esquerda (os da corrida de patinetes).
+  tijolo: { parede: '#b5634b', janela: '#4f6f8f', detalhe: '#7d3a2a', placa: '#7d3a2a', textoPlaca: '#ffffff' },
+  concreto: { parede: '#b9b6ae', janela: '#3f5873', detalhe: '#77736b', placa: '#77736b', textoPlaca: '#ffffff' },
   // Placa de pedra da Praça da Baleia.
   praca: { parede: '#8e8a84', janela: '#ffffff', detalhe: '#5c5953', placa: '#3d4146', textoPlaca: '#f4f1ea' },
 }
@@ -714,4 +719,14 @@ export const COR_CARTAZ = {
     { fundo: '#ffe3ef', texto: '#a3195b' },
     { fundo: '#d9ecff', texto: '#0b4f8a' },
   ],
+}
+
+// Corrida de patinetes: o patinete de quem corre (mais vivo que o dos figurantes, para achar a
+// corrida no meio do trânsito), a chama do turbo e o marcador do próximo checkpoint.
+export const COR_CORRIDA = {
+  patinete: '#f76b15',
+  patineteDetalhe: '#ffd23f',
+  turbo: '#ffb020',
+  marcador: '#ffd23f',
+  marcadorBorda: '#f76b15',
 }

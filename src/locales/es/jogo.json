@@ -117,7 +117,8 @@
       "conversar": "Hablar con {{nome}}",
       "olhar": "Ver el {{nome}}",
       "revistar": "Buscar la tarjeta",
-      "quadro": "Ver las Entregas 2026"
+      "quadro": "Ver las Entregas 2026",
+      "corrida": "Empezar carrera de patinetes"
     },
     "dialogo": {
       "proxima": "A ▸ seguir",
@@ -131,7 +132,8 @@
       "correr": "Correr (mantén)",
       "socar": "Puñetazo",
       "trocarPersonagem": "Cambiar de personaje",
-      "chutar": "Patear (mantén para cargar)"
+      "chutar": "Patear (mantén para cargar)",
+      "turbo": "Turbo"
     },
     "dialogos": {
       "livia": [
@@ -453,6 +455,26 @@
         "¡Credencial que funcione a la primera!",
         "¡Café gratis en el 3.er piso ya!"
       ]
+    },
+    "corrida": {
+      "volta": "Vuelta {{volta}}/{{total}}",
+      "posicao": "Pos. {{posicao}}/{{total}}",
+      "turbo": "Turbo",
+      "turboPronto": "¡Listo!",
+      "turboLigado": "¡Turbo!",
+      "vai": "¡Ya!",
+      "caiu": "¡Te caíste del patinete!",
+      "resultadoTitulo": "¡Fin de la carrera!",
+      "vencedor": "¡{{nome}} ganó!",
+      "voceVenceu": "¡Ganaste!",
+      "suaPosicao": "Tu posición: {{posicao}} de {{total}}",
+      "seuTempo": "Tu tiempo: {{tempo}}",
+      "podio": "Podio",
+      "voce": "Tú",
+      "semTempo": "—",
+      "continuar": "Volver a explorar",
+      "sair": "Salir de la carrera",
+      "dica": "Tres vueltas a la manzana. Esquiva los coches y a quien cruza la calle; » (Shift) activa el turbo, que se recarga en 15 s."
     }
   },
   "selecao": {

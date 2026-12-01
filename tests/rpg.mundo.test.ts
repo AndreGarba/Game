@@ -23,7 +23,7 @@ import {
   VEL_CORRER,
 } from '../src/engine/rpg/constantes.ts'
 import { bloqueios, sobrepoe } from '../src/engine/rpg/colisao.ts'
-import { POSICAO_INICIAL } from '../src/engine/rpg/cenas.ts'
+import { PISTA, POSICAO_INICIAL } from '../src/engine/rpg/cenas.ts'
 import { criarMundo, faseDoTombo, passoMundo } from '../src/engine/rpg/mundo.ts'
 import { direcaoNoMundo } from '../src/features/rpg/direcao.ts'
 import en from '../src/locales/en/jogo.json'
@@ -722,6 +722,36 @@ describe('mundo do RPG', { timeout: 20_000 }, () => {
     expect(e.dialogo).toBeNull()
     andar(e, 0, 0, 120)
     marcar()
+    expect(marcos).toMatchSnapshot()
+  })
+
+  it('golden master: corrida de patinetes, da estação à chegada dos 11', () => {
+    const e = criarMundo()
+    const estacao = CENAS.rua.solidos.find((s) => s.id === 'estacao_patinetes_1')!
+    e.jogador.x = estacao.x + estacao.largura / 2
+    e.jogador.z = estacao.z - 0.5
+    apertarA(e)
+    const c = e.corrida!
+    const resumo = () => ({
+      tick: e.tick,
+      fase: c.fase,
+      jogador: { x: e.jogador.x, z: e.jogador.z, ...c.jogador },
+      rivais: c.rivais.map((r) => ({ id: r.id, x: r.x, z: r.z, voltas: r.voltas, proximo: r.proximo, quedas: r.quedas, chegada: r.chegada })),
+      posicao: c.posicao,
+    })
+    const marcos: unknown[] = [resumo()]
+    // Segue os centros dos checkpoints com turbo sempre que puder.
+    for (let i = 0; i < 60 * 300 && c.fase !== 'resultado'; i++) {
+      const cp = PISTA[c.jogador.proximo]!
+      const dx = cp.cx - e.jogador.x
+      const dz = cp.cz - e.jogador.z
+      passoMundo(e, { ...PARADO, dx: dx > 0.4 ? 1 : dx < -0.4 ? -1 : 0, dz: dz > 0.4 ? 1 : dz < -0.4 ? -1 : 0, correr: true })
+      if (e.tick % 600 === 0) marcos.push(resumo())
+    }
+    expect(c.fase).toBe('resultado')
+    marcos.push(resumo(), { classificacaoFinal: c.classificacaoFinal, chegadas: c.chegadas, festa: e.festa })
+    apertarA(e)
+    expect(e.corrida).toBeNull()
     expect(marcos).toMatchSnapshot()
   })
 

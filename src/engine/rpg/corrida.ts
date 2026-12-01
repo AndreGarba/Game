@@ -169,13 +169,19 @@ function caiu(p: Progresso, t: Tombo, ux: number, uz: number) {
   }
 }
 
+// Quem do elenco está na corrida não anda a pé ao mesmo tempo: o figurante dele some do desenho e
+// não derruba ninguém até a corrida acabar.
+function correndo(estado: EstadoMundo, f: Figurante): boolean {
+  return f.elenco !== null && estado.corrida !== null && estado.corrida.rivais.some((r) => r.id === f.elenco)
+}
+
 // Em (x, z), encosta num carro ou num pedestre de pé? Devolve o pedestre (para derrubá-lo junto),
 // true para carro, null para nada.
 function batida(estado: EstadoMundo, caixas: Retangulo[], x: number, z: number): Figurante | true | null {
   for (const r of caixas) if (sobrepoe(x, z, RAIO_JOGADOR, r)) return true
   const alcance = RAIO_JOGADOR + RAIO_FIGURANTE
   for (const f of estado.figurantes) {
-    if (f.tombo > 0) continue
+    if (f.tombo > 0 || correndo(estado, f)) continue
     const dx = f.x - x
     const dz = f.z - z
     if (dx < alcance && -dx < alcance && dz < alcance && -dz < alcance) return f
@@ -311,7 +317,7 @@ function obstaculoAFrente(
     melhor = { along, lado: espacoDireita >= espacoEsquerda ? 1 : -1 }
   }
   for (const c of caixas) considerar(c.x + c.largura / 2, c.z + c.profundidade / 2, c.largura / 2, c.profundidade / 2)
-  for (const f of estado.figurantes) if (f.tombo === 0) considerar(f.x, f.z, RAIO_FIGURANTE, RAIO_FIGURANTE)
+  for (const f of estado.figurantes) if (f.tombo === 0 && !correndo(estado, f)) considerar(f.x, f.z, RAIO_FIGURANTE, RAIO_FIGURANTE)
   const m = melhor as { along: number; lado: number } | null
   return m ? { lado: m.lado, perto: m.along < DIST_FREIO_PERTO } : null
 }

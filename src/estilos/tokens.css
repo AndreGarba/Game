@@ -43,6 +43,7 @@
   --raio-total: 999px;
 
   --largura-cartao: 22rem;
+  --largura-resultado: 24rem;
   --texto-card-personagem: 9px;
   --largura-janela: 24rem;
   --largura-botao-grande: 12rem;
@@ -112,6 +113,14 @@
   --cor-potencia-media: #ffd23f;
   --cor-potencia-forte: #ff4d3d;
   --cor-potencia-trilho: rgba(0, 0, 0, 0.55);
+  /* Corrida de patinetes: barra do turbo (laranja enchendo até o amarelo), contagem e pódio. */
+  --cor-turbo-vazio: #f76b15;
+  --cor-turbo-cheio: #ffd23f;
+  --cor-turbo-ligado: #ff4d3d;
+  --cor-podio-1: #f2c14e;
+  --cor-podio-2: #c9d1dc;
+  --cor-podio-3: #d08a4f;
+  --texto-contagem: 96px;
   --cor-destaque-escuro: #a9420a;
   --cor-destaque-claro: #ff9a52;
   --cor-perigo-escuro: #9b2227;
@@ -192,6 +201,8 @@
   --largura-entregas-item: calc(var(--px) * 360);
   --tamanho-entregas-ponto: calc(var(--px) * 14);
   --texto-gol: calc(var(--px) * 110);
+  --texto-contagem: calc(var(--px) * 150);
+  --largura-resultado: calc(var(--px) * 560);
   --texto-lance-livia: calc(var(--px) * 80);
   --contorno-gol: calc(var(--px) * 3);
 
