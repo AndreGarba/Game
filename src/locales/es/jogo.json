@@ -6,7 +6,6 @@
   "home": {
     "jogar": "Jugar",
     "carregando": "Cargando… {{porcento}}%",
-    "comoJogar": "Flechas/WASD caminan · Shift corre · A (Espacio, E) interactúa · F/J golpea · B (Esc, Q) vuelve",
     "configuracoes": "Ajustes"
   },
   "configuracoes": {

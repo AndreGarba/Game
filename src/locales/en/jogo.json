@@ -6,7 +6,6 @@
   "home": {
     "jogar": "Play",
     "carregando": "Loading… {{porcento}}%",
-    "comoJogar": "Arrows/WASD walk · Shift runs · A (Space, E) interacts · F/J punches · B (Esc, Q) goes back",
     "configuracoes": "Settings"
   },
   "configuracoes": {

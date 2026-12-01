@@ -13,7 +13,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--espaco-3);
+  gap: var(--espaco-6);
   height: 100%;
   text-align: center;
 }
@@ -23,26 +23,11 @@
   line-height: 0;
 }
 
-/* O teto em cqh guarda espaço para o botão e a dica embaixo do logo. */
+/* O teto em cqh guarda espaço para o botão embaixo do logo. */
 .tela-home__logo {
   display: block;
   width: auto;
   height: min(var(--altura-logo-home), 60cqh);
-}
-
-/* Jogar e a dica no painel do HUD, embaixo do logo. */
-.tela-home__menu {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--espaco-2);
-  padding: var(--espaco-3) var(--espaco-6) var(--espaco-2);
-}
-
-.texto-hud.tela-home__dica {
-  margin: 0;
-  font-size: var(--texto-2);
-  color: var(--cor-hud-tecla);
 }
 
 .tela-home__icones {

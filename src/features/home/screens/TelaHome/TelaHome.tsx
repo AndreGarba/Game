@@ -49,12 +49,9 @@ export function TelaHome({ aoJogar }: { aoJogar: () => void }) {
         <h1 className="tela-home__titulo">
           <img className="tela-home__logo" src={logo} alt={t('titulo')} width={898} height={800} decoding="async" />
         </h1>
-        <div className="painel-hud tela-home__menu">
-          <button className="botao botao--hud botao--primario botao--grande tela-home__jogar" onClick={aoJogar} disabled={!podeJogar}>
-            {podeJogar ? t('home.jogar') : t('home.carregando', { porcento: Math.round(carga.progresso * 100) })}
-          </button>
-          <p className="texto-hud tela-home__dica">{t('home.comoJogar')}</p>
-        </div>
+        <button className="botao botao--hud botao--primario botao--grande tela-home__jogar" onClick={aoJogar} disabled={!podeJogar}>
+          {podeJogar ? t('home.jogar') : t('home.carregando', { porcento: Math.round(carga.progresso * 100) })}
+        </button>
       </div>
       <div className="tela-home__icones">
         <button

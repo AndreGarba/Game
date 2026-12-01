@@ -179,8 +179,8 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
  `--botao-acao-minimo`…), porque no celular deitado `--px` é ~0,54. O botão desenhado pode ser
  menor que o dedo, mas a área de toque não: um `::after` invisível cresce até `--toque-minimo`
  (44 px), descontada a borda.
- **As telas fora do jogo usam o mesmo visual, na escala normal**: a home (o Jogar e a dica num
- painel embaixo do logo, e o ⚙), a janela de configurações (com o switch: trilho afundado e pino
+ **As telas fora do jogo usam o mesmo visual, na escala normal**: a home (o Jogar embaixo do logo,
+ sem a ajuda das teclas, e o ⚙), a janela de configurações (com o switch: trilho afundado e pino
  claro com espessura, que afunda ao apertar), a seleção de personagens e o menu da pausa. Peças
  compartilhadas em `global.css`: `.painel-hud` (o painel), `.texto-hud` (fonte display com
  contorno) e o modificador `.botao--hud` do `.botao` (secundário no painel, `--primario` laranja;
