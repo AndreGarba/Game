@@ -458,7 +458,6 @@
     "titulo": "Elige tu personaje",
     "confirmar": "Jugar con {{nome}}",
     "voltar": "Volver",
-    "dica": "Flechas o toque para elegir, A o Enter para jugar. Quien no elijas camina por el mapa.",
     "tituloTroca": "Cambiar de personaje",
     "trocarPara": "Cambiar a {{nome}}",
     "continuarCom": "Seguir con {{nome}}",
