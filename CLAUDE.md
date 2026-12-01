@@ -228,6 +228,9 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   seguem a ordem do `ELENCO` (`ELENCO_NA_SELECAO` em `src/features/rpg/ordemDaSelecao.ts`). A
   ordem é só de exibição: mudar a do `ELENCO` mudaria o sorteio de onde cada um anda e o golden
   master. O card escolhido sobe um pouco e ganha contorno azul (`--cor-selecao-escolhido`).
+  O botão de confirmar diz só "Selecionar" (`selecao.confirmar`), também na troca no meio da
+  partida, e o Voltar é a seta ← do HUD no canto de cima à esquerda (`aria-label` em
+  `selecao.voltar`).
   **Os cards são uma grade de `COLUNAS` (9) por linha**
   (`TelaSelecao.tsx`), nos dois terços da direita da tela: ← → andam um card, ↑ ↓ andam uma linha
   (com volta), e o toque escolhe. Com 25 pessoas (cabem 27), as três linhas cabem sem rolar; se a grade

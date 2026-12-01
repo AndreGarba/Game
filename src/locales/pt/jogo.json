@@ -456,11 +456,9 @@
   },
   "selecao": {
     "titulo": "Escolha seu personagem",
-    "confirmar": "Jogar com {{nome}}",
+    "confirmar": "Selecionar",
     "voltar": "Voltar",
     "tituloTroca": "Trocar de personagem",
-    "trocarPara": "Trocar para {{nome}}",
-    "continuarCom": "Continuar com {{nome}}",
     "dicaTroca": "Você continua no mesmo lugar, com os cartões e o tempo. Quem sair anda pelo mapa no lugar de quem entrar."
   }
 }

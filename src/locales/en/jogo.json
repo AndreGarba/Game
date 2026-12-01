@@ -456,11 +456,9 @@
   },
   "selecao": {
     "titulo": "Choose your character",
-    "confirmar": "Play as {{nome}}",
+    "confirmar": "Select",
     "voltar": "Back",
     "tituloTroca": "Switch character",
-    "trocarPara": "Switch to {{nome}}",
-    "continuarCom": "Keep playing as {{nome}}",
     "dicaTroca": "You stay in the same spot, with your cards and time. Whoever leaves walks the map where the new one was."
   }
 }
