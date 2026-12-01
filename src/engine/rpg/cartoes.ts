@@ -35,7 +35,8 @@ function listarEsconderijos(): Esconderijo[] {
   const saida: Esconderijo[] = []
   for (const cena of Object.values(CENAS)) {
     for (const s of cena.solidos) {
-      if (!NAO_ESCONDE.has(s.visual) && !ehMesaDaCaneta(cena.id, s.id)) saida.push({ chave: chaveDoEsconderijo(cena.id, s.id), cena: cena.id, id: s.id, tipo: 'solido' })
+      // A estação de patinetes começa a corrida: um cartão ali disputaria o mesmo A.
+      if (!NAO_ESCONDE.has(s.visual) && !ehMesaDaCaneta(cena.id, s.id) && s.interacao?.tipo !== 'corrida') saida.push({ chave: chaveDoEsconderijo(cena.id, s.id), cena: cena.id, id: s.id, tipo: 'solido' })
     }
     for (const n of cena.npcs) saida.push({ chave: chaveDoEsconderijo(cena.id, n.id), cena: cena.id, id: n.id, tipo: 'npc' })
   }

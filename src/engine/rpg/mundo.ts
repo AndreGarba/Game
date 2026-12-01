@@ -6,6 +6,7 @@ import { conversarComLivia, criarLivia, derrubarLivia, FALAS_LIVIA, ID_LIVIA, li
 import { criarManifestantes, passoManifestantes } from './manifestantes.ts'
 import { chaveDoEsconderijo, ehEsconderijo, ehMesaDaCaneta, esconderCartoes, revistar } from './cartoes.ts'
 import { CENA_INICIAL, CENAS, POSICAO_INICIAL } from './cenas.ts'
+import { comecarCorrida, passoCorrida } from './corrida.ts'
 import { bloqueios, moverCaixa } from './colisao.ts'
 import {
   ALCANCE_INTERACAO,
@@ -100,6 +101,7 @@ export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PAD
     manifestantes: criarManifestantes(),
     protesto: false,
     caneta: null,
+    corrida: null,
   }
 }
 
@@ -112,7 +114,8 @@ export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PAD
  */
 export function trocarPersonagem(estado: EstadoMundo, id: string): boolean {
   const novo = ELENCO.find((p) => p.id === id)
-  if (!novo || novo.id === estado.personagem) return false
+  // Na corrida, o pelotão saiu do elenco sem quem joga: trocar ali poria a mesma pessoa duas vezes.
+  if (!novo || novo.id === estado.personagem || estado.corrida) return false
   const antigo = personagemDoElenco(estado.personagem)
   const cenaDoNovo = estado.elencoNoMapa[novo.id]
   delete estado.elencoNoMapa[novo.id]
@@ -230,6 +233,10 @@ function interagir(estado: EstadoMundo, cena: Cena) {
     estado.trocasDeCena += 1
     estado.figurantes = criarFigurantes(CENAS[d.cena], estado.rng, elencoNaCena(estado.elencoNoMapa, d.cena), caixasDosCarros(estado))
     estado.npcsDerrubados = {}
+    return
+  }
+  if (interacao.tipo === 'corrida') {
+    comecarCorrida(estado)
     return
   }
   if (interacao.tipo === 'quadro') {
@@ -388,10 +395,13 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
   // Conta em qualquer situação (caído, no diálogo, no quadro): são 4 s de jogo, não de andar.
   if (j.fino > 0) j.fino -= 1
 
-  // Caiu, abriu conversa ou quadro: a carga do chute se perde.
-  if (derrubado || estado.dialogo || estado.quadro) j.carga = 0
+  // Caiu, abriu conversa ou quadro, ou está na corrida: a carga do chute se perde.
+  if (derrubado || estado.dialogo || estado.quadro || estado.corrida) j.carga = 0
 
-  if (derrubado) {
+  if (estado.corrida) {
+    // No patinete: a corrida cuida do jogador (direcional, turbo, quedas, checkpoints) e dos rivais.
+    passoCorrida(estado, entrada)
+  } else if (derrubado) {
     passoTombo(estado)
   } else if (estado.quadro) {
     // Quadro de entregas aberto: parado, sem A nem soco; B (ou o X da tela) fecha e solta a festa.
@@ -450,15 +460,17 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
   }
 
   passoFigurantes(estado.figurantes, cenaAtual(estado), estado.rng, caixasDosCarros(estado))
-  if (j.soco === TICKS_SOCO_IMPACTO) golpear(estado)
-  if (j.chute === TICKS_CHUTE_IMPACTO) chutarBola(estado)
-  atropelar(estado)
+  if (!estado.corrida) {
+    if (j.soco === TICKS_SOCO_IMPACTO) golpear(estado)
+    if (j.chute === TICKS_CHUTE_IMPACTO) chutarBola(estado)
+    atropelar(estado)
+  }
   passoBaloes(estado)
   passoLivia(estado)
   passoBola(estado)
   passoCarros(estado)
   passoManifestantes(estado)
 
-  const c = estado.dialogo || estado.quadro || j.tombo > 0 || j.soco > 0 || j.chute > 0 ? null : maisPerto(estado, cenaAtual(estado), j.x, j.z)
+  const c = estado.corrida || estado.dialogo || estado.quadro || j.tombo > 0 || j.soco > 0 || j.chute > 0 ? null : maisPerto(estado, cenaAtual(estado), j.x, j.z)
   estado.alvo = c ? c.alvo : null
 }

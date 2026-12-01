@@ -1,4 +1,16 @@
-import { criarMundo, DT, passoMundo, TICKS_CARGA_CHUTE, trocarPersonagem, type Entrada, type EstadoMundo } from '../../engine/rpg/index.ts'
+import {
+  abandonarCorrida,
+  criarMundo,
+  DT,
+  passoMundo,
+  TICKS_CARGA_CHUTE,
+  TICKS_POR_SEGUNDO,
+  TICKS_RECARGA_TURBO,
+  TICKS_TURBO,
+  trocarPersonagem,
+  type Entrada,
+  type EstadoMundo,
+} from '../../engine/rpg/index.ts'
 import type { QuadroRpg } from './cena3d/renderizador.ts'
 
 // Liga o mundo (passo fixo de 60 ticks/s) ao requestAnimationFrame, como o controlador do jogo de
@@ -14,7 +26,7 @@ export interface OpcoesControladorRpg {
   correndo(): boolean
   // Chute (R ou o botão da bola) segurado agora: enche a carga, e soltar chuta.
   segurandoChute(): boolean
-  // Só quando muda o que o HUD mostra (alvo, diálogo, quadro, bola por perto, potência do chute, gol, defesa da Livia, cena, cartões) ou um carro buzina: o React não renderiza a 60 fps.
+  // Só quando muda o que o HUD mostra (alvo, diálogo, quadro, bola por perto, potência do chute, gol, defesa da Livia, cena, cartões, corrida) ou um carro buzina: o React não renderiza a 60 fps.
   aoMudarHud(estado: EstadoMundo): void
   // Semente da partida (esconde os cartões e sorteia os figurantes). Sem ela, uma nova por carga.
   semente?: number
@@ -34,9 +46,37 @@ export function potenciaDaCarga(e: EstadoMundo): number {
   return Math.ceil(Math.min(1, e.jogador.carga / TICKS_CARGA_CHUTE) * 20) / 20
 }
 
+// Carga do turbo da corrida, de 0 a 1 em passos de 1/20: ligado, esvazia; na recarga, enche; 1 é
+// pronto para usar.
+export function cargaDoTurbo(e: EstadoMundo): number {
+  const p = e.corrida?.jogador
+  if (!p) return 0
+  const carga = p.turbo > 0 ? p.turbo / TICKS_TURBO : 1 - p.recargaTurbo / TICKS_RECARGA_TURBO
+  return Math.ceil(carga * 20) / 20
+}
+
+// Segundos inteiros que faltam para a largada (3, 2, 1) e, depois dela, segundos de prova: o HUD
+// muda uma vez por segundo, não a cada tick.
+export function relogioDaCorrida(e: EstadoMundo): { contagem: number; segundos: number } {
+  const c = e.corrida
+  if (!c) return { contagem: 0, segundos: 0 }
+  const fim = c.jogador.chegada ?? e.tick
+  return {
+    contagem: Math.max(0, Math.ceil((c.largada - e.tick) / TICKS_POR_SEGUNDO)),
+    segundos: Math.max(0, Math.floor((fim - c.largada) / TICKS_POR_SEGUNDO)),
+  }
+}
+
+function assinaturaDaCorrida(e: EstadoMundo): string {
+  const c = e.corrida
+  if (!c) return ''
+  const { contagem, segundos } = relogioDaCorrida(e)
+  return `${c.fase}:${c.jogador.voltas}:${c.posicao}:${cargaDoTurbo(e)}:${c.jogador.turbo > 0 ? 1 : 0}:${contagem}:${segundos}:${c.jogador.quedas}:${c.chegadas.length}`
+}
+
 function assinaturaDoHud(e: EstadoMundo): string {
   const dialogo = e.dialogo ? `${e.dialogo.id}:${e.dialogo.linha}` : ''
-  return `${e.personagem}|${e.cena}|${e.alvo?.id ?? ''}|${dialogo}|${e.quadro ?? ''}|${e.bola.aoAlcance ? 1 : 0}|${e.bola.gols}|${e.livia.gols}|${e.livia.defesas}|${e.cartoes.achados}|${e.cartoes.ultimaRevista?.tick ?? ''}|${e.buzina ?? ''}|${e.caneta ?? ''}|${potenciaDaCarga(e)}`
+  return `${assinaturaDaCorrida(e)}|${e.personagem}|${e.cena}|${e.alvo?.id ?? ''}|${dialogo}|${e.quadro ?? ''}|${e.bola.aoAlcance ? 1 : 0}|${e.bola.gols}|${e.livia.gols}|${e.livia.defesas}|${e.cartoes.achados}|${e.cartoes.ultimaRevista?.tick ?? ''}|${e.buzina ?? ''}|${e.caneta ?? ''}|${potenciaDaCarga(e)}`
 }
 
 export function criarControladorRpg(opcoes: OpcoesControladorRpg) {
@@ -96,6 +136,10 @@ export function criarControladorRpg(opcoes: OpcoesControladorRpg) {
     // Fora do passo (o jogo está pausado com a escolha aberta): o desenho e o HUD pegam no próximo quadro.
     trocarPersonagem(id: string) {
       return trocarPersonagem(estado, id)
+    },
+    // Sair da corrida pela pausa, também fora do passo.
+    abandonarCorrida() {
+      return abandonarCorrida(estado)
     },
     enviar(acao: AcaoBotao) {
       if (rodando) fila.push(acao)

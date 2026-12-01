@@ -124,9 +124,9 @@ pt, en e es, inclusive o "Avenida" (`rpg.cenas.rua` e a placa `rpg.placas.rua`, 
 Porta na parede do fundo de um interior (`z = 0`) é desenhada como porta na parede; nas outras, um
 capacho de saída. **Marca BTG Pactual é interna:** antes de ligar a URL pública do Worker, vale a
 regra de Cloudflare Access para marcas BTG/Pan.
-Versão do mundo: `VERSAO_MUNDO = 'rpg-26'` (rpg-2: botão de correr; rpg-3: banco com agência e
+Versão do mundo: `VERSAO_MUNDO = 'rpg-27'` (rpg-2: botão de correr; rpg-3: banco com agência e
 escritório; rpg-4: Faria Lima, feirão e figurantes; rpg-5: patinete derruba o jogador; rpg-6:
-soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco) (`src/engine/rpg/constantes.ts`).
+soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos) (`src/engine/rpg/constantes.ts`).
 
 - **O motor do mundo** (`src/engine/rpg/`, barrel próprio em `engine/rpg/index.ts`) segue as regras
   técnicas abaixo: passo fixo, só aritmética básica (a diagonal usa `FATOR_DIAGONAL` escrito à
@@ -306,7 +306,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   máximo um por esconderijo. Esconderijo (`ESCONDERIJOS`, chave `cena:id`, porque há ids
   repetidos entre cenas) é todo sólido que não é prédio, nem o muro do beco, nem o vidro da sala de
   reunião do PAN, nem quadro de entregas ou a parede do feirão, nem a mesa da caneta, e todo NPC,
-  das seis cenas: 149 hoje (lixeiras, bancos, estações de patinete, árvores e placa da praça e a Baleia entraram no
+  das seis cenas: 146 hoje (lixeiras, bancos, árvores e placa da praça e a Baleia entraram no
   rpg-18; a torre de vidro e o MASP, pilares e hall, são prédio). **Carro não esconde cartão:** mora no estado e anda. **Figurante não esconde cartão:** os da cena são sorteados de novo a cada troca,
   e o cartão sumiria com quem o levava. `criarMundo` esconde os cartões pelo `estado.rng` antes de
   sortear os figurantes; a `TelaRpg` passa uma semente nova (`crypto.getRandomValues`, no
@@ -528,6 +528,50 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   a textura por `TextosDaCena.cartazes` (`cartazProcedural`, até três linhas); cores em
   `COR_CARTAZ`. Frase de cartaz é piada com o mundo do jogo (café, reunião, fila do banco,
   patinete, crachá): nada político, partidário ou ofensivo.
+- **Quarteirão** (`QUARTEIRAO` em `cenas.ts`): três ruas novas fecham, com a avenida, a volta
+ em torno do campo e da Praça da Baleia: a da esquerda (x 12 a 18), a da direita (x 84 a 90) e a
+ de baixo (z 46 a 52), todas com 6 m de asfalto e calçada de 2,5 m, com carros (`FAIXAS_CARROS`
+ ganhou as faixas delas) e faixas de pedestre com travessia em `x` ou `z`. **Prédios só "em
+ cima"** (`prediosDaQuadra`, sorteio fixo por LCG escrito à mão, sem `estado.rng`): na câmera
+ (1, 1, 1), o que fica além da rua da esquerda (−x) aparece no alto da tela, atrás da pista;
+ prédio além da rua de baixo (+z) ou da direita (+x) ficaria na frente da câmera e taparia a
+ corrida, então ali não há (há teste). Prédio da quadra é prédio: não esconde cartão.
+- **Corrida de patinetes** (`src/engine/rpg/corrida.ts`, `estado.corrida`): o A numa estação de
+ patinetes (`interacao: { tipo: 'corrida' }`, aviso `rpg.acao.corrida`) leva o jogador e
+ `RIVAIS_CORRIDA` (10) pessoas do elenco ao `GRID` na avenida, o jogador em
+ `LUGAR_DO_JOGADOR_NO_GRID`; contagem de `TICKS_LARGADA` (3 s, "3, 2, 1, Vai!") e
+ `VOLTAS_CORRIDA` (3) voltas de ~216 m pelos checkpoints da `PISTA`, em ordem (pular checkpoint
+ não conta; a volta fecha na linha de chegada quadriculada, `LINHA_DE_CHEGADA`). **Mora no
+ motor**, como os carros: rivais desviam do trânsito a cada tick e o resultado precisa repetir
+ igual. **Não gasta o `estado.rng`** (há teste): quem corre são os 10 do `ELENCO` depois do
+ escolhido, a partir de uma posição que muda com o tick da largada; cada corrida traz outro
+ pelotão sem sortear. Quem do elenco está correndo some do mapa a pé até a corrida acabar.
+ - **Patinete do jogador**: o direcional guia (já em eixos do mundo), acelera até
+ `VEL_PATINETE_CORRIDA` (8,5 m/s) e freia solto. **Turbo** no Shift ou no » (o botão de correr
+ vira turbo na corrida): `FATOR_TURBO` por `TICKS_TURBO` (2,5 s) e recarga de
+ `TICKS_RECARGA_TURBO` (15 s) contada depois de acabar; o HUD mostra o medidor (`--turbo`).
+ - **Queda**: bater num carro ou num pedestre de pé derruba do patinete pela linha do tempo do
+ tombo (o pedestre cai junto) e, ao levantar, renasce no centro do último checkpoint, virado
+ para a pista, com a invulnerabilidade de depois do tombo; embaixo de um carro, espera ele
+ passar. **Raspão de lado não derruba**: andando reto, a caixa do teste de batida é
+ `RASPAO_CORRIDA` mais estreita na largura e a colisão normal segura o encostado; de frente,
+ vale a caixa inteira. Corredores se atravessam, como figurantes.
+ - **Rivais**: velocidade própria (`VEL_RIVAIS`, um pouco abaixo do jogador) e turbo nas retas
+ livres (`RETA_PARA_TURBO`). Miram o próximo checkpoint deslocados na normal do **trecho**
+ (do checkpoint anterior), não da esquina, senão subiam na calçada. Olham `VISAO_RIVAL` à
+ frente, desviam para o lado com mais espaço (`LIMITE_LATERAL`) e freiam
+ (`FATOR_FREIO_DESVIO`, `FATOR_FREIO_PERTO` a menos de `DIST_FREIO_PERTO`); presos, voltam a
+ linha para o centro. Também caem e renascem.
+ - **Fim**: a chegada do jogador grava `estado.festa` na linha de chegada (o confete dos
+ balões) e abre o resultado; a classificação (`classificacaoFinal`) segue atualizada enquanto
+ os rivais chegam, com a posição do jogador já fixa. A ou B fecham e o jogador desce do
+ patinete onde parou, depois da linha. O II da pausa tem "Sair da corrida" (`abandonarCorrida`), na fileira dos botões, entre Continuar e Menu. Na corrida, a troca
+ de personagem, o soco e o chute ficam fora; a câmera abre (`ALTURA_VISIVEL_CORRIDA`) e olha à
+ frente do patinete e, no resultado, para a linha de chegada, com o pódio
+ (`src/features/rpg/corrida/ResultadoCorrida.tsx`) na metade direita. Desenho em
+ `cena3d/corrida3d.ts` (patinetes, chama do turbo, marcador do próximo checkpoint); sons
+ `'contagem'`, `'largada'`, `'turbo'` e `'queda'`. Regras em `tests/rpg.corrida.test.ts`, e o
+ golden master do mundo tem uma corrida inteira.
 - **Colisão** um eixo de cada vez (desliza na parede; se sair de um sólido para dentro de outro,
   aquele eixo fica onde estava). **Interação**: o A vale para o elemento mais
   perto dentro de `ALCANCE_INTERACAO`, medido da borda do jogador à borda do elemento; o motor
@@ -909,6 +953,7 @@ com um bottom sheet aberto. Desde a primeira tela:
 | Trocar de personagem (botão do topo do HUD ou C, `TelaRpg`) | `useVoltarNativoEmCamadas` enquanto a seleção está aberta por cima do jogo; o Voltar e o B/Esc da seleção chamam `history.back()` e voltam ao jogo sem trocar. Confirmar fecha a camada e continua o jogo |
 | Pausa do RPG (`TelaRpg`; B, Esc ou o botão II) | **pendente:** como a do exemplo, o voltar do celular sai para a home em vez de fechar só a pausa |
 | Modal Entregas 2026 (quadro de avisos, `TelaRpg`) | `useVoltarNativoEmCamadas`; o X, o B e o Esc chamam `history.back()`. O fechar envia `voltar` ao motor (solta os balões) e a modal só some quando o tick roda; até lá, outro B é ignorado para não tirar a camada do jogo |
+| Resultado da corrida de patinetes (`TelaRpg`) | `useVoltarNativoEmCamadas` enquanto o pódio está aberto; o botão "Voltar a explorar", o A e o B chamam `history.back()`, e o fechar envia `voltar` ao motor (o jogador desce do patinete). A pausa durante a corrida segue a pendência da pausa do RPG |
 | Objetivo concluído do RPG (os 26 cartões) | **pendente:** como a pausa, o voltar do celular sai para a home; "Continuar explorando" fecha só a mensagem |
 | Pausa e fim de partida (sobreposições da `TelaJogo`) | **pendente:** o voltar sai do jogo para a home, em vez de fechar só a sobreposição |
 

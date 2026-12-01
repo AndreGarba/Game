@@ -2,7 +2,8 @@
 // por dentro. Barrel separado do motor de exemplo: a Edge Function do ranking importa
 // `src/engine/index.ts` e não precisa carregar o mapa do RPG.
 export * from './constantes.ts'
-export { BOCA_GOL, CAMPO, CENAS, CENA_INICIAL, FAIXAS_CARROS, FUNDO_GOL, MANIFESTACAO, MESA_DA_CANETA, POSICAO_INICIAL, PRACA } from './cenas.ts'
+export { BOCA_GOL, CAMPO, CENAS, CENA_INICIAL, FAIXAS_CARROS, FUNDO_GOL, GRID, MANIFESTACAO, MESA_DA_CANETA, PISTA, POSICAO_INICIAL, PRACA, QUARTEIRAO } from './cenas.ts'
+export { abandonarCorrida, classificacao, ID_JOGADOR_CORRIDA } from './corrida.ts'
 export { CORES_BALAO } from './baloes.ts'
 export { ESCONDERIJOS, chaveDoEsconderijo, type Esconderijo } from './cartoes.ts'
 export { CENAS_DO_ELENCO, ELENCO, PERSONAGEM_PADRAO, personagemDoElenco, type PersonagemJogavel } from './elenco.ts'
@@ -16,6 +17,11 @@ export type {
   Carro,
   Cartoes,
   Cena,
+  Checkpoint,
+  Corrida,
+  FaseCorrida,
+  Progresso,
+  Rival,
   Decoracao,
   Destino,
   FaixaCarros,

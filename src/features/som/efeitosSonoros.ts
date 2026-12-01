@@ -5,7 +5,7 @@ import { obterContextoAudio } from './contextoAudio.ts'
  * desligar a música não emudece o jogo. Jogo novo troca por arquivos decodificados com
  * `decodificar` (contextoAudio.ts), baixados antes da partida.
  */
-export type Efeito = 'pulo' | 'moeda' | 'fim' | 'teleporte' | 'buzina' | 'caneta'
+export type Efeito = 'pulo' | 'moeda' | 'fim' | 'teleporte' | 'buzina' | 'caneta' | 'contagem' | 'largada' | 'turbo' | 'queda'
 
 interface Bipe {
   tipo: OscillatorType
@@ -23,6 +23,12 @@ const BIPES: Record<Efeito, Bipe> = {
   buzina: { tipo: 'square', de: 420, para: 390, duracao: 0.28, volume: 0.07 },
   // Caneta de Mounjaro: um "fiu" descendo, como quem murcha.
   caneta: { tipo: 'sine', de: 1500, para: 160, duracao: 0.6, volume: 0.14 },
+  // Corrida de patinetes: bipe curto do 3-2-1, mais agudo e longo no "Vai!", o turbo zunindo
+  // para cima e a queda do patinete.
+  contagem: { tipo: 'square', de: 520, para: 520, duracao: 0.16, volume: 0.08 },
+  largada: { tipo: 'square', de: 1040, para: 1040, duracao: 0.4, volume: 0.09 },
+  turbo: { tipo: 'sawtooth', de: 140, para: 900, duracao: 0.55, volume: 0.08 },
+  queda: { tipo: 'triangle', de: 600, para: 90, duracao: 0.35, volume: 0.14 },
 }
 
 export function tocarEfeito(efeito: Efeito) {
