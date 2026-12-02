@@ -246,6 +246,29 @@ function camisaDeBotao(f: Fabrica, a: Aparencia, social: { botoes: string; logo:
   corpo.add(f.caixa(0.04, 0.025, 0.012, f.material(social.logo), { x: 0.14, y: topo - 0.2, z: 0.157 }))
 }
 
+// Gola da camisa por cima do suéter: as duas pontas abertas na frente do pescoço e a faixa em
+// volta da nuca.
+function golaDeCamisa(f: Fabrica, cor: string, corpo: THREE.Group) {
+  const topo = ALTURA_QUADRIL - 0.04 + 0.62
+  const gola = f.material(cor)
+  corpo.add(f.caixa(0.3, 0.04, 0.31, gola, { y: topo - 0.02 }))
+  for (const lado of [-1, 1]) {
+    const ponta = f.caixa(0.11, 0.06, 0.02, gola)
+    ponta.position.set(lado * 0.07, topo - 0.06, 0.158)
+    ponta.rotation.z = lado * 0.35
+    corpo.add(ponta)
+  }
+}
+
+// Xadrez na frente da jaqueta fechada: a trama em linhas finas e o zíper do pescoço à barra.
+function jaquetaXadrez(f: Fabrica, xadrez: { linha: string; ziper: string }, corpo: THREE.Group) {
+  const base = ALTURA_QUADRIL - 0.04
+  const linha = f.material(xadrez.linha)
+  for (const x of [-0.19, -0.11, 0.11, 0.19]) corpo.add(f.caixa(0.018, 0.6, 0.01, linha, { x, y: base + 0.01, z: 0.152 }))
+  for (const y of [0.12, 0.27, 0.42]) corpo.add(f.caixa(0.5, 0.018, 0.01, linha, { y: base + y, z: 0.152 }))
+  corpo.add(f.caixa(0.03, 0.6, 0.012, f.material(xadrez.ziper), { y: base + 0.01, z: 0.156 }))
+}
+
 // Regata: ombros de fora e decote em V de pele; o babado contorna o decote, desce pela frente e
 // sai da barra, um pouco mais largo que o tronco.
 function blusaRegata(f: Fabrica, a: Aparencia, corpo: THREE.Group) {
@@ -447,6 +470,8 @@ export function criarPersonagem(f: Fabrica, a: Aparencia, opcoes: OpcoesPersonag
   if (a.vestido) vestidoLongo(f, a, a.vestido, corpo)
   if (a.golaV) golaEmV(f, a, a.golaV, corpo)
   if (a.camisaSocial) camisaDeBotao(f, a, a.camisaSocial, corpo)
+  if (a.xadrez) jaquetaXadrez(f, a.xadrez, corpo)
+  if (a.golaCamisa) golaDeCamisa(f, a.golaCamisa, corpo)
   if (a.cachecol) cachecol(f, a.cachecol, corpo)
   if (a.bone) bone(f, a.bone, corpo)
   if (a.sorriso) {

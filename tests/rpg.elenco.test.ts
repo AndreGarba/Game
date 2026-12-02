@@ -125,11 +125,11 @@ describe('elenco jogável', () => {
 })
 
 describe('ordem da seleção', () => {
-  it('abre com Rici, Garba, Fernanda e Fábio e segue a ordem do ELENCO, sem perder ninguém', () => {
+  it('abre com Rici, Garba, Fernanda, Fábio e Roxa e segue a ordem do ELENCO, sem perder ninguém', () => {
     const ids = ELENCO_NA_SELECAO.map((p) => p.id)
-    expect(ids.slice(0, 4)).toEqual(['rici', 'garba', 'fernanda', 'fabio'])
-    const resto = ELENCO.map((p) => p.id).filter((id) => !ids.slice(0, 4).includes(id))
-    expect(ids.slice(4)).toEqual(resto)
+    expect(ids.slice(0, 5)).toEqual(['rici', 'garba', 'fernanda', 'fabio', 'roxa'])
+    const resto = ELENCO.map((p) => p.id).filter((id) => !ids.slice(0, 5).includes(id))
+    expect(ids.slice(5)).toEqual(resto)
     expect(ids).toHaveLength(ELENCO.length)
   })
 
