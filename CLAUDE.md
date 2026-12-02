@@ -254,6 +254,18 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   conversa, apanha do soco como qualquer pedestre e não esconde cartão: os cartões são sorteados
   antes, então trocar de personagem não muda onde eles estão (há teste). No desenho, figurante do
   elenco usa o modelo completo, não o `leve`, para ser reconhecível.
+ **Etiqueta com o nome**: chegando a menos de `DIST_ETIQUETA` (2,5 m, centro a centro) de um
+ figurante do elenco, aparece acima da cabeça dele uma etiqueta com `rpg.elenco.<id>.nome`, no
+ painel do HUD (moldura dourada, ponta para baixo), com fade in; afastando, fade out. Só apaga
+ passada a folga (`FOLGA_ETIQUETA`, 0,4 m), senão piscava com o figurante andando na borda. **É
+ só desenho**: o renderizador mede a distância nas posições interpoladas, projeta o alto da
+ cabeça (`ALTURA_ETIQUETA`) e publica a lista em `etiquetasDoElenco()`; quem põe na tela é
+ `criarEtiquetasDoElenco` (`src/features/rpg/etiquetasDoElenco.ts`), mexendo direto no DOM a
+ cada quadro (posição por `--x`/`--y`), para o React não renderizar 60 vezes por segundo. O fade
+ é a transição do CSS ao ligar `--perto`. A camada fica dentro do HUD (some com o quadro aberto,
+ escala do HUD) e atrás das outras peças. Duas etiquetas que se cobririam empilham: a de quem
+ está mais atrás na tela sobe. Vale nas cenas internas e na troca de personagem (o figurante
+ muda de id e de nome); na corrida não há etiqueta.
 - **Trocar de personagem no meio da partida**: botão no topo do HUD, à esquerda do II (tecla C),
   abre a `TelaSelecao` como sobreposição (`troca`), com o mundo pausado. Confirmar chama
   `trocarPersonagem(estado, id)` (`mundo.ts`), fora do passo: muda só `estado.personagem` e

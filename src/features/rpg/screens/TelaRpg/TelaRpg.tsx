@@ -30,6 +30,7 @@ import { cargaDoTurbo, criarControladorRpg, potenciaDaCarga, relogioDaCorrida, t
 import { ResultadoCorrida } from '../../corrida/ResultadoCorrida.tsx'
 import { direcaoNoMundo } from '../../direcao.ts'
 import { ModalEntregas } from '../../entregas/ModalEntregas.tsx'
+import { criarEtiquetasDoElenco } from '../../etiquetasDoElenco.ts'
 import { TelaSelecao } from '../TelaSelecao/TelaSelecao.tsx'
 import { formatarTempo } from '../../tempo.ts'
 import { atalhosDoComando, teclasDoComando, teclasDoDirecional, type ComandoComTecla } from '../../teclas.ts'
@@ -196,6 +197,10 @@ export function TelaRpg({ personagem }: { personagem: string }) {
   // A placa é textura do canvas 3D: fica com o idioma de quando a tela abriu.
   const cartazes = t('rpg.manifestantes.placas', { returnObjects: true }) as unknown as string[]
   const [textosDaCena] = useState(() => ({ placas, cartazes }))
+  const elenco = t('rpg.elenco', { returnObjects: true }) as unknown as Record<string, { nome: string }>
+  const [nomesDoElenco] = useState(() => elenco)
+  // Camada das etiquetas do elenco, dentro do HUD: some junto com ele (quadro aberto).
+  const camadaEtiquetasRef = useRef<HTMLDivElement>(null)
 
   const mudarFase = useCallback((nova: Fase) => {
     faseRef.current = nova
@@ -342,8 +347,12 @@ export function TelaRpg({ personagem }: { personagem: string }) {
     let ultimoGol = -1
     let ultimaDefesa: number | null = null
     let ultimaBuzina: number | null = null
+    const etiquetas = criarEtiquetasDoElenco((id) => nomesDoElenco[id]?.nome ?? id)
     const controlador = criarControladorRpg({
-      desenhar: renderizador.desenhar,
+      desenhar: (quadro, instante) => {
+        renderizador.desenhar(quadro, instante)
+        etiquetas.atualizar(camadaEtiquetasRef.current, renderizador.etiquetasDoElenco())
+      },
       direcao: () => direcaoNoMundo(controles.direcao()),
       correndo: () => controles.correndo(),
       segurandoChute: () => controles.segurandoChute(),
@@ -444,7 +453,7 @@ export function TelaRpg({ personagem }: { personagem: string }) {
       renderizadorRef.current = null
       renderizador.destruir()
     }
-  }, [controles, mudarFase, textosDaCena, personagem])
+  }, [controles, mudarFase, textosDaCena, nomesDoElenco, personagem])
 
   // Toque ou clique na Livia abre a conversa de qualquer distância; quem decide é o motor.
   function naLivia(evento: React.PointerEvent<HTMLCanvasElement>) {
@@ -483,6 +492,7 @@ export function TelaRpg({ personagem }: { personagem: string }) {
 
       {hud && !quadroAberto && (
         <div className="tela-rpg__hud">
+          <div ref={camadaEtiquetasRef} className="tela-rpg__etiquetas" aria-hidden="true" />
           <div className="tela-rpg__topo">
             {/* `key` na cena: a placa entra de novo a cada troca de cena. */}
             <p key={hud.cena} className="tela-rpg__lugar">
