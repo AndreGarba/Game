@@ -45,8 +45,8 @@ npm run sim:partidas -- --partidas 30 --minutos 5
    `tests/pista.sim.test.ts` são do exemplo: reescreva para as regras do jogo.
 3. **Desenho e arte:** `src/features/jogo/desenho/desenharCena.ts` e `src/features/jogo/arte/`
    (a lista de imagens fica em `arte/index.ts`; `carregarArte.ts` é da base e não muda).
-4. **Telas:** `TelaHome` e `TelaJogo` (HUD, pausa, fim). Tela de carregamento (logo do BTG Pactual e
-   barra de progresso da arte), pedido de girar o celular, configurações e ranking já funcionam.
+4. **Telas:** `TelaHome` e `TelaJogo` (HUD, pausa, fim). Tela de carregamento (barra de progresso),
+   pedido de girar o celular, configurações e ranking já funcionam.
 5. **Som:** troque `trilhasExemplo.ts` por trilhas gravadas (`url` + `inicio`/`fim` do loop) e os
    efeitos em `efeitosSonoros.ts`.
 6. **Copy:** `src/locales/{pt,en,es}/jogo.json`. O teste de locales acusa chave faltando.
@@ -79,9 +79,6 @@ npm run sim:partidas -- --partidas 30 --minutos 5
 | Variáveis e secrets do repositório no GitHub | — | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` |
 
 Para conferir se sobrou algo: `git grep -n -i -E "game-template|game template|com\.example\.game|GameTemplate"`.
-
-A tela de carregamento (`src/features/carregamento/`) mostra o logo do BTG Pactual: jogo de outra
-marca troca o arquivo `arte/logo-btg-pactual.webp` (`docs/ASSETS.md`, seção 8).
 
 ## Estrutura
 

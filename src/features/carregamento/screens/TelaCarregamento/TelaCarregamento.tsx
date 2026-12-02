@@ -1,37 +1,47 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCargaDaArte } from '../../../jogo/useCargaDaArte.ts'
-import logo from '../../arte/logo-btg-pactual.webp'
 import './tela-carregamento.css'
 
-// A barra cheia fica um instante na tela: com a arte já no cache, ir direto para a home seria um
-// piscar sem dar para ler nada.
+// Load fake: a barra enche por tempo, não pelo que baixou. A arte do canvas é pequena e decodifica
+// quase na hora, então pelo progresso real a tela só piscaria.
+const DURACAO_MS = 2000
+// Sem a arte liberada, a barra para aqui e espera (a carga libera sozinha em 15 s, no pior caso).
+const TETO_SEM_CARGA = 0.95
+// A barra cheia fica um instante na tela antes de ir para a home.
 const ESPERA_BARRA_CHEIA_MS = 400
 
-/**
- * Primeira tela: segura o jogo até a arte do canvas estar decodificada (ou a espera máxima da
- * carga passar), mostrando o progresso real dela.
- */
+/** Primeira tela: barra de carregamento que segura o jogo até a arte do canvas estar decodificada. */
 export function TelaCarregamento({ aoTerminar }: { aoTerminar: () => void }) {
   const { t } = useTranslation()
   const carga = useCargaDaArte()
   const aoTerminarRef = useRef(aoTerminar)
   aoTerminarRef.current = aoTerminar
-  const progresso = carga.liberada ? 1 : carga.progresso
-  const porcento = Math.round(progresso * 100)
+  const [tempo, setTempo] = useState(0)
 
   useEffect(() => {
-    if (!carga.liberada) return
+    const inicio = performance.now()
+    let quadro = requestAnimationFrame(function avancar(agora) {
+      const fracao = Math.min(1, (agora - inicio) / DURACAO_MS)
+      setTempo(fracao)
+      if (fracao < 1) quadro = requestAnimationFrame(avancar)
+    })
+    return () => cancelAnimationFrame(quadro)
+  }, [])
+
+  const progresso = carga.liberada ? tempo : Math.min(tempo, TETO_SEM_CARGA)
+  const porcento = Math.round(progresso * 100)
+  const terminou = progresso >= 1
+
+  useEffect(() => {
+    if (!terminou) return
     const espera = setTimeout(() => aoTerminarRef.current(), ESPERA_BARRA_CHEIA_MS)
     return () => clearTimeout(espera)
-  }, [carga.liberada])
+  }, [terminou])
 
   return (
     <div className="tela-carregamento">
       <div className="tela-carregamento__centro">
-        <h1 className="tela-carregamento__marca">
-          <img className="tela-carregamento__logo" src={logo} alt={t('carregamento.logo')} width={1232} height={481} />
-        </h1>
         <div
           className="tela-carregamento__barra"
           role="progressbar"

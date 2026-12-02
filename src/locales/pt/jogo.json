@@ -21,7 +21,6 @@
     "continuarEmPe": "Jogar na vertical"
   },
   "carregamento": {
-    "logo": "Logo do BTG Pactual",
     "carregando": "Carregando… {{porcento}}%"
   },
   "hud": {

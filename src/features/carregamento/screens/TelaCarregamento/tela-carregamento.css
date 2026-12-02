@@ -1,5 +1,5 @@
-/* Carregamento: logo do BTG Pactual e, embaixo, a barra no painel do HUD (degradê escuro e
-   moldura dourada), sobre o fundo escuro da home. */
+/* Carregamento: a barra no painel do HUD (degradê escuro e moldura dourada), sobre o fundo escuro
+   da home. */
 .tela-carregamento {
   container-type: size;
   position: relative;
@@ -14,22 +14,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--espaco-6);
+  gap: var(--espaco-4);
   height: 100%;
   text-align: center;
-}
-
-.tela-carregamento__marca {
-  margin: 0;
-  line-height: 0;
-}
-
-.tela-carregamento__logo {
-  display: block;
-  width: auto;
-  max-width: min(var(--largura-logo-carregamento), 80cqw);
-  height: auto;
-  max-height: min(var(--altura-logo-carregamento), 40cqh);
 }
 
 .tela-carregamento__barra {
@@ -54,7 +41,6 @@
   box-shadow: inset 0 calc(var(--borda-hud) / 2) 0 var(--cor-hud-brilho);
   transform: scaleX(var(--progresso, 0));
   transform-origin: left center;
-  transition: transform 0.25s ease-out;
 }
 
 .tela-carregamento__texto {
@@ -65,10 +51,4 @@
   font-weight: 800;
   text-shadow: var(--sombra-texto-hud);
   font-variant-numeric: tabular-nums;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tela-carregamento__preenchimento {
-    transition: none;
-  }
 }

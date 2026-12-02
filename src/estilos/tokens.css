@@ -60,8 +60,6 @@
   --tamanho-animacao-destaque: 160px;
   --tamanho-botao-icone: 40px;
   --altura-logo-home: 260px;
-  --largura-logo-carregamento: 340px;
-  --altura-logo-carregamento: 120px;
   --largura-barra-carregamento: 360px;
   --altura-barra-carregamento: 18px;
   /* Controles de toque do RPG (valores de fora da moldura; dentro dela, ver .moldura-tela). */
@@ -182,8 +180,6 @@
   --tamanho-animacao-destaque: calc(var(--px) * 240);
   --tamanho-botao-icone: calc(var(--px) * 60);
   --altura-logo-home: calc(var(--px) * 400);
-  --largura-logo-carregamento: calc(var(--px) * 520);
-  --altura-logo-carregamento: calc(var(--px) * 180);
   --largura-barra-carregamento: calc(var(--px) * 560);
   --altura-barra-carregamento: calc(var(--px) * 28);
   /* Direcional com um quarto da altura e botões no alcance do polegar no tablet; no desktop o
