@@ -46,7 +46,8 @@
 .tela-rpg__pausa,
 .tela-rpg__acao,
 .tela-rpg__aviso,
-.tela-rpg__dialogo {
+.tela-rpg__dialogo,
+.tela-rpg__etiqueta-nome {
   border: var(--borda-hud) solid var(--cor-hud-moldura);
   background: linear-gradient(var(--cor-hud-painel-topo), var(--cor-hud-painel-base));
   box-shadow:
@@ -58,6 +59,57 @@
   font-family: var(--fonte-display);
   font-weight: 900;
   text-shadow: var(--sombra-texto-hud);
+}
+
+/* Etiquetas com o nome de quem é do elenco, presas no alto da cabeça: --x e --y vêm do
+   renderizador a cada quadro. Atrás do resto do HUD, e o fade é só a transição ao ligar --perto. */
+.tela-rpg__etiquetas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.tela-rpg__etiqueta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(var(--x), var(--y)) translate(-50%, -100%);
+  opacity: 0;
+  transition: opacity 0.28s ease-out;
+}
+
+.tela-rpg__etiqueta-nome {
+  display: block;
+  padding: var(--espaco-1) var(--espaco-3);
+  border-radius: var(--raio-2);
+  font-size: var(--texto-placa);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transform: translateY(var(--espaco-2)) scale(0.85);
+  transition: transform 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+/* Ponta dourada para baixo, apontando para a cabeça. */
+.tela-rpg__etiqueta-nome::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: calc(var(--borda-hud) * 2) solid transparent;
+  border-top-color: var(--cor-hud-moldura);
+  transform: translate(-50%, var(--borda-hud));
+}
+
+.tela-rpg__etiqueta-nome {
+  position: relative;
+}
+
+.tela-rpg__etiqueta--perto {
+  opacity: 1;
+}
+
+.tela-rpg__etiqueta--perto .tela-rpg__etiqueta-nome {
+  transform: none;
 }
 
 /* Placa da cena e contador de cartões, lado a lado no canto de cima. */

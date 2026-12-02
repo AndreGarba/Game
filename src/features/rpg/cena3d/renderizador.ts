@@ -106,6 +106,21 @@ const ALTURA_PULO_DEFESA = 0.35
 const ALTURA_LIVIA = 2
 const FOLGA_TOQUE = 14
 const ALTURA_CARRO = 1.5
+// Etiqueta com o nome de quem é do elenco: acende a menos de DIST_ETIQUETA do jogador e só apaga
+// passada a folga, senão piscava com o figurante andando bem na borda.
+export const DIST_ETIQUETA = 2.5
+const FOLGA_ETIQUETA = 0.4
+// Ponto de onde a etiqueta sai: um pouco acima da cabeça.
+const ALTURA_ETIQUETA = 2.05
+
+/** Figurante do elenco na tela: `x`/`y` em pixels do canvas (como o `clientWidth`), no alto da cabeça. */
+export interface EtiquetaDoElenco {
+  id: string
+  elenco: string
+  x: number
+  y: number
+  perto: boolean
+}
 
 interface Carro3d {
   raiz: THREE.Object3D
@@ -203,6 +218,8 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
   let livia: Personagem | null = null
   const posLivia = new THREE.Vector3()
   let liviaNaTela = false
+  let etiquetas: EtiquetaDoElenco[] = []
+  const etiquetasAcesas = new Set<string>()
   let largura = 1
   let altura = 1
   let tempo = 0
@@ -220,6 +237,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     manifestantes = new Map()
     livia = null
     liviaNaTela = false
+    etiquetasAcesas.clear()
     idMontada = id
     alturaVisivel = ALTURA_VISIVEL[id]
     ajustarCamera()
@@ -303,6 +321,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
       }
     }
 
+    const doElenco: { id: string; elenco: string; x: number; z: number }[] = []
     for (const fig of estado.figurantes) {
       let p = figurantes.get(fig.id)
       if (!p) {
@@ -325,6 +344,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
       const fx = trocou ? fig.x : fig.xAnterior + (fig.x - fig.xAnterior) * alfa
       const fz = trocou ? fig.z : fig.zAnterior + (fig.z - fig.zAnterior) * alfa
       p.raiz.position.set(fx, 0, fz)
+      if (fig.elenco !== null && p.raiz.visible) doElenco.push({ id: fig.id, elenco: fig.elenco, x: fx, z: fz })
       const angulo = anguloDaDirecao(fig.dirX, fig.dirZ)
       const veiculo = patinetes.get(fig.id)
       zerarPoses(p)
@@ -388,8 +408,26 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     camera.lookAt(alvoCamera)
     sol.position.set(alvoCamera.x + 10, alvoCamera.y + 22, alvoCamera.z + 6)
     sol.target.position.copy(alvoCamera)
+    camera.updateMatrixWorld()
+    etiquetas = posicionarEtiquetas(doElenco, x, z, naCorrida)
 
     renderizador.render(cena, camera)
+  }
+
+  // Na corrida ninguém ganha etiqueta: o jogador passa voando e o nome só piscaria.
+  function posicionarEtiquetas(doElenco: { id: string; elenco: string; x: number; z: number }[], jx: number, jz: number, naCorrida: boolean) {
+    const lista: EtiquetaDoElenco[] = []
+    const ponto = new THREE.Vector3()
+    for (const f of doElenco) {
+      const distancia = Math.hypot(f.x - jx, f.z - jz)
+      const acesa = etiquetasAcesas.has(f.id)
+      const perto = !naCorrida && distancia < (acesa ? DIST_ETIQUETA + FOLGA_ETIQUETA : DIST_ETIQUETA)
+      if (perto) etiquetasAcesas.add(f.id)
+      else etiquetasAcesas.delete(f.id)
+      ponto.set(f.x, ALTURA_ETIQUETA, f.z).project(camera)
+      lista.push({ id: f.id, elenco: f.elenco, x: ((ponto.x + 1) / 2) * largura, y: ((1 - ponto.y) / 2) * altura, perto })
+    }
+    return lista
   }
 
   // O modelo é o mesmo dos carros parados do mapa, virado para o sentido da faixa, com as
@@ -565,7 +603,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     renderizador.dispose()
   }
 
-  return { desenhar, redimensionar, destruir, tocouNaLivia }
+  return { desenhar, redimensionar, destruir, tocouNaLivia, etiquetasDoElenco: () => etiquetas }
 }
 
 export type RenderizadorRpg = ReturnType<typeof criarRenderizador>
