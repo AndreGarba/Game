@@ -282,6 +282,10 @@ export interface Aparencia {
   meiao?: string
   // Cordão da bermuda: as duas pontas caindo na frente da cintura (esta cor).
   cordao?: string
+  // Gola de camisa saindo por cima do suéter: as duas pontas da gola em volta do pescoço (esta cor).
+  golaCamisa?: string
+  // Jaqueta fechada xadrez: linhas da trama na frente do tronco (`linha`) e o zíper no meio.
+  xadrez?: { linha: string; ziper: string }
 }
 
 export const APARENCIAS: Record<string, Aparencia> = {
@@ -626,6 +630,77 @@ export const APARENCIAS: Record<string, Aparencia> = {
     cordao: '#3a3530',
     meiao: '#141416',
     relogio: '#202022',
+  },
+  // Time Roxa (Figma 567:8086; fotos em media/referencias/personagem-<id>.png).
+  // Thais: cabelo longo, liso e preto; batom escuro; jaqueta de couro caramelo aberta sobre blusa
+  // marrom.
+  thais: {
+    pele: '#e0ad8a',
+    cabelo: '#141014',
+    camisa: '#4a2c22',
+    calca: '#38383e',
+    sapato: '#1c1c1e',
+    detalhe: null,
+    cabeloLongo: { pontas: '#1a1418' },
+    jaquetaAberta: { cor: '#9b6440', bolso: '#86532f' },
+    batom: '#7a2632',
+  },
+  // Elian: cabelo preto curto penteado para trás, barba cheia, suéter azul-marinho com a gola
+  // branca da camisa por cima e calça cáqui.
+  elian: {
+    pele: '#d9a27c',
+    cabelo: '#1a1410',
+    camisa: '#1b2238',
+    calca: '#c8b08a',
+    sapato: '#3a2e26',
+    detalhe: null,
+    barba: '#1a1410',
+    golaCamisa: '#f2efe8',
+  },
+  // Marcos: cabelo castanho-escuro curto, barba rala, óculos de armação preta, sorriso largo e
+  // camiseta verde-sálvia.
+  marcos: {
+    pele: '#eab896',
+    cabelo: '#3a281c',
+    camisa: '#aab98a',
+    calca: '#5f646c',
+    sapato: '#2a2a2c',
+    detalhe: null,
+    barba: '#4a3426',
+    barbaRala: true,
+    oculos: '#18181a',
+    sorriso: '#ffffff',
+  },
+  // Leandro: cabelo preto curto, barba e bigode, jaqueta fechada xadrez marrom com zíper e calça
+  // cinza.
+  leandro: {
+    pele: '#c98f6a',
+    cabelo: '#17120e',
+    camisa: '#5e5446',
+    calca: '#6c6e72',
+    sapato: '#2a2a2a',
+    detalhe: null,
+    barba: '#17120e',
+    xadrez: { linha: '#2e2924', ziper: '#b8b2a6' },
+  },
+  // Roxa: careca, barba escura, óculos escuros, brinco, camiseta branca, tatuagem pequena no
+  // braço, relógio preto, jeans escuro e tênis branco.
+  roxa: {
+    pele: '#e3ae8a',
+    cabelo: '#e3ae8a',
+    camisa: '#f3f3f1',
+    calca: '#2e3035',
+    sapato: '#f2f2f2',
+    detalhe: null,
+    careca: true,
+    barba: '#3a2a1e',
+    oculos: '#141416',
+    lentes: '#1e1e22',
+    brincos: '#141416',
+    tatuagem: '#3a4248',
+    tatuagemPequena: true,
+    relogio: '#141414',
+    solado: '#ffffff',
   },
   figurante_1: { pele: '#f0c9a0', cabelo: '#3b2a1e', camisa: '#e0703a', calca: '#2f3b52', sapato: '#2a2a2a', detalhe: null },
   figurante_2: { pele: '#6b4430', cabelo: '#111111', camisa: '#f2f2f2', calca: '#4a4f57', sapato: '#1e1e1e', detalhe: null },

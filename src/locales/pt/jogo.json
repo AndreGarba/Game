@@ -379,6 +379,31 @@
         "nome": "Filipe Neves",
         "titulo": "Mestre da Renegociação",
         "descricao": "Reescreveu a jornada de renegociação e virou lenda: 96 mil visitantes por mês, 154 mil acordos selados e R$ 351,6 milhões em dívidas transformadas em recomeços épicos."
+      },
+      "thais": {
+        "nome": "Thais",
+        "titulo": "AfterSales Woman",
+        "descricao": "A novata do time, com a disposição de um Herói Veterano. Conduziu o exército do Pós-Vendas na evolução do produto, trazendo o módulo de Negociação como uma side quest."
+      },
+      "elian": {
+        "nome": "Elian",
+        "titulo": "MobiSenhor!",
+        "descricao": "O Senhor do Mobigestor! Do desktop ao aplicativo, tudo que está ao alcance dos seus olhos está sob os cuidados dele."
+      },
+      "marcos": {
+        "nome": "Marcos",
+        "titulo": "A carta na manga",
+        "descricao": "Missão Mobigestor? Ele estava lá. Missão Pós-Vendas? Foi o selecionado para participar. Tudo isso realizando a side quest Torque DS. Para jogar com ele, saiba que irá precisar de vários controles."
+      },
+      "leandro": {
+        "nome": "Leandro",
+        "titulo": "O comunicador",
+        "descricao": "Reconstruiu todo o portal Mobiauto, superando obstáculos de outras fases e personagens que às vezes pareciam aliados. Resiliente e um comunicador nato."
+      },
+      "roxa": {
+        "nome": "Roxa",
+        "titulo": "Guardião da Cultura de UX",
+        "descricao": "5 anos de Mobiauto, entre projetos inacabados e projetos de sucesso, conduz o time na criação de uma cultura de UX dentro da empresa."
       }
     },
     "teclas": {
