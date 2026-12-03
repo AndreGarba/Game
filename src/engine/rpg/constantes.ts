@@ -1,5 +1,5 @@
 // Constantes do mundo do RPG. Mudou uma → sobe VERSAO_MUNDO e atualiza o golden master.
-export const VERSAO_MUNDO = 'rpg-26'
+export const VERSAO_MUNDO = 'rpg-28'
 
 export const TICKS_POR_SEGUNDO = 60
 export const DT = 1 / TICKS_POR_SEGUNDO
@@ -211,3 +211,35 @@ export const ALTURA_DEFESA_LIVIA = 2.1
 // na meta, RECUO_LIVIA à frente da linha, entre as traves.
 export const DIST_GUARDA = 4
 export const RECUO_LIVIA = 0.8
+
+// Corrida de patinetes em volta do quarteirão (corrida.ts). Três voltas de ~216 m. Contagem de
+// 3 s no grid; o patinete do jogador chega a 8,5 m/s em ~1 s e, solto o direcional, freia em
+// ~0,5 s. O turbo (Shift ou »): 1,5× por 2,5 s e recarga de 15 s depois de acabar.
+export const VOLTAS_CORRIDA = 3
+export const RIVAIS_CORRIDA = 10
+export const TICKS_LARGADA = 3 * TICKS_POR_SEGUNDO
+export const VEL_PATINETE_CORRIDA = 8.5 / TICKS_POR_SEGUNDO
+export const ACEL_PATINETE = VEL_PATINETE_CORRIDA / 60
+export const FREIO_PATINETE = VEL_PATINETE_CORRIDA / 30
+export const FATOR_TURBO = 1.5
+export const TICKS_TURBO = 150
+export const TICKS_RECARGA_TURBO = 15 * TICKS_POR_SEGUNDO
+// Rivais: velocidade máxima de cada um, pela ordem de entrada no grid (m/s). Um pouco abaixo do
+// jogador, que ainda tem o turbo; os rivais também usam o turbo, nas retas.
+export const VEL_RIVAIS = [8.3, 7.6, 8.1, 7.8, 8.4, 7.5, 8.0, 7.7, 8.2, 7.9].map((v) => v / TICKS_POR_SEGUNDO)
+// Desvio dos rivais: olham VISAO_RIVAL metros à frente; com carro ou pedestre no caminho, andam de
+// lado a VEL_DESVIO e freiam até FATOR_FREIO_DESVIO da velocidade. A linha deles fica a até
+// LIMITE_LATERAL do centro da rua, e volta para a preferida a VEL_VOLTA_LINHA por tick.
+export const VISAO_RIVAL = 9
+export const VEL_DESVIO = 5 / TICKS_POR_SEGUNDO
+export const FATOR_FREIO_DESVIO = 0.6
+// Obstáculo a menos de DIST_FREIO_PERTO: freia até FATOR_FREIO_PERTO enquanto sai da frente.
+export const DIST_FREIO_PERTO = 3
+export const FATOR_FREIO_PERTO = 0.25
+export const MARGEM_DESVIO = 0.35
+export const LIMITE_LATERAL = 2.4
+// Raspão de lado num carro ou pedestre, até esta folga (m), não derruba do patinete.
+export const RASPAO_CORRIDA = 0.18
+export const VEL_VOLTA_LINHA = 0.01
+// Turbo do rival só com a pista livre por pelo menos isto à frente.
+export const RETA_PARA_TURBO = 15

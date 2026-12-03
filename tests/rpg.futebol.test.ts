@@ -66,9 +66,9 @@ describe('campo de futebol', () => {
     expect(e.jogador.z).toBeGreaterThan(CENTRO.z)
   })
 
-  it('gol e rede não escondem cartão: continuam 26 cartões e 149 esconderijos (a mesa da caneta também não esconde)', () => {
+  it('gol e rede não escondem cartão: continuam 26 cartões e 146 esconderijos (a mesa da caneta e as estações de patinete também não escondem)', () => {
     expect(TOTAL_CARTOES).toBe(26)
-    expect(ESCONDERIJOS).toHaveLength(149)
+    expect(ESCONDERIJOS).toHaveLength(146)
     expect(ESCONDERIJOS.some((s) => s.id.startsWith('gol_'))).toBe(false)
   })
 

@@ -1,8 +1,10 @@
-import type { Cena, FaixaCarros, IdCena } from './tipos.ts'
+import type { Checkpoint, Cena, FaixaCarros, IdCena, Solido } from './tipos.ts'
 
 // Mapa do protótipo: um trecho da Avenida Faria Lista (trocadilho com a Faria Lima) com dois bancos
 // lado a lado (Banco PAN e BTG Pactual), a loja de veículos, o feirão de seminovos da Mobiauto a céu
 // aberto, o MASP e, do outro lado da avenida, a Praça da Baleia. Carros andam pela avenida (estado, em carros.ts).
+// Campo e praça formam um quarteirão: ruas dos dois lados e embaixo fecham a volta com a avenida,
+// e é por ela que passa a corrida de patinetes (corrida.ts).
 // Cada banco tem agência e escritório interno, ligados por uma porta. Figurantes andam por calçadas, ciclofaixa e salas.
 // Medidas em metros. A rua corre ao longo de x; as fachadas ficam em z = 8, viradas para a câmera.
 // Aparência (`visual`, `variante`) é só nome: o desenho escolhe modelo, cor e textura por ele.
@@ -41,18 +43,36 @@ const VISUAIS_ESCRITORIO_PAN = ['figurante_7', 'figurante_8', 'figurante_1', 'fi
 // Largura da rua e quanto as faixas de chão (calçadas, asfalto, ciclofaixa) passam das bordas do
 // mapa: os carros entram e saem de vista andando por elas. Só desenho: o jogador não sai do mapa.
 const LARGURA_RUA = 104
+const PROFUNDIDADE_RUA = 56
 const ALEM_DA_BORDA = 24
 
+// Quarteirão em volta do campo e da Praça da Baleia: a avenida em cima (z 11 a 17), uma rua de
+// cada lado (ao longo de z) e a rua de baixo (ao longo de x, de ponta a ponta do mapa, como a
+// avenida). As ruas têm 6 m de asfalto, como a avenida, e calçada de 2,5 m.
+export const QUARTEIRAO = {
+  esquerda: { x: 12, largura: 6 },
+  direita: { x: 84, largura: 6 },
+  baixo: { z: 46, profundidade: 6 },
+  calcada: 2.5,
+}
+const Q = QUARTEIRAO
+
 // Faixas dos carros (borda de menor z da caixa do carro): mão para a esquerda perto dos prédios e
-// para a direita do lado do campo, uma de cada lado da linha tracejada (z = 14).
+// para a direita do lado do campo, uma de cada lado da linha tracejada (z = 14). Na rua de baixo,
+// a mesma mão: para a esquerda do lado do quarteirão, para a direita do outro.
 export const FAIXAS_CARROS: readonly FaixaCarros[] = [
   { z: 11.6, sentido: -1 },
   { z: 14.6, sentido: 1 },
+  { z: Q.baixo.z + 0.6, sentido: -1 },
+  { z: Q.baixo.z + 3.6, sentido: 1 },
 ]
 
 // Faixas de pedestre: a de sempre, perto da loja de veículos, e a da Praça da Baleia.
 const FAIXAS_DE_PEDESTRE = [31.5, 67.5]
 const LARGURA_FAIXA_PEDESTRE = 4
+// Na rua de baixo (x de cada uma) e nas laterais (z, a mesma nas duas).
+const FAIXAS_DE_PEDESTRE_BAIXO = [36, 66]
+const FAIXA_DE_PEDESTRE_LATERAL = 30.2
 
 // Praça da Baleia: do outro lado da avenida, em frente ao feirão Mobiauto (na tela, para baixo
 // dele) e colada no campo de futebol, com um corredor de 2,5 m atrás do gol direito. Piso de
@@ -101,10 +121,123 @@ function tracejadoDoMeio() {
   return saida
 }
 
+const FIM_DAS_LATERAIS = PROFUNDIDADE_RUA + ALEM_DA_BORDA
+
+// Chão do quarteirão: calçadas (nível 1), asfalto por cima da ciclofaixa nos cruzamentos (nível 3),
+// linha tracejada e faixas de pedestre (nível 4).
+// Linha de chegada da corrida, na avenida logo depois da esquina com a rua da esquerda.
+const LINHA_DE_CHEGADA = { x: 19.5, z: 11, largura: 1.5, profundidade: 6 }
+
+function ruasDoQuarteirao() {
+  const c = Q.calcada
+  const fimBaixo = Q.baixo.z + Q.baixo.profundidade
+  const saida = [
+    { visual: 'calcada', x: -ALEM_DA_BORDA, z: Q.baixo.z - c, largura: LARGURA_RUA + 2 * ALEM_DA_BORDA, profundidade: Q.baixo.profundidade + 2 * c, nivel: 1 },
+    ...[Q.esquerda, Q.direita].map((r) => ({ visual: 'calcada', x: r.x - c, z: 17, largura: r.largura + 2 * c, profundidade: FIM_DAS_LATERAIS - 17, nivel: 1 })),
+    { visual: 'asfalto', x: -ALEM_DA_BORDA, z: Q.baixo.z, largura: LARGURA_RUA + 2 * ALEM_DA_BORDA, profundidade: Q.baixo.profundidade, nivel: 3 },
+    ...[Q.esquerda, Q.direita].map((r) => ({ visual: 'asfalto', x: r.x, z: 17, largura: r.largura, profundidade: FIM_DAS_LATERAIS - 17, nivel: 3 })),
+  ]
+  const naLateral = (x: number, largura: number) => [Q.esquerda, Q.direita].some((r) => x + largura > r.x - 0.5 && x < r.x + r.largura + 0.5)
+  const naFaixaBaixo = (x: number, largura: number) => FAIXAS_DE_PEDESTRE_BAIXO.some((f) => x + largura > f - 0.5 && x < f + LARGURA_FAIXA_PEDESTRE + 0.5)
+  for (let x = 1 - ALEM_DA_BORDA; x < LARGURA_RUA + ALEM_DA_BORDA; x += 5) {
+    if (naLateral(x, 3) || naFaixaBaixo(x, 3)) continue
+    saida.push({ visual: 'faixa', x, z: Q.baixo.z + Q.baixo.profundidade / 2 - 0.1, largura: 3, profundidade: 0.2, nivel: 4 })
+  }
+  for (const r of [Q.esquerda, Q.direita]) {
+    for (let z = 18; z < FIM_DAS_LATERAIS; z += 5) {
+      const noCruzamento = z + 3 > Q.baixo.z - 0.5 && z < fimBaixo + 0.5
+      const naFaixa = z + 3 > FAIXA_DE_PEDESTRE_LATERAL - 0.5 && z < FAIXA_DE_PEDESTRE_LATERAL + LARGURA_FAIXA_PEDESTRE + 0.5
+      if (noCruzamento || naFaixa) continue
+      saida.push({ visual: 'faixa', x: r.x + r.largura / 2 - 0.1, z, largura: 0.2, profundidade: 3, nivel: 4 })
+    }
+    for (let i = 0; i < 6; i++) {
+      saida.push({ visual: 'faixa', x: r.x + 0.4 + i * 0.98, z: FAIXA_DE_PEDESTRE_LATERAL, largura: 0.45, profundidade: LARGURA_FAIXA_PEDESTRE, nivel: 4 })
+    }
+  }
+  for (const x of FAIXAS_DE_PEDESTRE_BAIXO) {
+    for (let i = 0; i < 6; i++) {
+      saida.push({ visual: 'faixa', x, z: Q.baixo.z + 0.4 + i * 0.98, largura: LARGURA_FAIXA_PEDESTRE, profundidade: 0.45, nivel: 4 })
+    }
+  }
+  // Linha de chegada xadrez no checkpoint 0: faixa branca com quadrados pretos alternados.
+  const chegada = LINHA_DE_CHEGADA
+  saida.push({ visual: 'faixa', ...chegada, nivel: 4 })
+  const lado = 0.5
+  for (let i = 0; i < chegada.largura / lado; i++) {
+    for (let k = 0; k < chegada.profundidade / lado; k++) {
+      if ((i + k) % 2 === 0) saida.push({ visual: 'xadrez', x: chegada.x + i * lado, z: chegada.z + k * lado, largura: lado, profundidade: lado, nivel: 5 })
+    }
+  }
+  return saida
+}
+
+// Prédios atrás da rua da esquerda (lado de −x), de frente para ela. Com a câmera em (1, 1, 1),
+// é o único lado do quarteirão (além da avenida) onde prédio não tampa a rua: atrás da rua de
+// baixo e da da direita, ficariam entre a câmera e a corrida. "Aleatórios" por um gerador fixo
+// (LCG de inteiros): a mesma cidade em toda partida, sem Math.random e sem gastar o estado.rng.
+const VARIANTES_DA_QUADRA = ['residencial', 'tijolo', 'comercial', 'concreto', 'torre']
+const FRENTE_DA_QUADRA = Q.esquerda.x - Q.calcada - 0.2
+function prediosDaQuadra(): Solido[] {
+  let s = 20261201
+  const sortear = () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0
+    return (s >>> 8) / 16777216
+  }
+  const meio = (v: number) => Math.round(v * 2) / 2
+  const saida: Solido[] = []
+  const fim = Q.baixo.z - Q.calcada - 0.5
+  let z = 21
+  while (fim - z >= 3) {
+    const profundidade = Math.min(meio(4 + sortear() * 3.5), fim - z)
+    const largura = meio(6 + sortear() * 2.5)
+    saida.push({
+      id: `predio_quadra_${saida.length}`,
+      visual: 'predio',
+      variante: VARIANTES_DA_QUADRA[Math.floor(sortear() * VARIANTES_DA_QUADRA.length)]!,
+      x: FRENTE_DA_QUADRA - largura,
+      z,
+      largura,
+      profundidade,
+      altura: meio(6 + sortear() * 8),
+      giro: 1,
+    })
+    z += profundidade + 0.4
+  }
+  return saida
+}
+
+// A normal aponta para a direita de quem sai do checkpoint: é o eixo da linha de cada corredor no
+// trecho que começa ali.
+function checkpoint(r: { x: number; z: number; largura: number; profundidade: number }, dirX: number, dirZ: number): Checkpoint {
+  return { ...r, cx: r.x + r.largura / 2, cz: r.z + r.profundidade / 2, dirX, dirZ, normalX: 0 - dirZ, normalZ: dirX }
+}
+
+// Pista da corrida de patinetes: a volta no quarteirão, no sentido horário da tela (avenida para
+// +x, rua da direita para +z, rua de baixo para −x, rua da esquerda para −z). Um portão em cada
+// esquina (o cruzamento inteiro) e um no meio de cada rua; o 0 é a linha de chegada, logo depois
+// da esquina da avenida com a rua da esquerda. A volta só conta passando por todos, em ordem.
+const AV = { z: 11, profundidade: 6 }
+export const PISTA: readonly Checkpoint[] = [
+  checkpoint(LINHA_DE_CHEGADA, 1, 0),
+  checkpoint({ x: 52, z: AV.z, largura: 2, profundidade: AV.profundidade }, 1, 0),
+  checkpoint({ x: Q.direita.x, z: AV.z, largura: Q.direita.largura, profundidade: AV.profundidade }, 0, 1),
+  checkpoint({ x: Q.direita.x, z: 30.5, largura: Q.direita.largura, profundidade: 2 }, 0, 1),
+  checkpoint({ x: Q.direita.x, z: Q.baixo.z, largura: Q.direita.largura, profundidade: Q.baixo.profundidade }, -1, 0),
+  checkpoint({ x: 51, z: Q.baixo.z, largura: 2, profundidade: Q.baixo.profundidade }, -1, 0),
+  checkpoint({ x: Q.esquerda.x, z: Q.baixo.z, largura: Q.esquerda.largura, profundidade: Q.baixo.profundidade }, 0, -1),
+  checkpoint({ x: Q.esquerda.x, z: 30.5, largura: Q.esquerda.largura, profundidade: 2 }, 0, -1),
+  checkpoint({ x: Q.esquerda.x, z: AV.z, largura: Q.esquerda.largura, profundidade: AV.profundidade }, 1, 0),
+]
+
+// Grid de largada, logo depois da linha: três fileiras de quatro, a primeira na frente. Cabem 12;
+// correm 11 (o jogador e 10 rivais). O jogador larga no meio do pelotão.
+export const GRID: readonly { x: number; z: number }[] = [27, 25, 23].flatMap((x) => [12, 13.35, 14.65, 16].map((z) => ({ x, z })))
+export const LUGAR_DO_JOGADOR_NO_GRID = 5
+
 const RUA: Cena = {
   id: 'rua',
   largura: LARGURA_RUA,
-  profundidade: 45,
+  profundidade: PROFUNDIDADE_RUA,
   interior: false,
   piso: 'grama',
   decoracoes: [
@@ -127,6 +260,7 @@ const RUA: Cena = {
     { visual: 'gramado', x: PRACA.x + 15.6, z: PRACA.z, largura: 6.4, profundidade: 6.4, nivel: 3 },
     // Chão de concreto do vão livre do MASP.
     { visual: 'piso-masp', x: MASP.x, z: 0, largura: MASP.largura, profundidade: MASP.profundidade, nivel: 1 },
+    ...ruasDoQuarteirao(),
   ],
   solidos: [
     { id: 'predio_residencial', visual: 'predio', variante: 'residencial', x: 0, z: 0, largura: 5.5, profundidade: 8, altura: 9 },
@@ -168,7 +302,7 @@ const RUA: Cena = {
       profundidade: 0.24,
       altura: 4.5,
     })),
-    ...[4, 14, 23, 39, 47, 57, 67, 74, 83, 99].map((x, i) => ({
+    ...[4, 20, 23, 39, 47, 57, 67, 74, 83, 99].map((x, i) => ({
       id: `arvore_${i}`,
       visual: 'arvore',
       x: x - 0.25,
@@ -192,7 +326,7 @@ const RUA: Cena = {
       profundidade: 0.5,
       altura: 0.95,
     })),
-    ...[16.5, 36, 59.5, 79.5, 87].map((x, i) => ({
+    ...[18.7, 36, 59.5, 79.5, 91.5].map((x, i) => ({
       id: `lixeira_canteiro_${i}`,
       visual: 'lixeira',
       variante: 'rua',
@@ -226,7 +360,10 @@ const RUA: Cena = {
       largura: 3,
       profundidade: 0.9,
       altura: 1.2,
+      // O A na estação começa a corrida de patinetes em volta do quarteirão.
+      interacao: { tipo: 'corrida' as const },
     })),
+    ...prediosDaQuadra(),
     // Feirão Mobiauto: carros de frente para a rua, tenda de vendas, bandeiras e o portal.
     ...(['vermelho', 'branco', 'azul', 'verde', 'amarelo'] as const).map((cor, i) => ({
       id: `feirao_carro_${i}`,
@@ -339,11 +476,24 @@ const RUA: Cena = {
   figurantes: [
     { quantidade: 4, area: { x: 0, z: 8.6, largura: LARGURA_RUA, profundidade: 2.3 }, visuais: VISUAIS_RUA },
     { quantidade: 3, area: { x: 0, z: 18.2, largura: LARGURA_RUA, profundidade: 1.8 }, visuais: VISUAIS_RUA },
-    { quantidade: 1, area: { x: 31.6, z: 9.4, largura: 3.8, profundidade: 9.5 }, visuais: VISUAIS_RUA, travessia: true },
+    { quantidade: 1, area: { x: 31.6, z: 9.4, largura: 3.8, profundidade: 9.5 }, visuais: VISUAIS_RUA, travessia: 'z' },
     { quantidade: 4, area: { x: 56.8, z: 0.4, largura: 19.8, profundidade: 7.4 }, visuais: VISUAIS_RUA },
     { quantidade: 3, area: { x: 0, z: 17.2, largura: LARGURA_RUA, profundidade: 0.8 }, visuais: VISUAIS_RUA, veiculo: 'patinete' },
-    { quantidade: 1, area: { x: 67.6, z: 9.4, largura: 3.8, profundidade: 9.5 }, visuais: VISUAIS_RUA, travessia: true },
+    { quantidade: 1, area: { x: 67.6, z: 9.4, largura: 3.8, profundidade: 9.5 }, visuais: VISUAIS_RUA, travessia: 'z' },
     { quantidade: 3, area: { x: PRACA.x + 0.3, z: PRACA.z + 0.3, largura: PRACA.largura - 0.6, profundidade: PRACA.profundidade - 0.6 }, visuais: VISUAIS_RUA },
+    // Travessias do quarteirão: uma faixa em cada rua lateral e duas na rua de baixo.
+    ...[Q.esquerda, Q.direita].map((r) => ({
+      quantidade: 1,
+      area: { x: r.x - Q.calcada + 0.1, z: FAIXA_DE_PEDESTRE_LATERAL + 0.1, largura: r.largura + 2 * Q.calcada - 0.2, profundidade: LARGURA_FAIXA_PEDESTRE - 0.2 },
+      visuais: VISUAIS_RUA,
+      travessia: 'x' as const,
+    })),
+    ...FAIXAS_DE_PEDESTRE_BAIXO.map((x) => ({
+      quantidade: 1,
+      area: { x: x + 0.1, z: Q.baixo.z - Q.calcada + 0.1, largura: LARGURA_FAIXA_PEDESTRE - 0.2, profundidade: Q.baixo.profundidade + 2 * Q.calcada - 0.2 },
+      visuais: VISUAIS_RUA,
+      travessia: 'z' as const,
+    })),
   ],
   portas: [
     {

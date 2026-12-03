@@ -6,7 +6,6 @@
   "home": {
     "jogar": "Jogar",
     "carregando": "Carregando… {{porcento}}%",
-    "comoJogar": "Setas/WASD andam · Shift corre · A (Espaço, E) interage · F/J soca · B (Esc, Q) volta",
     "configuracoes": "Configurações"
   },
   "configuracoes": {
@@ -115,7 +114,8 @@
       "conversar": "Falar com {{nome}}",
       "olhar": "Ver {{nome}}",
       "revistar": "Procurar o cartão",
-      "quadro": "Ver as Entregas 2026"
+      "quadro": "Ver as Entregas 2026",
+      "corrida": "Começar corrida de patinetes"
     },
     "dialogo": {
       "proxima": "A ▸ continuar",
@@ -129,7 +129,8 @@
       "correr": "Correr (segure)",
       "socar": "Soco",
       "trocarPersonagem": "Trocar de personagem",
-      "chutar": "Chutar (segure para carregar)"
+      "chutar": "Chutar (segure para carregar)",
+      "turbo": "Turbo"
     },
     "dialogos": {
       "livia": [
@@ -254,23 +255,23 @@
     "elenco": {
       "rici": {
         "nome": "Rici",
-        "titulo": "Líder do time de UX",
-        "descricao": "Lidera Fernanda, Fábio, Garba, André Roxa, Andrea e Roman, e com eles todo o time de UX. Junta BTG, Pan e Mobiauto numa mesma forma de fazer design. Abre caminho para o time entregar."
+        "titulo": "Head de UX, nível máximo",
+        "descricao": "Personagem com todas as skills liberadas: lidera o time de UX, pilota moto, luta boxe, desenha, pinta quadros, toca vários instrumentos e compõe. Mora em Embu das Artes e não para de fazer piada."
       },
       "garba": {
         "nome": "Garba",
-        "titulo": "Gerente de Veículos",
-        "descricao": "Cuida de Veículos, hoje o produto mais rentável do banco, com participação reconhecida no mercado e liderança em frentes de financiamento. Já está R$ 2 bi acima da meta do ano."
+        "titulo": "O Faz Tudo",
+        "descricao": "Já fez design system, WhatsApp e consignado. Hoje não faz nada... brincadeira! Lidera Veículos, o produto mais rentável do banco, e vive aprendendo a pôr IA em tudo, até neste jogo que você está jogando."
       },
       "rogerio": {
         "nome": "Rogério",
-        "titulo": "Embaixador de IA",
-        "descricao": "Assumiu as jornadas mais complexas do ano, como a Portabilidade agnóstica. Leva IA para o processo de UX com um agente de kickoff. Entregou também a Anuência para Averbação."
+        "titulo": "Desbravador da Portabilidade",
+        "descricao": "Desbravou novas rotas da Portabilidade e evoluiu as jornadas de contratação do INSS. Entre anuências, desbloqueios e novas opções de crédito, sua missão é derrubar barreiras e abrir caminhos aos clientes."
       },
       "fernanda": {
         "nome": "Fernanda",
-        "titulo": "Dona do Consignado",
-        "descricao": "R$ 10,81 bi em produção no escopo de UX Consignado, 82,5% da vertical. Levou as jornadas para o White Label sem parar o app atual. Lidera Igor, Denise, Renan e Rogério."
+        "titulo": "Líder da Missão",
+        "descricao": "Conectou os desafios do Consignado à visão de UX, guiando o time em vários canais e produtos. Seu poder é tornar o complexo claro, dar protagonismo aos designers e levar a experiência às decisões do negócio."
       },
       "dea": {
         "nome": "Dea",
@@ -354,28 +355,53 @@
       },
       "igor": {
         "nome": "Igor",
-        "titulo": "Referência do Consignado",
-        "descricao": "Referência técnica de UX Consignado, com visão estratégica do negócio. Apoiou três onboardings no ano."
+        "titulo": "Arquiteto do White Label",
+        "descricao": "Reconstruiu as jornadas de contratação do Consignado, conectando INSS, Privado, FGTS e Convênios Públicos. Seu poder é unir produtos complexos numa só experiência, construindo as bases do novo Consignado."
       },
       "paraguay": {
         "nome": "Paraguay",
-        "titulo": "Designer do time",
-        "descricao": "Faz parte do time de design do banco."
+        "titulo": "Mestre das Missões",
+        "descricao": "Organizou e priorizou as demandas do time, transformando diferentes desafios em um plano de ação claro. Seu poder é manter as missões no caminho certo e criar as condições para que as entregas aconteçam."
       },
       "denise": {
         "nome": "Denise",
-        "titulo": "Voz do bot",
-        "descricao": "Única designer de bot e WhatsApp em Consignado e Veículos ao mesmo tempo. Empreendedora, cria jornadas do zero."
+        "titulo": "Estrategista da Retenção",
+        "descricao": "Comanda as jornadas de Consignado no WhatsApp, transformando conversas em caminhos simples para contratar. Entre Portabilidade, refinanciamentos e retenção, traduz operações complexas em experiências fluidas."
       },
       "renan_martins": {
         "nome": "Renan Martins",
-        "titulo": "Embaixador do Orquestra",
-        "descricao": "Chegou em abril e se integrou rápido ao time. Embaixador do Orquestra, o design system do banco, em Consignado."
+        "titulo": "Guardião da Formalização",
+        "descricao": "Fortaleceu as jornadas de Formalização Digital e a exibição do Seguro Prestamista. Criou protótipos estratégicos para decisões da liderança e defesas do Jurídico, trazendo clareza e segurança à contratação."
       },
       "filipe": {
         "nome": "Filipe Neves",
         "titulo": "Mestre da Renegociação",
         "descricao": "Reescreveu a jornada de renegociação e virou lenda: 96 mil visitantes por mês, 154 mil acordos selados e R$ 351,6 milhões em dívidas transformadas em recomeços épicos."
+      },
+      "thais": {
+        "nome": "Thais",
+        "titulo": "AfterSales Woman",
+        "descricao": "A novata do time, com a disposição de um Herói Veterano. Conduziu o exército do Pós-Vendas na evolução do produto, trazendo o módulo de Negociação como uma side quest."
+      },
+      "elian": {
+        "nome": "Elian",
+        "titulo": "MobiSenhor!",
+        "descricao": "O Senhor do Mobigestor! Do desktop ao aplicativo, tudo que está ao alcance dos seus olhos está sob os cuidados dele."
+      },
+      "marcos": {
+        "nome": "Marcos",
+        "titulo": "A carta na manga",
+        "descricao": "Missão Mobigestor? Ele estava lá. Missão Pós-Vendas? Foi o selecionado para participar. Tudo isso realizando a side quest Torque DS. Para jogar com ele, saiba que irá precisar de vários controles."
+      },
+      "leandro": {
+        "nome": "Leandro",
+        "titulo": "O comunicador",
+        "descricao": "Reconstruiu todo o portal Mobiauto, superando obstáculos de outras fases e personagens que às vezes pareciam aliados. Resiliente e um comunicador nato."
+      },
+      "roxa": {
+        "nome": "Roxa",
+        "titulo": "Guardião da Cultura de UX",
+        "descricao": "5 anos de Mobiauto, entre projetos inacabados e projetos de sucesso, conduz o time na criação de uma cultura de UX dentro da empresa."
       }
     },
     "teclas": {
@@ -451,16 +477,32 @@
         "Crachá que abre a catraca de primeira!",
         "Café grátis no 3º andar já!"
       ]
+    },
+    "corrida": {
+      "volta": "Volta {{volta}}/{{total}}",
+      "posicao": "Pos. {{posicao}}/{{total}}",
+      "turbo": "Turbo",
+      "turboPronto": "Pronto!",
+      "turboLigado": "Turbo!",
+      "vai": "Vai!",
+      "caiu": "Caiu do patinete!",
+      "resultadoTitulo": "Fim da corrida!",
+      "vencedor": "{{nome}} venceu!",
+      "voceVenceu": "Você venceu!",
+      "suaPosicao": "Sua posição: {{posicao}} de {{total}}",
+      "seuTempo": "Seu tempo: {{tempo}}",
+      "podio": "Pódio",
+      "voce": "Você",
+      "semTempo": "—",
+      "continuar": "Voltar a explorar",
+      "sair": "Sair da corrida"
     }
   },
   "selecao": {
     "titulo": "Escolha seu personagem",
-    "confirmar": "Jogar com {{nome}}",
+    "confirmar": "Selecionar",
     "voltar": "Voltar",
-    "dica": "Setas ou toque para escolher, A ou Enter para jogar. Quem você não escolher anda pelo mapa.",
     "tituloTroca": "Trocar de personagem",
-    "trocarPara": "Trocar para {{nome}}",
-    "continuarCom": "Continuar com {{nome}}",
     "dicaTroca": "Você continua no mesmo lugar, com os cartões e o tempo. Quem sair anda pelo mapa no lugar de quem entrar."
   }
 }

@@ -39,6 +39,8 @@ export const COR_PISO: Record<string, string> = {
   'piso-masp': '#b7b4ad',
   'pedra-escura': '#6f7378',
   gramado: '#5f9e45',
+  // Quadrados pretos da linha de chegada da corrida de patinetes, sobre a faixa branca.
+  xadrez: '#1d2126',
 }
 
 // Campo de futebol: listras mais claras no gramado e as linhas; gol com trave branca e rede.
@@ -61,6 +63,9 @@ export const COR_PREDIO: Record<string, { parede: string; janela: string; detalh
   comercial: { parede: '#c7a7c9', janela: '#5d6c8f', detalhe: '#6b4a72', placa: '#6b4a72', textoPlaca: '#ffffff' },
   // Torres de vidro depois do feirão, como as da foto da Baleia.
   torre: { parede: '#9cc3dc', janela: '#2d5f86', detalhe: '#e9eef2', placa: '#2d5f86', textoPlaca: '#ffffff' },
+  // Prédios da quadra atrás da rua da esquerda (os da corrida de patinetes).
+  tijolo: { parede: '#b5634b', janela: '#4f6f8f', detalhe: '#7d3a2a', placa: '#7d3a2a', textoPlaca: '#ffffff' },
+  concreto: { parede: '#b9b6ae', janela: '#3f5873', detalhe: '#77736b', placa: '#77736b', textoPlaca: '#ffffff' },
   // Placa de pedra da Praça da Baleia.
   praca: { parede: '#8e8a84', janela: '#ffffff', detalhe: '#5c5953', placa: '#3d4146', textoPlaca: '#f4f1ea' },
 }
@@ -277,6 +282,10 @@ export interface Aparencia {
   meiao?: string
   // Cordão da bermuda: as duas pontas caindo na frente da cintura (esta cor).
   cordao?: string
+  // Gola de camisa saindo por cima do suéter: as duas pontas da gola em volta do pescoço (esta cor).
+  golaCamisa?: string
+  // Jaqueta fechada xadrez: linhas da trama na frente do tronco (`linha`) e o zíper no meio.
+  xadrez?: { linha: string; ziper: string }
 }
 
 export const APARENCIAS: Record<string, Aparencia> = {
@@ -622,6 +631,77 @@ export const APARENCIAS: Record<string, Aparencia> = {
     meiao: '#141416',
     relogio: '#202022',
   },
+  // Time Roxa (Figma 567:8086; fotos em media/referencias/personagem-<id>.png).
+  // Thais: cabelo longo, liso e preto; batom escuro; jaqueta de couro caramelo aberta sobre blusa
+  // marrom.
+  thais: {
+    pele: '#e0ad8a',
+    cabelo: '#141014',
+    camisa: '#4a2c22',
+    calca: '#38383e',
+    sapato: '#1c1c1e',
+    detalhe: null,
+    cabeloLongo: { pontas: '#1a1418' },
+    jaquetaAberta: { cor: '#9b6440', bolso: '#86532f' },
+    batom: '#7a2632',
+  },
+  // Elian: cabelo preto curto penteado para trás, barba cheia, suéter azul-marinho com a gola
+  // branca da camisa por cima e calça cáqui.
+  elian: {
+    pele: '#d9a27c',
+    cabelo: '#1a1410',
+    camisa: '#1b2238',
+    calca: '#c8b08a',
+    sapato: '#3a2e26',
+    detalhe: null,
+    barba: '#1a1410',
+    golaCamisa: '#f2efe8',
+  },
+  // Marcos: cabelo castanho-escuro curto, barba rala, óculos de armação preta, sorriso largo e
+  // camiseta verde-sálvia.
+  marcos: {
+    pele: '#eab896',
+    cabelo: '#3a281c',
+    camisa: '#aab98a',
+    calca: '#5f646c',
+    sapato: '#2a2a2c',
+    detalhe: null,
+    barba: '#4a3426',
+    barbaRala: true,
+    oculos: '#18181a',
+    sorriso: '#ffffff',
+  },
+  // Leandro: cabelo preto curto, barba e bigode, jaqueta fechada xadrez marrom com zíper e calça
+  // cinza.
+  leandro: {
+    pele: '#c98f6a',
+    cabelo: '#17120e',
+    camisa: '#5e5446',
+    calca: '#6c6e72',
+    sapato: '#2a2a2a',
+    detalhe: null,
+    barba: '#17120e',
+    xadrez: { linha: '#2e2924', ziper: '#b8b2a6' },
+  },
+  // Roxa: careca, barba escura, óculos escuros, brinco, camiseta branca, tatuagem pequena no
+  // braço, relógio preto, jeans escuro e tênis branco.
+  roxa: {
+    pele: '#e3ae8a',
+    cabelo: '#e3ae8a',
+    camisa: '#f3f3f1',
+    calca: '#2e3035',
+    sapato: '#f2f2f2',
+    detalhe: null,
+    careca: true,
+    barba: '#3a2a1e',
+    oculos: '#141416',
+    lentes: '#1e1e22',
+    brincos: '#141416',
+    tatuagem: '#3a4248',
+    tatuagemPequena: true,
+    relogio: '#141414',
+    solado: '#ffffff',
+  },
   figurante_1: { pele: '#f0c9a0', cabelo: '#3b2a1e', camisa: '#e0703a', calca: '#2f3b52', sapato: '#2a2a2a', detalhe: null },
   figurante_2: { pele: '#6b4430', cabelo: '#111111', camisa: '#f2f2f2', calca: '#4a4f57', sapato: '#1e1e1e', detalhe: null },
   figurante_3: { pele: '#c98f65', cabelo: '#b5651d', camisa: '#7a4fb3', calca: '#2b2b2b', sapato: '#f2f2f2', detalhe: null },
@@ -714,4 +794,14 @@ export const COR_CARTAZ = {
     { fundo: '#ffe3ef', texto: '#a3195b' },
     { fundo: '#d9ecff', texto: '#0b4f8a' },
   ],
+}
+
+// Corrida de patinetes: o patinete de quem corre (mais vivo que o dos figurantes, para achar a
+// corrida no meio do trânsito), a chama do turbo e o marcador do próximo checkpoint.
+export const COR_CORRIDA = {
+  patinete: '#f76b15',
+  patineteDetalhe: '#ffd23f',
+  turbo: '#ffb020',
+  marcador: '#ffd23f',
+  marcadorBorda: '#f76b15',
 }

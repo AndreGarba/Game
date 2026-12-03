@@ -5,6 +5,7 @@ import {
   FAIXAS_CARROS,
   LARGURA_CARRO,
   MESA_DA_CANETA,
+  PISTA,
   TICKS_CAINDO,
   TICKS_LEVANTANDO,
   TICKS_NO_CHAO,
@@ -22,6 +23,7 @@ import { APARENCIAS, COR_ANEL_JOGADOR, COR_CARTAZ, COR_CEU, COR_OBJETO, LUZ } fr
 import { criarBola3d } from './bola3d.ts'
 import { criarCaneta3d } from './caneta.ts'
 import { criarCartao3d } from './cartao.ts'
+import { BRACO_NO_GUIDAO, ELEVACAO_PATINETE, criarCorrida3d } from './corrida3d.ts'
 import { Fabrica } from './fabrica.ts'
 import { criarFesta3d } from './festa.ts'
 import { escalaDoFino } from './fino.ts'
@@ -68,9 +70,9 @@ const DESLOCAMENTO_CAMERA = new THREE.Vector3(30, 30, 30)
 const RADIANOS_POR_TICK = (2 * Math.PI) / 26
 const SOMBRAS = true
 const DESCIDA_NO_DIALOGO = 1.4
-// Altura da prancha do patinete e o braço esticado até o guidão.
-const ELEVACAO_PATINETE = 0.16
-const BRACO_NO_GUIDAO = -1.05
+const ALTURA_VISIVEL_CORRIDA = 15
+const FRENTE_NA_CORRIDA = 2.5
+const LINHA_NO_RESULTADO = 3.2
 // Manifestante: braços para cima, segurando o cabo do cartaz acima da cabeça.
 const BRACO_NO_CARTAZ = -2.75
 // Balanço do cartaz (rad) e velocidade (rad/s); cada um num ritmo, pela fase do id.
@@ -104,6 +106,21 @@ const ALTURA_PULO_DEFESA = 0.35
 const ALTURA_LIVIA = 2
 const FOLGA_TOQUE = 14
 const ALTURA_CARRO = 1.5
+// Etiqueta com o nome de quem é do elenco: acende a menos de DIST_ETIQUETA do jogador e só apaga
+// passada a folga, senão piscava com o figurante andando bem na borda.
+export const DIST_ETIQUETA = 2.5
+const FOLGA_ETIQUETA = 0.4
+// Ponto de onde a etiqueta sai: um pouco acima da cabeça.
+const ALTURA_ETIQUETA = 2.05
+
+/** Figurante do elenco na tela: `x`/`y` em pixels do canvas (como o `clientWidth`), no alto da cabeça. */
+export interface EtiquetaDoElenco {
+  id: string
+  elenco: string
+  x: number
+  y: number
+  perto: boolean
+}
 
 interface Carro3d {
   raiz: THREE.Object3D
@@ -185,6 +202,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
   const festa = criarFesta3d(fabricaJogador, cena)
   const bola = criarBola3d(fabricaJogador, cena)
   const teleporte = criarTeleporte3d(fabricaJogador, cena)
+  const corrida = criarCorrida3d(fabricaJogador, cena)
 
   let fabricaCena = new Fabrica()
   let montada: CenaMontada | null = null
@@ -200,6 +218,8 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
   let livia: Personagem | null = null
   const posLivia = new THREE.Vector3()
   let liviaNaTela = false
+  let etiquetas: EtiquetaDoElenco[] = []
+  const etiquetasAcesas = new Set<string>()
   let largura = 1
   let altura = 1
   let tempo = 0
@@ -217,12 +237,16 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     manifestantes = new Map()
     livia = null
     liviaNaTela = false
+    etiquetasAcesas.clear()
     idMontada = id
+    alturaVisivel = ALTURA_VISIVEL[id]
     ajustarCamera()
   }
 
+  // Na corrida a câmera abre (vê mais rua à frente do patinete) e volta ao normal no fim.
+  let alturaVisivel = ALTURA_VISIVEL.rua
   function ajustarCamera() {
-    const h = ALTURA_VISIVEL[idMontada ?? 'rua']
+    const h = alturaVisivel
     const w = (h * largura) / altura
     camera.left = -w / 2
     camera.right = w / 2
@@ -269,6 +293,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     } else if (j.chute > 0) {
       animarChute(jogador, Math.min(1, (j.chute - 1 + alfa) / (TICKS_CHUTE - 1)), (TICKS_CHUTE_IMPACTO - 1) / (TICKS_CHUTE - 1))
     }
+    corrida.desenhar(estado, alfa, tempo, dt, jogador, poseDoTombo)
     if (jogador.anel) jogador.anel.visible = j.invulneravel === 0 || Math.floor(tempo * PISCADAS_POR_SEGUNDO * 2) % 2 === 0
     jogador.corpo.scale.setScalar(1)
     teleporte.desenhar(tempo, x, z, jogador)
@@ -296,6 +321,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
       }
     }
 
+    const doElenco: { id: string; elenco: string; x: number; z: number }[] = []
     for (const fig of estado.figurantes) {
       let p = figurantes.get(fig.id)
       if (!p) {
@@ -314,9 +340,11 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
         montada?.grupo.add(p.raiz)
         figurantes.set(fig.id, p)
       }
+      p.raiz.visible = !(fig.elenco !== null && estado.corrida?.rivais.some((r) => r.id === fig.elenco))
       const fx = trocou ? fig.x : fig.xAnterior + (fig.x - fig.xAnterior) * alfa
       const fz = trocou ? fig.z : fig.zAnterior + (fig.z - fig.zAnterior) * alfa
       p.raiz.position.set(fx, 0, fz)
+      if (fig.elenco !== null && p.raiz.visible) doElenco.push({ id: fig.id, elenco: fig.elenco, x: fx, z: fz })
       const angulo = anguloDaDirecao(fig.dirX, fig.dirZ)
       const veiculo = patinetes.get(fig.id)
       zerarPoses(p)
@@ -360,17 +388,46 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     festa.desenhar(estado, dt, tempo, trocou)
     bola.desenhar(estado, dt, trocou)
 
+    const naCorrida = estado.cena === 'rua' && estado.corrida !== null
+    const alturaAlvo = naCorrida ? ALTURA_VISIVEL_CORRIDA : ALTURA_VISIVEL[estado.cena]
+    if (Math.abs(alturaAlvo - alturaVisivel) > 0.01) {
+      alturaVisivel += (alturaAlvo - alturaVisivel) * Math.min(1, dt * 3)
+      ajustarCamera()
+    }
     // Com diálogo aberto, a câmera desce (+x, +z) e o jogador sobe na tela, acima da caixa de fala.
+    // Na corrida, olha um pouco à frente do patinete, no sentido em que ele vai.
     const folga = estado.dialogo ? DESCIDA_NO_DIALOGO : 0
-    const destino = new THREE.Vector3(x + folga, 0, z + folga)
+    const frente = naCorrida && estado.corrida!.fase === 'correndo' ? FRENTE_NA_CORRIDA : 0
+    const destino = new THREE.Vector3(x + folga + j.dirX * frente, 0, z + folga + j.dirZ * frente)
+    // No resultado, a câmera vai para a linha de chegada e a deixa na metade esquerda da tela
+    // (+x −z é a direita da tela): o pódio fica à direita e o confete à vista.
+    if (naCorrida && estado.corrida!.fase === 'resultado') destino.set(PISTA[0]!.cx + LINHA_NO_RESULTADO, 0, PISTA[0]!.cz - LINHA_NO_RESULTADO)
     if (trocou) alvoCamera.copy(destino)
     else alvoCamera.lerp(destino, Math.min(1, dt * 6))
     camera.position.copy(alvoCamera).add(DESLOCAMENTO_CAMERA)
     camera.lookAt(alvoCamera)
     sol.position.set(alvoCamera.x + 10, alvoCamera.y + 22, alvoCamera.z + 6)
     sol.target.position.copy(alvoCamera)
+    camera.updateMatrixWorld()
+    etiquetas = posicionarEtiquetas(doElenco, x, z, naCorrida)
 
     renderizador.render(cena, camera)
+  }
+
+  // Na corrida ninguém ganha etiqueta: o jogador passa voando e o nome só piscaria.
+  function posicionarEtiquetas(doElenco: { id: string; elenco: string; x: number; z: number }[], jx: number, jz: number, naCorrida: boolean) {
+    const lista: EtiquetaDoElenco[] = []
+    const ponto = new THREE.Vector3()
+    for (const f of doElenco) {
+      const distancia = Math.hypot(f.x - jx, f.z - jz)
+      const acesa = etiquetasAcesas.has(f.id)
+      const perto = !naCorrida && distancia < (acesa ? DIST_ETIQUETA + FOLGA_ETIQUETA : DIST_ETIQUETA)
+      if (perto) etiquetasAcesas.add(f.id)
+      else etiquetasAcesas.delete(f.id)
+      ponto.set(f.x, ALTURA_ETIQUETA, f.z).project(camera)
+      lista.push({ id: f.id, elenco: f.elenco, x: ((ponto.x + 1) / 2) * largura, y: ((1 - ponto.y) / 2) * altura, perto })
+    }
+    return lista
   }
 
   // O modelo é o mesmo dos carros parados do mapa, virado para o sentido da faixa, com as
@@ -539,13 +596,14 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
   }
 
   function destruir() {
+    corrida.destruir()
     fabricaCena.descartar()
     fabricaJogador.descartar()
     fabricaBoneco.descartar()
     renderizador.dispose()
   }
 
-  return { desenhar, redimensionar, destruir, tocouNaLivia }
+  return { desenhar, redimensionar, destruir, tocouNaLivia, etiquetasDoElenco: () => etiquetas }
 }
 
 export type RenderizadorRpg = ReturnType<typeof criarRenderizador>

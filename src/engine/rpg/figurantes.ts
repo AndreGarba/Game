@@ -38,19 +38,22 @@ function pontoLivre(rng: EstadoRng, area: Retangulo, obstaculos: Retangulo[]): {
   return null
 }
 
-// Travessia: o alvo fica na outra ponta da área (a outra calçada), em x sorteado.
-function pontoDoOutroLado(f: Figurante, area: Retangulo, rng: EstadoRng, obstaculos: Retangulo[]): { x: number; z: number } | null {
+// Travessia: o alvo fica na outra ponta da área (a outra calçada), sorteado ao longo dela. Em z,
+// cruza uma rua que corre ao longo de x; em x, uma rua lateral.
+function pontoDoOutroLado(f: Figurante, area: Retangulo, eixo: 'z' | 'x', rng: EstadoRng, obstaculos: Retangulo[]): { x: number; z: number } | null {
   const r = RAIO_FIGURANTE
-  const z = f.z < area.z + area.profundidade / 2 ? area.z + area.profundidade - r : area.z + r
   for (let i = 0; i < TENTATIVAS_LUGAR; i++) {
-    const x = entre(rng, area.x + r, area.x + area.largura - r)
-    if (livre(x, z, r, obstaculos)) return { x, z }
+    const p =
+      eixo === 'z'
+        ? { x: entre(rng, area.x + r, area.x + area.largura - r), z: f.z < area.z + area.profundidade / 2 ? area.z + area.profundidade - r : area.z + r }
+        : { x: f.x < area.x + area.largura / 2 ? area.x + area.largura - r : area.x + r, z: entre(rng, area.z + r, area.z + area.profundidade - r) }
+    if (livre(p.x, p.z, r, obstaculos)) return p
   }
   return null
 }
 
 function sortearAlvo(f: Figurante, grupo: GrupoFigurantes, rng: EstadoRng, obstaculos: Retangulo[]) {
-  const p = (grupo.travessia ? pontoDoOutroLado(f, grupo.area, rng, obstaculos) : null) ?? pontoLivre(rng, grupo.area, obstaculos)
+  const p = (grupo.travessia ? pontoDoOutroLado(f, grupo.area, grupo.travessia, rng, obstaculos) : null) ?? pontoLivre(rng, grupo.area, obstaculos)
   f.alvoX = p ? p.x : f.x
   f.alvoZ = p ? p.z : f.z
   f.ticksNoTrajeto = 0

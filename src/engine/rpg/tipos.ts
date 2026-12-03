@@ -19,7 +19,8 @@ export interface Retangulo {
 //   conversa: abre o diálogo `dialogo` (NPC).
 //   olhar:    abre o diálogo `dialogo` (objeto: carro, bebedouro...).
 //   quadro:   abre o quadro de avisos "Entregas 2026" (a tela mostra o conteúdo pelo id do sólido).
-export type TipoInteracao = 'porta' | 'conversa' | 'olhar' | 'quadro'
+//   corrida:  começa a corrida de patinetes em volta do quarteirão (estação de patinetes).
+export type TipoInteracao = 'porta' | 'conversa' | 'olhar' | 'quadro' | 'corrida'
 
 export interface Destino {
   cena: IdCena
@@ -103,8 +104,9 @@ export interface GrupoFigurantes {
   visuais: string[]
   // Sem veículo, anda a pé.
   veiculo?: 'patinete'
-  // Atravessa a avenida: vai de uma ponta da área (uma calçada) à outra e espera lá.
-  travessia?: boolean
+  // Atravessa a rua: vai de uma ponta da área (uma calçada) à outra e espera lá. 'z' cruza uma rua
+  // que corre ao longo de x (a avenida, a rua de baixo); 'x', uma das ruas laterais do quarteirão.
+  travessia?: 'z' | 'x'
 }
 
 export interface Cena {
@@ -375,6 +377,73 @@ export interface Carro {
   freando: boolean
 }
 
+// Portão de checkpoint da corrida: o retângulo que conta a passagem, o centro (onde quem cai
+// renasce) e o sentido de quem sai dele. `normalX`/`normalZ` apontam para a direita de quem corre
+// (na esquina, a média das duas ruas): é por ela que o rival escolhe a sua linha.
+export interface Checkpoint extends Retangulo {
+  cx: number
+  cz: number
+  dirX: number
+  dirZ: number
+  normalX: number
+  normalZ: number
+}
+
+// O que conta a volta, igual para o jogador e os rivais: quantas voltas completas, o próximo
+// checkpoint (índice em PISTA) e o turbo. `turbo` conta os ticks que faltam do turbo ligado;
+// `recargaTurbo`, os que faltam para ele voltar. `chegada` é o tick em que cruzou a linha pela
+// última volta (null correndo).
+export interface Progresso {
+  voltas: number
+  proximo: number
+  turbo: number
+  recargaTurbo: number
+  chegada: number | null
+  quedas: number
+}
+
+// Rival da corrida: alguém do elenco, num patinete, que mora no motor. `lateral` é a linha dele
+// na pista (metros à direita do centro da rua) e `linha`, a que ele prefere quando nada atrapalha.
+export interface Rival extends Tombo, Progresso {
+  id: string
+  visual: string
+  x: number
+  z: number
+  xAnterior: number
+  zAnterior: number
+  dirX: number
+  dirZ: number
+  vel: number
+  velMax: number
+  lateral: number
+  linha: number
+  invulneravel: number
+}
+
+//   largada:   contagem regressiva no grid; ninguém anda.
+//   correndo:  valendo.
+//   resultado: o jogador cruzou a linha na última volta; a tela mostra o pódio até o A ou o B.
+export type FaseCorrida = 'largada' | 'correndo' | 'resultado'
+
+// Corrida de patinetes em volta do quarteirão. O jogador continua em `estado.jogador` (posição,
+// tombo, invulnerabilidade); aqui ficam a volta dele, a velocidade do patinete e os rivais.
+export interface Corrida {
+  fase: FaseCorrida
+  // Tick em que a contagem começou e em que a largada vale.
+  inicio: number
+  largada: number
+  jogador: Progresso
+  vel: number
+  rivais: Rival[]
+  // Ordem de chegada (ids; o jogador é ID_JOGADOR_CORRIDA), e a classificação do jogador agora.
+  chegadas: string[]
+  posicao: number
+  // Classificação desde o tick em que o jogador terminou (a tela mostra o pódio por ela); null até
+  // lá. A posição do jogador não muda mais; quem ainda corre entra pelo quanto andou e sobe para a
+  // ordem de chegada quando cruza a linha.
+  classificacaoFinal: string[] | null
+}
+
 // Dado puro: structuredClone copia o mundo inteiro.
 export interface EstadoMundo {
   versao: string
@@ -413,4 +482,6 @@ export interface EstadoMundo {
   // Tick em que achou a caneta de Mounjaro pela última vez: a UI mostra o aviso quando muda e o
   // desenho tira daqui o afinar e a volta ao normal.
   caneta: number | null
+  // Corrida de patinetes em andamento (ou mostrando o resultado); null fora dela.
+  corrida: Corrida | null
 }

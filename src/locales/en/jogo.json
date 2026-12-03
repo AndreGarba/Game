@@ -6,7 +6,6 @@
   "home": {
     "jogar": "Play",
     "carregando": "Loading… {{porcento}}%",
-    "comoJogar": "Arrows/WASD walk · Shift runs · A (Space, E) interacts · F/J punches · B (Esc, Q) goes back",
     "configuracoes": "Settings"
   },
   "configuracoes": {
@@ -115,7 +114,8 @@
       "conversar": "Talk to {{nome}}",
       "olhar": "Check the {{nome}}",
       "revistar": "Search for the card",
-      "quadro": "See Deliveries 2026"
+      "quadro": "See Deliveries 2026",
+      "corrida": "Start a scooter race"
     },
     "dialogo": {
       "proxima": "A ▸ next",
@@ -129,7 +129,8 @@
       "correr": "Run (hold)",
       "socar": "Punch",
       "trocarPersonagem": "Switch character",
-      "chutar": "Kick (hold to charge)"
+      "chutar": "Kick (hold to charge)",
+      "turbo": "Boost"
     },
     "dialogos": {
       "livia": [
@@ -254,23 +255,23 @@
     "elenco": {
       "rici": {
         "nome": "Rici",
-        "titulo": "UX team lead",
-        "descricao": "Leads Fernanda, Fábio, Garba, André Roxa, Andrea and Roman, and with them the whole UX team. Brings BTG, Pan and Mobiauto into one way of doing design. Clears the path for the team to deliver."
+        "titulo": "Head of UX, max level",
+        "descricao": "A character with every skill unlocked: leads the UX team, rides motorcycles, boxes, draws, paints, plays several instruments and writes songs. Lives in Embu das Artes and never stops joking."
       },
       "garba": {
         "nome": "Garba",
-        "titulo": "Vehicles Manager",
-        "descricao": "Runs Vehicles, today the bank's most profitable product, with recognized market share and leadership in financing fronts. Already R$ 2 bn above this year's target."
+        "titulo": "The Jack of All Trades",
+        "descricao": "He's done design systems, WhatsApp and payroll loans. Today he does nothing... just kidding! He leads Vehicles, the bank's most profitable product, and keeps learning to put AI in everything, even this game."
       },
       "rogerio": {
         "nome": "Rogério",
-        "titulo": "AI ambassador",
-        "descricao": "Took on the most complex journeys of the year, like agnostic Portability. Brings AI into the UX process with a kickoff agent. Also shipped the Payroll Endorsement Consent."
+        "titulo": "Portability Pathfinder",
+        "descricao": "Blazed new Portability routes and evolved the INSS sign-up journeys. Through consents, unblocks and new credit options, his mission is to break down barriers and open paths for customers."
       },
       "fernanda": {
         "nome": "Fernanda",
-        "titulo": "Owner of Payroll Loans",
-        "descricao": "R$ 10.81 bn in production in Payroll Loans UX, 82.5% of the vertical. Moved the journeys to White Label without stopping the current app. Leads Igor, Denise, Renan and Rogério."
+        "titulo": "Mission Leader",
+        "descricao": "Connected Payroll Loans challenges to the UX vision, guiding the team across channels and products. Her power: making the complex clear, empowering designers and bringing experience into business decisions."
       },
       "dea": {
         "nome": "Dea",
@@ -354,28 +355,53 @@
       },
       "igor": {
         "nome": "Igor",
-        "titulo": "Payroll Loans Reference",
-        "descricao": "Technical reference for Payroll Loans UX, with a strategic view of the business. Supported three onboardings this year."
+        "titulo": "White Label Architect",
+        "descricao": "Rebuilt the Payroll Loans sign-up journeys, connecting INSS, Private, FGTS and Public Agreements. His power is uniting complex products into one experience, laying the foundations of the new Payroll Loans."
       },
       "paraguay": {
         "nome": "Paraguay",
-        "titulo": "Team designer",
-        "descricao": "Part of the bank's design team."
+        "titulo": "Master of Missions",
+        "descricao": "Organized and prioritized the team's requests, turning different challenges into a clear action plan. His power is keeping missions on track and creating the conditions for deliveries to happen."
       },
       "denise": {
         "nome": "Denise",
-        "titulo": "Voice of the bot",
-        "descricao": "The only bot and WhatsApp designer for Payroll Loans and Vehicles at the same time. Entrepreneurial, builds journeys from scratch."
+        "titulo": "Retention Strategist",
+        "descricao": "Leads the Payroll Loans journeys on WhatsApp, turning chats into simple paths to sign up. Across portability, refinancing and retention, she turns complex operations into smooth experiences."
       },
       "renan_martins": {
         "nome": "Renan Martins",
-        "titulo": "Orquestra Ambassador",
-        "descricao": "Joined in April and quickly became part of the team. Ambassador of Orquestra, the bank's design system, in Payroll Loans."
+        "titulo": "Guardian of Formalization",
+        "descricao": "Strengthened the Digital Formalization journeys and how credit life insurance is shown. Built strategic prototypes for leadership decisions and Legal defenses, bringing clarity and safety to sign-up."
       },
       "filipe": {
         "nome": "Filipe Neves",
         "titulo": "Master of Renegotiation",
         "descricao": "Rewrote the debt renegotiation journey and became a legend: 96 thousand visitors a month, 154 thousand deals sealed and R$ 351.6 million in debt turned into epic fresh starts."
+      },
+      "thais": {
+        "nome": "Thais",
+        "titulo": "AfterSales Woman",
+        "descricao": "The team's newcomer, with the spirit of a Veteran Hero. Led the After-Sales army through the product's evolution, bringing the Negotiation module as a side quest."
+      },
+      "elian": {
+        "nome": "Elian",
+        "titulo": "MobiLord!",
+        "descricao": "The Lord of Mobigestor! From desktop to app, everything within his sight is under his care."
+      },
+      "marcos": {
+        "nome": "Marcos",
+        "titulo": "The ace up the sleeve",
+        "descricao": "Mobigestor mission? He was there. After-Sales mission? He was picked to join. All while running the Torque DS side quest. To play as him, know that you'll need several controllers."
+      },
+      "leandro": {
+        "nome": "Leandro",
+        "titulo": "The communicator",
+        "descricao": "Rebuilt the entire Mobiauto portal, overcoming obstacles from other stages and characters who sometimes seemed like allies. Resilient and a born communicator."
+      },
+      "roxa": {
+        "nome": "Roxa",
+        "titulo": "Guardian of UX Culture",
+        "descricao": "5 years at Mobiauto, between unfinished projects and successful ones, he leads the team in building a UX culture inside the company."
       }
     },
     "teclas": {
@@ -451,16 +477,32 @@
         "Badges that work on the first try!",
         "Free coffee on the 3rd floor now!"
       ]
+    },
+    "corrida": {
+      "volta": "Lap {{volta}}/{{total}}",
+      "posicao": "Pos. {{posicao}}/{{total}}",
+      "turbo": "Boost",
+      "turboPronto": "Ready!",
+      "turboLigado": "Boost!",
+      "vai": "Go!",
+      "caiu": "You fell off the scooter!",
+      "resultadoTitulo": "Race over!",
+      "vencedor": "{{nome}} wins!",
+      "voceVenceu": "You win!",
+      "suaPosicao": "Your position: {{posicao}} of {{total}}",
+      "seuTempo": "Your time: {{tempo}}",
+      "podio": "Podium",
+      "voce": "You",
+      "semTempo": "—",
+      "continuar": "Back to exploring",
+      "sair": "Leave the race"
     }
   },
   "selecao": {
     "titulo": "Choose your character",
-    "confirmar": "Play as {{nome}}",
+    "confirmar": "Select",
     "voltar": "Back",
-    "dica": "Arrows or tap to choose, A or Enter to play. Whoever you skip walks around the map.",
     "tituloTroca": "Switch character",
-    "trocarPara": "Switch to {{nome}}",
-    "continuarCom": "Keep playing as {{nome}}",
     "dicaTroca": "You stay in the same spot, with your cards and time. Whoever leaves walks the map where the new one was."
   }
 }

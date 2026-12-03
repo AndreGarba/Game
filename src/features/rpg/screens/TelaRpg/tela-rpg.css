@@ -46,7 +46,8 @@
 .tela-rpg__pausa,
 .tela-rpg__acao,
 .tela-rpg__aviso,
-.tela-rpg__dialogo {
+.tela-rpg__dialogo,
+.tela-rpg__etiqueta-nome {
   border: var(--borda-hud) solid var(--cor-hud-moldura);
   background: linear-gradient(var(--cor-hud-painel-topo), var(--cor-hud-painel-base));
   box-shadow:
@@ -58,6 +59,57 @@
   font-family: var(--fonte-display);
   font-weight: 900;
   text-shadow: var(--sombra-texto-hud);
+}
+
+/* Etiquetas com o nome de quem é do elenco, presas no alto da cabeça: --x e --y vêm do
+   renderizador a cada quadro. Atrás do resto do HUD, e o fade é só a transição ao ligar --perto. */
+.tela-rpg__etiquetas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.tela-rpg__etiqueta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(var(--x), var(--y)) translate(-50%, -100%);
+  opacity: 0;
+  transition: opacity 0.28s ease-out;
+}
+
+.tela-rpg__etiqueta-nome {
+  display: block;
+  padding: var(--espaco-1) var(--espaco-3);
+  border-radius: var(--raio-2);
+  font-size: var(--texto-placa);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transform: translateY(var(--espaco-2)) scale(0.85);
+  transition: transform 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+/* Ponta dourada para baixo, apontando para a cabeça. */
+.tela-rpg__etiqueta-nome::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: calc(var(--borda-hud) * 2) solid transparent;
+  border-top-color: var(--cor-hud-moldura);
+  transform: translate(-50%, var(--borda-hud));
+}
+
+.tela-rpg__etiqueta-nome {
+  position: relative;
+}
+
+.tela-rpg__etiqueta--perto {
+  opacity: 1;
+}
+
+.tela-rpg__etiqueta--perto .tela-rpg__etiqueta-nome {
+  transform: none;
 }
 
 /* Placa da cena e contador de cartões, lado a lado no canto de cima. */
@@ -600,6 +652,47 @@
   color: var(--cor-texto-suave);
 }
 
+/* Menu da pausa no painel do HUD, na escala das telas (fora de .tela-rpg__hud). Classe dupla
+   para vencer o fundo branco e a sombra do .tela-rpg__cartao. */
+.painel-hud.tela-rpg__pausa-menu {
+  gap: var(--espaco-4);
+  padding: var(--espaco-6);
+  background: linear-gradient(var(--cor-hud-painel-topo), var(--cor-hud-painel-base));
+  box-shadow:
+    inset 0 var(--borda-hud) 0 var(--cor-hud-brilho),
+    inset 0 calc(var(--borda-hud) * -2) 0 var(--cor-hud-sombra-interna),
+    0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno),
+    var(--sombra-hud);
+}
+
+.tela-rpg__pausa-menu .tela-rpg__titulo {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-hud-moldura);
+}
+
+.tela-rpg__pausa-menu .tela-rpg__dica {
+  font-family: var(--fonte-display);
+  font-weight: 800;
+  color: var(--cor-hud-tecla);
+}
+
+/* Continuar e Menu lado a lado, do mesmo tamanho, com um respiro a mais acima deles. */
+/* Com três botões na fileira, o cartão alarga para "Sair da corrida" caber sem espremer os outros. */
+.tela-rpg__pausa-menu--corrida {
+  width: min(100%, var(--largura-cartao-largo));
+}
+
+/* Colunas iguais para quantos botões houver: na corrida, o "Sair da corrida" entra no meio. */
+.tela-rpg__pausa-botoes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--espaco-3);
+  width: 100%;
+  margin-top: var(--espaco-2);
+}
+
 /* Aviso de cartão achado: no meio, logo abaixo da fileira de cima, baixo o bastante para não
    tampar o cartão 3D que sobe do esconderijo (ele sai perto do meio da tela, onde a câmera põe o
    jogador). Raios dourados girando atrás do cartão. */
@@ -725,6 +818,124 @@
   .tela-rpg__lugar,
   .tela-rpg__cartoes--somou,
   .tela-rpg__mais-um {
+    animation: none;
+  }
+}
+
+/* Corrida de patinetes: volta, posição e tempo, num painel ao lado da placa da cena. */
+.tela-rpg__corrida {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: var(--espaco-1) var(--espaco-3);
+  border: var(--borda-hud) solid var(--cor-hud-moldura);
+  border-radius: var(--raio-2);
+  background: linear-gradient(var(--cor-hud-painel-topo), var(--cor-hud-painel-base));
+  box-shadow:
+    inset 0 var(--borda-hud) 0 var(--cor-hud-brilho),
+    0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno),
+    var(--sombra-hud);
+  color: var(--cor-hud-texto);
+  font-family: var(--fonte-display);
+  font-size: var(--texto-placa);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--sombra-texto-hud);
+  white-space: nowrap;
+}
+
+.tela-rpg__corrida-posicao {
+  color: var(--cor-hud-moldura);
+}
+
+/* 3, 2, 1 e "Vai!": enorme no meio, cada número entrando de novo (`key`). */
+.tela-rpg__contagem {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  margin: 0;
+  color: var(--cor-hud-texto);
+  font-family: var(--fonte-display);
+  font-size: var(--texto-contagem);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-text-stroke: var(--contorno-gol) var(--cor-hud-contorno);
+  text-shadow: var(--sombra-2);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: tela-rpg-gol 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.tela-rpg__contagem--vai {
+  color: var(--cor-potencia-fraca);
+}
+
+/* Turbo, acima dos botões: enche durante a recarga (--turbo, de 0 a 1), pisca pronto e esvazia
+   em vermelho quando ligado. */
+.tela-rpg__turbo {
+  position: absolute;
+  right: calc(var(--espaco-4) + var(--safe-direita));
+  bottom: calc(var(--espaco-3) + var(--safe-base) + var(--tamanho-botao-acao) + var(--espaco-8) + var(--espaco-6));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--espaco-1);
+  padding: var(--espaco-1) var(--espaco-2);
+  border: var(--borda-hud) solid var(--cor-hud-moldura);
+  border-radius: var(--raio-2);
+  background: linear-gradient(var(--cor-hud-painel-topo), var(--cor-hud-painel-base));
+  box-shadow:
+    inset 0 var(--borda-hud) 0 var(--cor-hud-brilho),
+    0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno),
+    var(--sombra-hud);
+  color: var(--cor-hud-texto);
+  font-family: var(--fonte-display);
+  font-weight: 900;
+  text-shadow: var(--sombra-texto-hud);
+}
+
+.tela-rpg__turbo-rotulo {
+  font-size: var(--texto-placa);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tela-rpg__turbo-trilho {
+  position: relative;
+  display: block;
+  width: var(--largura-barra-potencia);
+  height: var(--altura-barra-potencia);
+  border-radius: var(--altura-barra-potencia);
+  background: var(--cor-potencia-trilho);
+  box-shadow: 0 0 0 calc(var(--borda-hud) * 0.5) var(--cor-hud-contorno);
+  overflow: hidden;
+}
+
+.tela-rpg__turbo-barra {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--cor-turbo-vazio), var(--cor-turbo-cheio));
+  clip-path: inset(0 calc((1 - var(--turbo)) * 100%) 0 0);
+  transition: clip-path 0.1s linear;
+}
+
+.tela-rpg__turbo--pronto .tela-rpg__turbo-trilho {
+  animation: tela-rpg-potencia-pisca 0.5s ease-in-out infinite alternate;
+}
+
+.tela-rpg__turbo--ligado .tela-rpg__turbo-barra {
+  background: linear-gradient(90deg, var(--cor-turbo-ligado), var(--cor-turbo-cheio));
+}
+
+.tela-rpg__turbo--ligado .tela-rpg__turbo-rotulo {
+  color: var(--cor-turbo-cheio);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tela-rpg__contagem,
+  .tela-rpg__turbo--pronto .tela-rpg__turbo-trilho {
     animation: none;
   }
 }

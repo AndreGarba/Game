@@ -14,20 +14,14 @@
   --cor-veu: rgba(15, 23, 42, 0.45);
   /* Faixas em volta da moldura 16:9, onde a janela sobra. */
   --cor-faixa-moldura: #000000;
-  /* Home: fundo escuro e o botão Jogar com as cores tiradas do logo Distrito UX (creme das
-     letras, contorno dourado, sombra verde-petróleo). */
+  /* Home: fundo escuro atrás do logo; o menu usa o painel do HUD. */
   --cor-home-fundo-topo: #2b2f33;
   --cor-home-fundo-base: #000000;
-  --cor-home-texto-suave: #c9ced6;
-  --cor-logo-creme: #fadcae;
-  --cor-logo-creme-claro: #fdebcf;
-  --cor-logo-creme-escuro: #eec58c;
-  --cor-logo-ouro: #cf8519;
-  --cor-logo-petroleo: #023845;
-  /* Seleção de personagens: o fundo escuro da home, cards translúcidos e o escolhido em laranja. */
+  /* Seleção de personagens: o fundo escuro da home e os cards no painel do HUD. */
   --cor-selecao-card: rgba(255, 255, 255, 0.08);
-  --cor-selecao-card-borda: rgba(255, 255, 255, 0.18);
   --cor-selecao-texto: #f4f6fb;
+  /* Contorno do card escolhido. */
+  --cor-selecao-escolhido: #3fa9ff;
 
   --espaco-1: 4px;
   --espaco-2: 8px;
@@ -41,6 +35,8 @@
   --raio-total: 999px;
 
   --largura-cartao: 22rem;
+  --largura-cartao-largo: 30rem;
+  --largura-resultado: 24rem;
   --texto-card-personagem: 9px;
   --largura-janela: 24rem;
   --largura-botao-grande: 12rem;
@@ -112,6 +108,14 @@
   --cor-potencia-media: #ffd23f;
   --cor-potencia-forte: #ff4d3d;
   --cor-potencia-trilho: rgba(0, 0, 0, 0.55);
+  /* Corrida de patinetes: barra do turbo (laranja enchendo até o amarelo), contagem e pódio. */
+  --cor-turbo-vazio: #f76b15;
+  --cor-turbo-cheio: #ffd23f;
+  --cor-turbo-ligado: #ff4d3d;
+  --cor-podio-1: #f2c14e;
+  --cor-podio-2: #c9d1dc;
+  --cor-podio-3: #d08a4f;
+  --texto-contagem: 96px;
   --cor-destaque-escuro: #a9420a;
   --cor-destaque-claro: #ff9a52;
   --cor-perigo-escuro: #9b2227;
@@ -188,12 +192,15 @@
   --tamanho-botao-acao: calc(var(--px) * 88);
 
   --largura-cartao: calc(var(--px) * 520);
+  --largura-cartao-largo: calc(var(--px) * 680);
   --largura-janela: calc(var(--px) * 560);
   --largura-botao-grande: calc(var(--px) * 280);
-  --texto-card-personagem: calc(var(--px) * 11);
+  --texto-card-personagem: calc(var(--px) * 10);
   --largura-entregas-item: calc(var(--px) * 360);
   --tamanho-entregas-ponto: calc(var(--px) * 14);
   --texto-gol: calc(var(--px) * 110);
+  --texto-contagem: calc(var(--px) * 150);
+  --largura-resultado: calc(var(--px) * 560);
   --texto-lance-livia: calc(var(--px) * 80);
   --contorno-gol: calc(var(--px) * 3);
 

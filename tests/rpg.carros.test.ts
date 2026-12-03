@@ -193,13 +193,17 @@ describe('mobiliário da rua e Praça da Baleia', () => {
   const rua = CENAS.rua
   const ids = (prefixo: string) => rua.solidos.filter((s) => s.id.startsWith(prefixo))
 
-  it('lixeiras, bancos e estações de patinete pelas calçadas, e todos escondem cartão', () => {
+  it('lixeiras, bancos e estações de patinete pelas calçadas; lixeiras e bancos escondem cartão, a estação começa a corrida', () => {
     expect(ids('lixeira_').length).toBeGreaterThanOrEqual(10)
     expect(ids('banco_').length).toBeGreaterThanOrEqual(8)
     expect(ids('estacao_patinetes_')).toHaveLength(3)
     const chaves = new Set(ESCONDERIJOS.map((e) => e.chave))
-    for (const s of [...ids('lixeira_'), ...ids('banco_'), ...ids('estacao_patinetes_'), ...ids('arvore_praca_')]) {
+    for (const s of [...ids('lixeira_'), ...ids('banco_'), ...ids('arvore_praca_')]) {
       expect(chaves.has(`rua:${s.id}`), s.id).toBe(true)
+    }
+    for (const s of ids('estacao_patinetes_')) {
+      expect(chaves.has(`rua:${s.id}`), s.id).toBe(false)
+      expect(s.interacao?.tipo, s.id).toBe('corrida')
     }
     // Nada do mobiliário fica no asfalto, onde os carros passam.
     for (const s of rua.solidos) expect(s.z + s.profundidade <= 11 || s.z >= 17, s.id).toBe(true)
