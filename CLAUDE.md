@@ -22,7 +22,8 @@ Como começar um jogo novo e **a lista do que renomear**: [`README.md`](README.m
   (WebGL, `src/features/rpg/cena3d/`); o jogo de exemplo, em Canvas 2D
 - **Design system:** [a definir pelo jogo]. Até lá, tokens em `src/estilos/tokens.css` e o botão
   base `.botao` em `src/estilos/global.css`.
-- **Backend:** Supabase — projeto `[nome]`, região `[região]`, `[ID DO PROJETO]`. O build do
+- **Backend:** Supabase — projeto `Game` (org Banco Pan Veículos), região `us-west-2`,
+ `zzjqrfcrshijaevqsmgl` (`https://zzjqrfcrshijaevqsmgl.supabase.co`). O build do
   Workers Builds lê `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` das variáveis de build
   do Worker no painel; sem elas, o site sai sem ranking e nada acusa.
 - **Hospedagem:** Cloudflare Workers static assets, Worker `game` em `wrangler.jsonc`
@@ -131,8 +132,8 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
 - **O motor do mundo** (`src/engine/rpg/`, barrel próprio em `engine/rpg/index.ts`) segue as regras
   técnicas abaixo: passo fixo, só aritmética básica (a diagonal usa `FATOR_DIAGONAL` escrito à
   mão, não `Math.sqrt`), estado puro. Barrel separado porque a Edge Function do ranking importa
-  `src/engine/index.ts` e não precisa do mapa. O ranking segue do jogo de exemplo e está fora da
-  home (`RANKING_NA_HOME` em `configuracao.ts`).
+  `src/engine/index.ts` só pelo nome do jogador. O ranking é do RPG, pelo menor tempo dos 26
+  cartões (ver "Ranking e anti-fraude"); o ícone 🏆 da home liga em `RANKING_NA_HOME`.
 - **Mundo plano em metros**: x para a direita da rua, z para a frente da câmera, sem altura no
   motor. `altura`, `visual`, `variante` e `giro` dos elementos são dados de desenho que o motor
   ignora. Mapa em `src/engine/rpg/cenas.ts`: `solidos` (retângulos que bloqueiam), `portas`
@@ -336,7 +337,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   último achado, contado desde `criarMundo`: pausa e segundo plano não rodam tick, então não
   contam; a tela formata HH:MM:SS (`formatarTempo`, `src/features/rpg/tempo.ts`). A UI reage a
   `cartoes.ultimaRevista` (aviso com o cartão girando, ou "Nada aqui." sem diálogo) e a
-  `concluidoEm` (pausa o mundo e mostra o objetivo concluído). O cartão 3D sai do esconderijo
+  `concluidoEm` (pausa o mundo e mostra o objetivo concluído, com o formulário do ranking). O cartão 3D sai do esconderijo
   girando (`cena3d/cartao.ts`); frente pelo slot `hud/cartao-ultrablue`, cores em `COR_CARTAO`.
   Os textos impressos no cartão (`MARCAS_DO_CARTAO`) são marca, não copy: não se traduzem.
 - **Caneta de Mounjaro** (`MESA_DA_CANETA` em `cenas.ts`: a `bancada_pan_0`, primeira fileira do
@@ -600,6 +601,25 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   entra no resultado): muda só junto com `VERSAO_MUNDO` nova. As
   regras da bola ficam em `tests/rpg.futebol.test.ts`; as da carga, da altura, do quique e da
   bola presa no pé, em `tests/rpg.chute.test.ts`.
+- **Replay do ranking** (`src/engine/rpg/replay.ts`): o log é `[tick, código]` (ou `[tick,
+  código, personagem]` na troca) e guarda **só mudanças**: direção, correr e segurar o chute valem
+  até mudar; botão (A, B, soco, chute, toque na Livia) só naquele tick; troca de personagem e
+  sair da corrida, que acontecem fora do passo, entram no log com o tick de antes do passo e são
+  aplicadas antes dele. **Código novo entra no fim de `COMANDOS_RPG`.** Quem grava é o
+  `controladorRpg` (`criarGravadorRpg`), e o `trocarPersonagem`/`abandonarCorrida` dele só grava
+  quando a troca aconteceu. Coisa nova que mexa no estado fora do `passoMundo` precisa entrar no
+  log, senão o servidor chega em outro mundo. `validarLogRpg` lança `LogInvalidoRpg` (tick fora de
+  ordem ou de faixa, código desconhecido, dois do mesmo tipo no tick, personagem que não existe);
+  `simularMundo` refaz a partida e devolve `concluidoEm`, e o replay para no tick depois do último
+  comando (o último cartão sai de um A), então log que não conclui não gasta o servidor até
+  `TICKS_MAX_RPG` (2 h). **Golden master do replay** em `tests/rpg.replay.test.ts`, com o log fixo
+  `tests/fixtures/replay-rpg.json` gerado pelo bot (`scripts/botRpg.ts`, que acha os 26 cartões
+  olhando onde estão): mundo novo = `node scripts/fixture-replay-rpg.ts` e snapshot novo.
+- **Custo do passo**: o servidor refaz cada tick, a ~15–25 µs na rua. A colisão
+  (`colisao.ts`) guarda os bloqueios por cena só com os quatro campos (objetos de formatos
+  diferentes deixavam o V8 ~5× mais lento) e, em cada eixo, só testa o que cruza a faixa do outro;
+  os candidatos do A são descartados pelo alcance antes de montar objeto. Tudo com as mesmas contas
+  na mesma ordem: o golden master do mundo não mudou. Otimização no motor tem que manter isso.
 - **Desenho 3D** (`src/features/rpg/cena3d/`): câmera ortográfica isométrica de verdade (direção
   1, 1, 1), seguindo o jogador; interiores com as paredes da frente baixas para a câmera ver a
   sala. Cada `visual` do mapa tem um construtor em `modelos.ts`; visual sem construtor vira caixa
@@ -745,8 +765,8 @@ O nome do arquivo é `<version>_<name>.sql` com a versão **exata** do ledger
 (`supabase_migrations.schema_migrations`). Timestamp inventado é pior que arquivo ausente: o
 `db push` tenta reaplicar.
 
-A migration do template (`20261107024958_ranking.sql`) nunca foi aplicada em projeto nenhum. Jogo
-novo ajusta o placar do ranking nela **antes** do primeiro `db push`; depois disso, só migration nova.
+A migration do ranking do RPG (`20261203211837_ranking_rpg.sql`) substituiu a do template, que
+nunca foi aplicada em projeto nenhum. Depois do primeiro `db push`, só migration nova.
 
 ### Migration vai pro ar pelo CLI, não pelo MCP
 
@@ -792,7 +812,7 @@ alguém finalmente testou.
 
 | Função | `verify_jwt` | Defesa |
 | --- | --- | --- |
-| `registrar-partida` | `false` | Sem login: refaz a partida com o motor (seed + log), nunca aceita placar; rate limit por IP (`contar_envio_ip`, 10/min). Turnstile pendente. |
+| `registrar-partida` | `false` | Sem login: refaz a partida do RPG com o motor (semente + personagem + log), nunca aceita o tempo; rate limit por IP (`contar_envio_ip`, 10 partidas/min e 120 etapas/min). Turnstile pendente. |
 
 - **Toda sessão que deployar function termina comparando produção contra o repo:**
 
@@ -827,17 +847,27 @@ comm -23 <(echo "$SLUGS_DO_list_edge_functions" | sort) <(ls supabase/functions 
 - Id anônimo gerado no cliente é só agrupamento, nunca segurança. Defesa real: rate limit por IP
   + captcha (ex.: Turnstile) no servidor.
 - Tabela de ranking não legível direto pelo cliente: leitura só por RPC `security definer`.
-- **Como está no template:** `public.ranking` guarda uma linha por jogador com a partida de **mais
-  pontos**, mais seed + log para auditoria. O jogador é um id anônimo do aparelho, no
+- **Ranking do RPG:** `public.ranking` guarda uma linha por jogador com a partida em que ele achou
+  os 26 cartões no **menor tempo** (`ticks`, empate para quem chegou primeiro), mais semente +
+  personagem + log para auditoria. **O servidor refaz em etapas**: a Edge Function tem teto de 2 s
+  de CPU por chamada, e uma partida de 30 min passa disso. Cada chamada roda até `ORCAMENTO_MS`
+  (1 s); se não acabou, guarda o replay em `replays_pendentes` (texto de `serializarReplayRpg`, que
+  guarda −0 e infinitos, que o JSON perderia) e responde 202 com o id, e o aparelho chama de novo
+  com `{ continuar: id }` até a resposta final (o formulário mostra "Conferindo a partida… N%").
+  Pendente com mais de 1 h expira (410). O jogo de exemplo saiu do ranking. O jogador é um id anônimo do aparelho, no
   **IndexedDB**, não no `localStorage`: o backup da casca Android leva o `localStorage` da WebView
   para o aparelho novo, e o id clonado faria dois aparelhos gravarem como o mesmo jogador. O
   cliente lê pela RPC `ranking_top` (sem `jogador_id`: com ele, qualquer um gravaria no lugar de
   outro) e grava só pela Edge Function `registrar-partida`, que chama `registrar_partida` com
   `service_role`. A regra do nome (`normalizarNome`/`nomeValido`) mora no motor para valer igual
   no navegador e na function. Sem `VITE_SUPABASE_URL` no build, o painel do ranking avisa que
-  está fora do ar e o jogo segue.
+  está fora do ar e o jogo segue. Versão do mundo velha é `versao_mundo` (409), não fraude.
+  `tests/ranking.test.ts` roda a pasta de migrations num Postgres em memória (PGlite): ordem pelo
+  menor tempo, só a melhor partida por jogador, e o `anon` sem acesso fora da RPC.
 - **Pendentes:** seed emitida pelo servidor (hoje o cliente sorteia), Turnstile, filtro de nome
-  ofensivo, e o que fazer com o ranking quando `VERSAO_REGRAS` mudar (hoje mistura versões).
+  ofensivo, e o que fazer com o ranking quando `VERSAO_MUNDO` mudar (hoje mistura versões). O bot
+  mostra que achar os 26 sabendo onde estão leva ~75 s: dá para alguém ler a semente do aparelho e
+  fazer um tempo impossível, com replay válido. Só a seed emitida pelo servidor fecha isso.
 
 ---
 

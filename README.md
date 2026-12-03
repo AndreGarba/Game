@@ -10,7 +10,8 @@ Espaço/E e Esc/Q no teclado). A arte é provisória e troca por imagens soltas 
 [`docs/ASSETS.md`](docs/ASSETS.md).
 
 O jogo de exemplo do template (um quadrado que corre, pula e pega moedas) continua no código,
-fora do fluxo, porque o ranking e a Edge Function ainda usam o motor dele.
+fora do fluxo, como base do template. O ranking é do RPG: menor tempo para achar os 26 cartões,
+refeito no servidor por replay.
 
 Regras de arquitetura e de processo: [`CLAUDE.md`](CLAUDE.md).
 
@@ -50,9 +51,9 @@ npm run sim:partidas -- --partidas 30 --minutos 5
 5. **Som:** troque `trilhasExemplo.ts` por trilhas gravadas (`url` + `inicio`/`fim` do loop) e os
    efeitos em `efeitosSonoros.ts`.
 6. **Copy:** `src/locales/{pt,en,es}/jogo.json`. O teste de locales acusa chave faltando.
-7. **Ranking:** se o placar não for `pontos`, ajuste a migration
-   `supabase/migrations/20261107024958_ranking.sql` (antes do primeiro `db push`), a Edge Function
-   `supabase/functions/registrar-partida/` e `src/data/ranking.ts`.
+7. **Ranking:** o placar hoje é o tempo do RPG (`ticks`, menor é melhor). Placar novo é migration
+   nova em `supabase/migrations/`, mais a Edge Function `supabase/functions/registrar-partida/` e
+   `src/data/ranking.ts`.
 8. **Produto:** escreva os PRDs em `PRD/` (ver `PRD/00-INDICE.md`).
 
 ## O que renomear
