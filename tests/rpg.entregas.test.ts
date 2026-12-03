@@ -242,17 +242,19 @@ describe('slides da modal Entregas 2026', () => {
     expect(slidesDoQuadro('quadro_entregas_loja').slice(0, 2).map((s) => s.nome)).toEqual(['01-andrea-borba-gopan-b2b', '02-roman-app-b2c'])
   })
 
-  it('o escritório do BTG tem os nove slides do Figma, na ordem da seção', () => {
+  it('o escritório do BTG tem os onze slides do Figma, na ordem da seção', () => {
     expect(slidesDoQuadro('quadro_entregas_btg').map((s) => s.nome)).toEqual([
-      '01-bob-credit-risk-platform',
-      '02-filipe-renegocie',
-      '03-ju-tyr',
+      '01-jeniffer-paiva-less',
+      '02-bruno-muniz-salesforce',
+      '03-thamiris-souza-visao-360',
       '04-wes-elos',
       '05-pedro-reits',
       '06-fernando-market-solutions',
-      '07-bruno-muniz-salesforce',
-      '08-renan-marcal-fts',
-      '09-jeniffer-paiva-less',
+      '07-bob-credit-risk-platform',
+      '08-filipe-renegocie',
+      '09-ju-tyr',
+      '10-renan-marcal-fts',
+      '11-thais-luz-divida-ativa',
     ])
   })
 
