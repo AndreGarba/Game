@@ -38,3 +38,21 @@
   flex-direction: column;
   gap: var(--espaco-2);
 }
+
+/* Quem está jogando, embaixo do Jogar: no evento, o próximo troca o nome antes de jogar. */
+.texto-hud.tela-home__jogador {
+  margin: calc(var(--espaco-6) * -1 + var(--espaco-2)) 0 0;
+  font-size: var(--texto-2);
+}
+
+.texto-hud .tela-home__trocar {
+  min-height: var(--toque-minimo);
+  padding: 0 var(--espaco-1);
+  border: 0;
+  background: none;
+  color: var(--cor-hud-moldura);
+  font: inherit;
+  text-shadow: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

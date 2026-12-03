@@ -63,6 +63,7 @@ src/
 ├─ features/
 │  ├─ carregamento/ primeira tela: barra de carregamento (load fake, espera a carga da arte)
 │  ├─ orientacao/   pedido de girar o celular (Lottie)
+│  ├─ jogador/      tela do nome de quem vai jogar (o nome do ranking)
 │  ├─ home/         tela inicial (Jogar, configurações, ranking)
 │  ├─ rpg/          RPG isométrico: TelaSelecao, TelaRpg, controlador, controles, cena 3D, paleta e slots de arte
 │  ├─ jogo/         jogo de exemplo (fora do fluxo): controlador, controles, desenho, carga de arte, TelaJogo
@@ -337,7 +338,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   último achado, contado desde `criarMundo`: pausa e segundo plano não rodam tick, então não
   contam; a tela formata HH:MM:SS (`formatarTempo`, `src/features/rpg/tempo.ts`). A UI reage a
   `cartoes.ultimaRevista` (aviso com o cartão girando, ou "Nada aqui." sem diálogo) e a
-  `concluidoEm` (pausa o mundo e mostra o objetivo concluído, com o formulário do ranking). O cartão 3D sai do esconderijo
+  `concluidoEm` (pausa o mundo e mostra o objetivo concluído, e envia a partida para o ranking com o nome da tela do nome). O cartão 3D sai do esconderijo
   girando (`cena3d/cartao.ts`); frente pelo slot `hud/cartao-ultrablue`, cores em `COR_CARTAO`.
   Os textos impressos no cartão (`MARCAS_DO_CARTAO`) são marca, não copy: não se traduzem.
 - **Caneta de Mounjaro** (`MESA_DA_CANETA` em `cenas.ts`: a `bancada_pan_0`, primeira fileira do
@@ -680,7 +681,8 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   `TelaCarregamento` (`src/features/carregamento/screens/`), um **load fake** sem marca: a barra
   enche por tempo (`DURACAO_MS`, 2 s), não pelo que baixou, porque a arte decodifica quase na hora
   e a tela só piscaria. Sem a carga `liberada`, a barra para em 95% e espera (depois de 15 s a
-  carga libera de qualquer jeito e o canvas desenha o vetor de reserva); cheia, segue para a home.
+  carga libera de qualquer jeito e o canvas desenha o vetor de reserva); cheia, segue para o nome do
+  jogador (depois do pedido de girar, se houver) e dali para a home.
   A home continua conferindo `liberada` no Jogar. A antiga abertura animada da GAS Games saiu do
   jogo. A splash da casca Android ainda usa a cor clara dela (`#F8F7FA` em `res/values/cores.xml`):
   trocar pela do carregamento é versão nova da casca. Motivo: um `<img>` só é decodificado no
@@ -728,7 +730,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
 
 Toda chave do aparelho usa o prefixo `ID_JOGO` (`src/configuracao.ts`): recorde em
 `<ID_JOGO>:recorde`, música em `<ID_JOGO>:musica` (`'0'` desliga; ausente ou qualquer outro
-valor conta como ligada), nome do ranking em `<ID_JOGO>:nome`, e o IndexedDB do id anônimo se
+valor conta como ligada), último nome digitado em `<ID_JOGO>:nome` (só sugestão na tela do nome, nunca preenche sozinho), e o IndexedDB do id anônimo se
 chama `<ID_JOGO>`. Troque o `ID_JOGO` **antes** do primeiro deploy: depois, trocar é perder o
 save de quem já joga (regra 6 abaixo). Quem toca a música assina `assinarMusica` para reagir ao
 switch na hora.
@@ -847,6 +849,15 @@ comm -23 <(echo "$SLUGS_DO_list_edge_functions" | sort) <(ls supabase/functions 
 - Id anônimo gerado no cliente é só agrupamento, nunca segurança. Defesa real: rate limit por IP
   + captcha (ex.: Turnstile) no servidor.
 - Tabela de ranking não legível direto pelo cliente: leitura só por RPC `security definer`.
+- **Quem joga** (`TelaNome`, `src/features/jogador/screens/`): logo depois do carregamento (e do
+  pedido de girar: em pé, a moldura 16:9 é uma faixa e o campo ficaria minúsculo), a pessoa
+  digita o nome dela, que é o do ranking, não o do personagem. **O campo começa vazio a cada
+  carga**: num evento, o aparelho passa de mão em mão, e entrar no ranking com o nome de outra
+  pessoa seria fácil sem perceber. O último nome aparece como botão "Usar <nome>", que só
+  preenche o campo. Enter ou Confirmar; nome por `normalizarNome`/`nomeValido`. O nome fica no
+  estado do `App` e vai para a `TelaRpg`; a home mostra "Jogando como <nome>" com "Trocar
+  jogador", que reabre a tela como camada do voltar nativo. No fim, a partida sai sozinha com
+  esse nome ("Salvando no ranking como <nome>…"), sem pedir de novo; erro mostra "Tentar de novo".
 - **Ranking do RPG:** `public.ranking` guarda uma linha por jogador com a partida em que ele achou
   os 26 cartões no **menor tempo** (`ticks`, empate para quem chegou primeiro), mais semente +
   personagem + log para auditoria. **O servidor refaz em etapas**: a Edge Function tem teto de 2 s
@@ -854,7 +865,10 @@ comm -23 <(echo "$SLUGS_DO_list_edge_functions" | sort) <(ls supabase/functions 
   (1 s); se não acabou, guarda o replay em `replays_pendentes` (texto de `serializarReplayRpg`, que
   guarda −0 e infinitos, que o JSON perderia) e responde 202 com o id, e o aparelho chama de novo
   com `{ continuar: id }` até a resposta final (o formulário mostra "Conferindo a partida… N%").
-  Pendente com mais de 1 h expira (410). O jogo de exemplo saiu do ranking. O jogador é um id anônimo do aparelho, no
+  Pendente com mais de 1 h expira (410). O jogo de exemplo saiu do ranking. **Jogador = id do
+  aparelho + nome normalizado**, sem diferença de maiúsculas (índice único em `(jogador_id,
+  lower(nome))`): "Ana" e "ANA" no mesmo aparelho são uma linha, "Ana" e "Bia" são duas, e só
+  o id juntaria todo mundo do evento numa linha. O id é anônimo, no
   **IndexedDB**, não no `localStorage`: o backup da casca Android leva o `localStorage` da WebView
   para o aparelho novo, e o id clonado faria dois aparelhos gravarem como o mesmo jogador. O
   cliente lê pela RPC `ranking_top` (sem `jogador_id`: com ele, qualquer um gravaria no lugar de
@@ -863,7 +877,8 @@ comm -23 <(echo "$SLUGS_DO_list_edge_functions" | sort) <(ls supabase/functions 
   no navegador e na function. Sem `VITE_SUPABASE_URL` no build, o painel do ranking avisa que
   está fora do ar e o jogo segue. Versão do mundo velha é `versao_mundo` (409), não fraude.
   `tests/ranking.test.ts` roda a pasta de migrations num Postgres em memória (PGlite): ordem pelo
-  menor tempo, só a melhor partida por jogador, e o `anon` sem acesso fora da RPC.
+  menor tempo, só a melhor partida por aparelho + nome, pessoas diferentes no mesmo aparelho
+  em linhas separadas, e o `anon` sem acesso fora da RPC.
 - **Pendentes:** seed emitida pelo servidor (hoje o cliente sorteia), Turnstile, filtro de nome
   ofensivo, e o que fazer com o ranking quando `VERSAO_MUNDO` mudar (hoje mistura versões). O bot
   mostra que achar os 26 sabendo onde estão leva ~75 s: dá para alguém ler a semente do aparelho e
@@ -999,6 +1014,7 @@ com um bottom sheet aberto. Desde a primeira tela:
 | --- | --- |
 | Seleção de personagens e jogo, abertos pela home (`App.tsx`) | Uma camada só (`useVoltarNativoEmCamadas` com `selecao` ou `jogo`): confirmar troca a tela sem empurrar entrada. O Voltar e o B/Esc da seleção e o botão Menu da pausa e do fim chamam `history.back()` e voltam para a home |
 | Janela de configurações (ícone da home) | `useVoltarNativoEmCamadas`; o X, o Esc e o toque no véu chamam `history.back()` |
+| Trocar jogador (home) | `useVoltarNativoEmCamadas` (`App.tsx`) enquanto a tela do nome está aberta por cima da home; o voltar desiste e fica o nome de antes. Confirmar troca o nome e fecha a camada. A primeira tela do nome, depois do carregamento, não é camada: não há para onde voltar |
 | Painel do ranking (ícone da home) | `useVoltarNativoEmCamadas`; o próprio ícone fecha com `history.back()` |
 | Trocar de personagem (botão do topo do HUD ou C, `TelaRpg`) | `useVoltarNativoEmCamadas` enquanto a seleção está aberta por cima do jogo; o Voltar e o B/Esc da seleção chamam `history.back()` e voltam ao jogo sem trocar. Confirmar fecha a camada e continua o jogo |
 | Pausa do RPG (`TelaRpg`; B, Esc ou o botão II) | **pendente:** como a do exemplo, o voltar do celular sai para a home em vez de fechar só a pausa |

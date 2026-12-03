@@ -1,11 +1,14 @@
--- Ranking do RPG por tempo: uma linha por jogador (id anônimo do aparelho), sempre com a partida
--- em que ele achou os 26 cartões Ultra Blue no MENOR tempo. O tempo é `ticks` (60 por segundo),
+-- Ranking do RPG por tempo: uma linha por jogador, sempre com a partida em que ele achou os 26
+-- cartões Ultra Blue no MENOR tempo. Jogador = id anônimo do aparelho + nome (já normalizado pela
+-- function, sem diferença de maiúsculas): num evento, várias pessoas jogam no mesmo aparelho, e só
+-- o id juntaria todas numa linha. O tempo é `ticks` (60 por segundo),
 -- contado pelo servidor ao refazer a partida com o motor a partir de semente + personagem + log;
 -- nunca vem do cliente. Quem escreve é só a Edge Function registrar-partida (service_role). O
 -- cliente lê só pela RPC ranking_top.
 
 create table public.ranking (
-  jogador_id uuid primary key,
+  id uuid primary key default gen_random_uuid(),
+  jogador_id uuid not null,
   nome text not null check (char_length(nome) between 1 and 16),
   ticks integer not null check (ticks > 0),
   -- Semente + personagem + log da melhor partida: dá para refazer e auditar qualquer linha.
@@ -17,6 +20,7 @@ create table public.ranking (
   atualizado_em timestamptz not null default now()
 );
 
+create unique index ranking_jogador on public.ranking (jogador_id, lower(nome));
 create index ranking_ordem on public.ranking (ticks asc, atualizado_em asc);
 
 -- Partidas sendo refeitas. Refazer uma partida longa passa do teto de CPU de uma chamada da
@@ -71,8 +75,8 @@ $$;
 revoke all on function public.ranking_top(integer) from public;
 grant execute on function public.ranking_top(integer) to anon, authenticated;
 
--- Grava a partida se ela for a mais rápida do jogador. O nome é sempre atualizado: é o nome que o
--- jogador quer ver agora.
+-- Grava a partida se ela for a mais rápida do jogador (aparelho + nome). Mudou só a caixa das
+-- letras, é o mesmo jogador, e o nome passa a ser escrito como agora.
 create function public.registrar_partida(
   p_jogador_id uuid,
   p_nome text,
@@ -91,14 +95,16 @@ declare
   v_melhor boolean;
   v_atual public.ranking%rowtype;
 begin
-  select * into v_atual from public.ranking r where r.jogador_id = p_jogador_id for update;
+  select * into v_atual from public.ranking r
+  where r.jogador_id = p_jogador_id and lower(r.nome) = lower(p_nome)
+  for update;
 
   v_melhor := not found or p_ticks < v_atual.ticks;
 
   if v_melhor then
     insert into public.ranking as r (jogador_id, nome, ticks, semente, personagem, versao_mundo, log)
     values (p_jogador_id, p_nome, p_ticks, p_semente, p_personagem, p_versao_mundo, p_log)
-    on conflict (jogador_id) do update set
+    on conflict (jogador_id, lower(nome)) do update set
       nome = excluded.nome,
       ticks = excluded.ticks,
       semente = excluded.semente,
@@ -107,10 +113,11 @@ begin
       log = excluded.log,
       atualizado_em = now();
   else
-    update public.ranking r set nome = p_nome where r.jogador_id = p_jogador_id;
+    update public.ranking r set nome = p_nome where r.id = v_atual.id;
   end if;
 
-  select * into v_atual from public.ranking r where r.jogador_id = p_jogador_id;
+  select * into v_atual from public.ranking r
+  where r.jogador_id = p_jogador_id and lower(r.nome) = lower(p_nome);
 
   return query
   select

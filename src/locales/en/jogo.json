@@ -41,15 +41,20 @@
     "recorde": "Best: {{valor}}",
     "novoRecorde": "New best!"
   },
+  "nomeJogador": {
+    "titulo": "Who's playing?",
+    "rotulo": "Your name on the leaderboard",
+    "placeholder": "Type your name",
+    "confirmar": "Confirm",
+    "sugestao": "Use {{nome}}",
+    "jogandoComo": "Playing as {{nome}}.",
+    "trocar": "Switch player"
+  },
   "ranking": {
     "titulo": "Leaderboard: fastest time",
     "carregando": "Loading…",
     "indisponivel": "Leaderboard is down right now.",
     "vazio": "Nobody has found all 26 cards yet. Be the first!",
-    "seuNome": "Your leaderboard name",
-    "placeholderNome": "How should we show you?",
-    "enviar": "Save",
-    "enviando": "Saving…",
     "nomeLongo": "Use up to {{max}} characters.",
     "posicao": "#{{posicao}} on the leaderboard!",
     "melhorPartida": "Your best time, {{nome}}!",
@@ -66,7 +71,9 @@
       "sem_configuracao": "Leaderboard unavailable.",
       "versao_mundo": "Update the game to join the leaderboard.",
       "expirado": "Checking took too long. Try again."
-    }
+    },
+    "salvandoComo": "Saving to the leaderboard as {{nome}}…",
+    "tentarDeNovo": "Try again"
   },
   "rpg": {
     "cenas": {

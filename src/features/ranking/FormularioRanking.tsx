@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { idDoJogador, lerNome, salvarNome } from '../../data/jogador.ts'
+import { idDoJogador } from '../../data/jogador.ts'
 import {
   FalhaRanking,
   rankingDisponivel,
@@ -8,13 +8,14 @@ import {
   type ErroRanking,
   type RespostaRegistro,
 } from '../../data/ranking.ts'
-import { NOME_MAX, nomeValido, normalizarNome } from '../../engine/index.ts'
 import { TICKS_MAX_RPG, type ComandoRpg } from '../../engine/rpg/index.ts'
 import { localeAtual } from '../../i18n/index.ts'
 import { formatarTempo } from '../rpg/tempo.ts'
 import './formulario-ranking.css'
 
 interface Props {
+  // Já normalizado e válido: veio da tela do nome.
+  nome: string
   semente: number
   personagem: string
   log: readonly ComandoRpg[]
@@ -23,18 +24,39 @@ interface Props {
 }
 
 type Envio =
-  | { fase: 'editando' }
   | { fase: 'enviando'; progresso: number | null }
   | { fase: 'enviado'; resposta: RespostaRegistro }
   | { fase: 'erro'; codigo: ErroRanking }
 
-// Fim do RPG (os 26 cartões): o jogador digita o nome e a partida vai para o servidor, que refaz
-// tudo a partir de semente + personagem + log. Só a mais rápida de cada jogador fica no ranking.
-export function FormularioRanking({ semente, personagem, log, ticks }: Props) {
+// Fim do RPG (os 26 cartões): a partida vai sozinha para o servidor com o nome da tela do nome,
+// sem pedir de novo. O servidor refaz tudo a partir de semente + personagem + log, e só a mais
+// rápida de cada aparelho + nome fica no ranking.
+export function FormularioRanking({ nome, semente, personagem, log, ticks }: Props) {
   const { t } = useTranslation()
-  const [nomeSalvo] = useState(lerNome)
-  const [nome, setNome] = useState(nomeSalvo)
-  const [envio, setEnvio] = useState<Envio>({ fase: 'editando' })
+  const [envio, setEnvio] = useState<Envio>({ fase: 'enviando', progresso: null })
+  const pode = rankingDisponivel() && ticks < TICKS_MAX_RPG
+  const dados = useRef({ nome, semente, personagem, log })
+  dados.current = { nome, semente, personagem, log }
+
+  const enviar = useCallback(async () => {
+    setEnvio({ fase: 'enviando', progresso: null })
+    try {
+      const resposta = await registrarNoRanking({ jogadorId: await idDoJogador(), ...dados.current }, (progresso) =>
+        setEnvio({ fase: 'enviando', progresso }),
+      )
+      setEnvio({ fase: 'enviado', resposta })
+    } catch (erro) {
+      setEnvio({ fase: 'erro', codigo: erro instanceof FalhaRanking ? erro.codigo : 'interno' })
+    }
+  }, [])
+
+  // Uma vez por montagem: o StrictMode do dev roda o efeito duas vezes e mandaria duas partidas.
+  const enviou = useRef(false)
+  useEffect(() => {
+    if (!pode || enviou.current) return
+    enviou.current = true
+    void enviar()
+  }, [pode, enviar])
 
   if (!rankingDisponivel()) {
     return (
@@ -66,59 +88,26 @@ export function FormularioRanking({ semente, personagem, log, ticks }: Props) {
     )
   }
 
-  const limpo = normalizarNome(nome)
-  const enviando = envio.fase === 'enviando'
-
-  async function enviar(evento: FormEvent) {
-    evento.preventDefault()
-    if (!nomeValido(limpo) || enviando) return
-    salvarNome(limpo)
-    setEnvio({ fase: 'enviando', progresso: null })
-    try {
-      const resposta = await registrarNoRanking(
-        { jogadorId: await idDoJogador(), nome: limpo, semente, personagem, log },
-        (progresso) => setEnvio({ fase: 'enviando', progresso }),
-      )
-      setEnvio({ fase: 'enviado', resposta })
-    } catch (erro) {
-      setEnvio({ fase: 'erro', codigo: erro instanceof FalhaRanking ? erro.codigo : 'interno' })
-    }
-  }
-
   return (
-    <form className="formulario-ranking" onSubmit={enviar}>
-      <label className="formulario-ranking__rotulo" htmlFor="formulario-ranking-nome">
-        {t('ranking.seuNome')}
-      </label>
-      <div className="formulario-ranking__linha">
-        <input
-          id="formulario-ranking-nome"
-          className="formulario-ranking__campo"
-          value={nome}
-          onChange={(e) => setNome(e.target.value)}
-          maxLength={NOME_MAX * 2}
-          placeholder={t('ranking.placeholderNome')}
-          autoComplete="nickname"
-          enterKeyHint="send"
-          // Primeira vez: o nome é o que falta. Depois, o campo já vem preenchido.
-          autoFocus={!nomeSalvo}
-          disabled={enviando}
-        />
-        <button className="formulario-ranking__enviar" type="submit" disabled={!nomeValido(limpo) || enviando}>
-          {enviando ? t('ranking.enviando') : t('ranking.enviar')}
-        </button>
-      </div>
+    <div className="formulario-ranking formulario-ranking--feito">
+      <p className="formulario-ranking__mensagem" role="status">
+        {t('ranking.salvandoComo', { nome })}
+      </p>
       {envio.fase === 'enviando' && envio.progresso !== null && (
         <p className="formulario-ranking__andamento" role="status">
           {t('ranking.conferindo', { porcento: Math.round(envio.progresso * 100) })}
         </p>
       )}
-      {[...limpo].length > NOME_MAX && <p className="formulario-ranking__erro">{t('ranking.nomeLongo', { max: NOME_MAX })}</p>}
       {envio.fase === 'erro' && (
-        <p className="formulario-ranking__erro" role="alert">
-          {t(`ranking.erro.${envio.codigo}`)}
-        </p>
+        <>
+          <p className="formulario-ranking__erro" role="alert">
+            {t(`ranking.erro.${envio.codigo}`)}
+          </p>
+          <button className="botao botao--hud formulario-ranking__tentar" onClick={() => void enviar()}>
+            {t('ranking.tentarDeNovo')}
+          </button>
+        </>
       )}
-    </form>
+    </div>
   )
 }

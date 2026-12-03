@@ -8,7 +8,13 @@ import { PainelRanking } from '../../../ranking/PainelRanking.tsx'
 import logo from '../../arte/logo-distrito-ux.webp'
 import './tela-home.css'
 
-export function TelaHome({ aoJogar }: { aoJogar: () => void }) {
+interface Props {
+  nomeJogador: string
+  aoJogar: () => void
+  aoTrocarJogador: () => void
+}
+
+export function TelaHome({ nomeJogador, aoJogar, aoTrocarJogador }: Props) {
   const { t } = useTranslation()
   const carga = useCargaDaArte()
   const podeJogar = carga.liberada
@@ -52,6 +58,12 @@ export function TelaHome({ aoJogar }: { aoJogar: () => void }) {
         <button className="botao botao--hud botao--primario botao--grande tela-home__jogar" onClick={aoJogar} disabled={!podeJogar}>
           {podeJogar ? t('home.jogar') : t('home.carregando', { porcento: Math.round(carga.progresso * 100) })}
         </button>
+        <p className="texto-hud tela-home__jogador">
+          {t('nomeJogador.jogandoComo', { nome: nomeJogador })}{' '}
+          <button className="tela-home__trocar" onClick={aoTrocarJogador}>
+            {t('nomeJogador.trocar')}
+          </button>
+        </p>
       </div>
       <div className="tela-home__icones">
         <button

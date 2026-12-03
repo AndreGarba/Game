@@ -41,15 +41,20 @@
     "recorde": "Récord: {{valor}}",
     "novoRecorde": "¡Nuevo récord!"
   },
+  "nomeJogador": {
+    "titulo": "¿Quién va a jugar?",
+    "rotulo": "Tu nombre en el ranking",
+    "placeholder": "Escribe tu nombre",
+    "confirmar": "Confirmar",
+    "sugestao": "Usar {{nome}}",
+    "jogandoComo": "Jugando como {{nome}}.",
+    "trocar": "Cambiar jugador"
+  },
   "ranking": {
     "titulo": "Ranking: menor tiempo",
     "carregando": "Cargando…",
     "indisponivel": "El ranking no está disponible ahora.",
     "vazio": "Nadie encontró las 26 tarjetas todavía. ¡Sé el primero!",
-    "seuNome": "Tu nombre en el ranking",
-    "placeholderNome": "¿Cómo quieres aparecer?",
-    "enviar": "Guardar",
-    "enviando": "Guardando…",
     "nomeLongo": "Usa hasta {{max}} letras.",
     "posicao": "¡Puesto {{posicao}} en el ranking!",
     "melhorPartida": "¡Tu mejor tiempo, {{nome}}!",
@@ -66,7 +71,9 @@
       "sem_configuracao": "Ranking no disponible.",
       "versao_mundo": "Actualiza el juego para entrar en el ranking.",
       "expirado": "La verificación tardó demasiado. Inténtalo de nuevo."
-    }
+    },
+    "salvandoComo": "Guardando en el ranking como {{nome}}…",
+    "tentarDeNovo": "Intentar de nuevo"
   },
   "rpg": {
     "cenas": {

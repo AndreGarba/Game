@@ -1,0 +1,86 @@
+/* Quem vai jogar: o painel do HUD no meio do fundo escuro da home, com o campo afundado nele. */
+.tela-nome {
+  container-type: size;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--altura-tela, 100svh);
+  padding: calc(var(--espaco-4) + var(--safe-topo)) calc(var(--espaco-4) + var(--safe-direita))
+    calc(var(--espaco-4) + var(--safe-base)) calc(var(--espaco-4) + var(--safe-esquerda));
+  background: linear-gradient(var(--cor-home-fundo-topo), var(--cor-home-fundo-base));
+}
+
+.painel-hud.tela-nome__painel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--espaco-3);
+  width: min(var(--largura-janela), 90cqw);
+  max-height: 100%;
+  padding: var(--espaco-4) var(--espaco-6);
+  text-align: center;
+}
+
+.texto-hud.tela-nome__titulo {
+  margin: 0;
+  font-size: var(--texto-5);
+  color: var(--cor-hud-moldura);
+}
+
+.tela-nome__rotulo {
+  font-size: var(--texto-2);
+  font-weight: 700;
+}
+
+.tela-nome__campo {
+  min-width: 0;
+  min-height: var(--toque-minimo);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: var(--borda-hud) solid var(--cor-hud-moldura-escura);
+  border-radius: var(--raio-2);
+  background: var(--cor-hud-painel-base);
+  box-shadow: inset 0 var(--borda-hud) 0 var(--cor-hud-sombra-interna);
+  color: var(--cor-hud-texto);
+  font: inherit;
+  font-family: var(--fonte-display);
+  font-size: var(--texto-4);
+  font-weight: 800;
+  text-align: center;
+}
+
+.tela-nome__campo::placeholder {
+  color: var(--cor-hud-texto-suave);
+  font-weight: 700;
+}
+
+.tela-nome__campo:focus-visible {
+  outline: none;
+  border-color: var(--cor-hud-moldura);
+}
+
+.tela-nome__erro {
+  margin: 0;
+  font-size: var(--texto-1);
+  font-weight: 700;
+  color: var(--cor-hud-erro);
+}
+
+.tela-nome__sugestao {
+  align-self: center;
+  min-height: var(--toque-minimo);
+  padding: 0 var(--espaco-2);
+  border: 0;
+  background: none;
+  color: var(--cor-hud-texto-suave);
+  font: inherit;
+  font-size: var(--texto-2);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tela-nome__sugestao:hover,
+.tela-nome__sugestao:focus-visible {
+  color: var(--cor-hud-texto);
+}

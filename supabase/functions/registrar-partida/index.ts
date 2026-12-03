@@ -8,6 +8,10 @@
 // etapas: cada chamada roda até ORCAMENTO_MS e, se a partida não acabou, guarda o mundo em
 // `replays_pendentes` e responde 202 com o id; o aparelho chama de novo com `{ continuar: id }`
 // até a resposta final.
+//
+// O jogador do ranking é o id do aparelho + o nome normalizado: no evento, várias pessoas jogam
+// no mesmo aparelho. Quem separa as linhas é a `registrar_partida`; aqui o nome só passa por
+// normalizarNome/nomeValido.
 import { createClient } from 'jsr:@supabase/supabase-js@2.49.4'
 import {
   LogInvalidoRpg,

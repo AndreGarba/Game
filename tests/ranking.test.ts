@@ -126,12 +126,19 @@ describe('migration do ranking (Postgres)', () => {
     ])
   })
 
-  it('guarda só a partida mais rápida do jogador, e o nome novo sempre', async () => {
+  it('guarda só a partida mais rápida de cada aparelho + nome; outra caixa é o mesmo nome', async () => {
     expect(await registrar(1, 'Lenta', 9500)).toEqual({ melhor: false, ticks: 9000, posicao: 4 })
-    expect(await registrar(1, 'Agora Rápida', 2000)).toEqual({ melhor: true, ticks: 2000, posicao: 1 })
-    expect(await registrar(2, 'Renomeada', 3500)).toEqual({ melhor: false, ticks: 3000, posicao: 2 })
-    const top = (await db.query<{ nome: string }>('select nome from public.ranking_top(2)')).rows.map((r) => r.nome)
-    expect(top).toEqual(['Agora Rápida', 'Renomeada'])
+    expect(await registrar(1, 'LENTA', 2000)).toEqual({ melhor: true, ticks: 2000, posicao: 1 })
+    expect(await registrar(2, 'rápida', 3500)).toEqual({ melhor: false, ticks: 3000, posicao: 2 })
+    const top = (await db.query<{ nome: string }>('select nome from public.ranking_top(10)')).rows.map((r) => r.nome)
+    expect(top).toEqual(['LENTA', 'rápida', 'Média', 'Empate'])
+  })
+
+  it('pessoas diferentes no mesmo aparelho são linhas diferentes', async () => {
+    expect(await registrar(1, 'Bia', 2500)).toEqual({ melhor: true, ticks: 2500, posicao: 2 })
+    expect(await registrar(1, 'Caio', 9900)).toEqual({ melhor: true, ticks: 9900, posicao: 6 })
+    const top = (await db.query<{ nome: string }>('select nome from public.ranking_top(10)')).rows.map((r) => r.nome)
+    expect(top).toEqual(['LENTA', 'Bia', 'rápida', 'Média', 'Empate', 'Caio'])
   })
 
   it('o cliente (anon) só lê pela RPC, sem jogador_id, e não grava', async () => {
