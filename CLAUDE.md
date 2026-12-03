@@ -60,7 +60,7 @@ src/
 ├─ engine/          motor do jogo — puro, determinístico (ver "Motor do jogo"); engine/rpg/ é o mundo do RPG
 ├─ data/            ranking (Supabase), id do jogador, recorde, preferências
 ├─ features/
-│  ├─ abertura/     logo animado da GAS Games (som + canvas)
+│  ├─ carregamento/ primeira tela: barra de carregamento (load fake, espera a carga da arte)
 │  ├─ orientacao/   pedido de girar o celular (Lottie)
 │  ├─ home/         tela inicial (Jogar, configurações, ranking)
 │  ├─ rpg/          RPG isométrico: TelaSelecao, TelaRpg, controlador, controles, cena 3D, paleta e slots de arte
@@ -656,9 +656,14 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
 ## Arte do canvas
 
 - **Tudo que o canvas desenha é decodificado antes da partida**, como `ImageBitmap`
-  (`carregarArte` em `src/features/jogo/arte/carregarArte.ts`). A carga começa na abertura e a
-  home só libera o Jogar com `liberada` (mostra "Carregando… N%"; depois de 15 s libera de
-  qualquer jeito e o canvas desenha o vetor de reserva). Motivo: um `<img>` só é decodificado no
+  (`carregarArte` em `src/features/jogo/arte/carregarArte.ts`). A carga começa na primeira tela, a
+  `TelaCarregamento` (`src/features/carregamento/screens/`), um **load fake** sem marca: a barra
+  enche por tempo (`DURACAO_MS`, 2 s), não pelo que baixou, porque a arte decodifica quase na hora
+  e a tela só piscaria. Sem a carga `liberada`, a barra para em 95% e espera (depois de 15 s a
+  carga libera de qualquer jeito e o canvas desenha o vetor de reserva); cheia, segue para a home.
+  A home continua conferindo `liberada` no Jogar. A antiga abertura animada da GAS Games saiu do
+  jogo. A splash da casca Android ainda usa a cor clara dela (`#F8F7FA` em `res/values/cores.xml`):
+  trocar pela do carregamento é versão nova da casca. Motivo: um `<img>` só é decodificado no
   primeiro `drawImage`, dentro do quadro. Medido no desktop: até 22 ms por imagem (um quadro tem
   16,7 ms). `img.decode()` **não** resolve para canvas (mesmo custo); `createImageBitmap` resolve
   (0,6 ms). Imagem nova do canvas entra na lista de `carregarArteDoJogo`, nunca por `new Image()`

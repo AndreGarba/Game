@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
-import { TelaAbertura } from './features/abertura/screens/TelaAbertura/TelaAbertura.tsx'
+import { TelaCarregamento } from './features/carregamento/screens/TelaCarregamento/TelaCarregamento.tsx'
 import { TelaHome } from './features/home/screens/TelaHome/TelaHome.tsx'
 import { carregarArteDoJogo } from './features/jogo/arte/index.ts'
 import { iniciarTocador, tocarTrilha, type NomeTrilha } from './features/musica/tocadorMusica.ts'
@@ -7,21 +7,20 @@ import { useVoltarNativoEmCamadas } from './features/navegacao/useVoltarNativoEm
 import { retratoNoToque } from './features/orientacao/AnimacaoGirarCelular.tsx'
 import { TelaGirarCelular } from './features/orientacao/screens/TelaGirarCelular/TelaGirarCelular.tsx'
 
-type Tela = 'abertura' | 'girarCelular' | 'home' | 'selecao' | 'jogo'
+type Tela = 'carregamento' | 'girarCelular' | 'home' | 'selecao' | 'jogo'
 
-// A abertura tem o som do logo e o pedido de girar vem logo depois dela: a música entra na home.
+// O carregamento e o pedido de girar vêm antes de qualquer toque: a música entra na home.
 const TRILHA_DA_TELA: Record<Tela, NomeTrilha | null> = {
-  abertura: null,
+  carregamento: null,
   girarCelular: null,
   home: 'menu',
   selecao: 'menu',
   jogo: 'jogo',
 }
 
-// Tudo que vem depois da abertura baixa enquanto ela toca (arte do canvas, o pedaço do jogo com o
-// motor e o three.js): quando o logo termina, as telas seguintes abrem prontas. A arte é
-// decodificada desde já, e a home só libera o Jogar quando ela está pronta: imagem decodificada no
-// meio da partida trava o quadro.
+// Tudo que vem depois do carregamento baixa enquanto ele está na tela (arte do canvas, o pedaço do
+// jogo com o motor e o three.js). O carregamento espera a arte decodificada (ou a espera máxima da
+// carga): imagem decodificada no meio da partida trava o quadro.
 // O Jogar abre o RPG isométrico. O jogo de exemplo (`TelaJogo`) fica no repositório porque o
 // ranking e a Edge Function ainda usam o motor dele.
 const importarJogo = () => import('./features/rpg/screens/TelaRpg/TelaRpg.tsx')
@@ -38,7 +37,7 @@ export function App() {
 }
 
 function TelaAtual() {
-  const [tela, setTela] = useState<Tela>('abertura')
+  const [tela, setTela] = useState<Tela>('carregamento')
   const [personagem, setPersonagem] = useState<string | null>(null)
 
   useEffect(() => {
@@ -64,9 +63,9 @@ function TelaAtual() {
   // empurrar outra entrada, e o voltar do celular (ou o Voltar, ou o botão Menu) volta para a home.
   useVoltarNativoEmCamadas(tela === 'selecao' || tela === 'jogo', () => setTela('home'))
 
-  if (tela === 'abertura') {
+  if (tela === 'carregamento') {
     // Já deitado (ou sem toque), o pedido de girar não tem o que pedir.
-    return <TelaAbertura aoTerminar={() => setTela(retratoNoToque() ? 'girarCelular' : 'home')} />
+    return <TelaCarregamento aoTerminar={() => setTela(retratoNoToque() ? 'girarCelular' : 'home')} />
   }
   if (tela === 'girarCelular') return <TelaGirarCelular aoTerminar={() => setTela('home')} />
   if (tela === 'home') return <TelaHome aoJogar={() => setTela('selecao')} />

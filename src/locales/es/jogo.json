@@ -19,10 +19,8 @@
     "texto": "En horizontal ves más de la pista y los obstáculos llegan con más tiempo.",
     "continuarEmPe": "Jugar en vertical"
   },
-  "abertura": {
-    "marca": "GAS Games",
-    "pularToque": "Toca para saltar la introducción",
-    "pularTeclado": "Haz clic o pulsa cualquier tecla para saltar la introducción"
+  "carregamento": {
+    "carregando": "Cargando… {{porcento}}%"
   },
   "hud": {
     "pontos": "{{valor}} pts",

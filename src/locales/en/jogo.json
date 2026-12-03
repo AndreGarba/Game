@@ -19,10 +19,8 @@
     "texto": "Sideways you see more of the track and obstacles arrive with more time.",
     "continuarEmPe": "Play upright"
   },
-  "abertura": {
-    "marca": "GAS Games",
-    "pularToque": "Tap to skip the intro",
-    "pularTeclado": "Click or press any key to skip the intro"
+  "carregamento": {
+    "carregando": "Loading… {{porcento}}%"
   },
   "hud": {
     "pontos": "{{valor}} pts",
