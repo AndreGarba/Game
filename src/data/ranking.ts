@@ -1,28 +1,30 @@
-import { VERSAO_REGRAS, type ComandoLog } from '../engine/index.ts'
+import { VERSAO_MUNDO, type ComandoRpg } from '../engine/rpg/index.ts'
 
-// Ranking no Supabase por fetch puro: são duas chamadas, e o supabase-js inteiro pesaria mais
-// que o resto da camada de dados. A chave é a publishable; a proteção é RLS + Edge Function.
+// Ranking do RPG no Supabase por fetch puro: são poucas chamadas, e o supabase-js inteiro pesaria
+// mais que o resto da camada de dados. A chave é a publishable; a proteção é RLS + Edge Function.
 const URL_SUPABASE = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const CHAVE_PUBLICA = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
 
 export interface LinhaRanking {
   posicao: number
   nome: string
-  pontos: number
+  // Tempo para achar os 26 cartões, em ticks (60 por segundo). Menor é melhor.
+  ticks: number
 }
 
 export interface PartidaParaRanking {
   jogadorId: string
   nome: string
-  seed: number
-  log: readonly ComandoLog[]
+  semente: number
+  personagem: string
+  log: readonly ComandoRpg[]
 }
 
 export interface RespostaRegistro {
   nome: string
-  pontosPartida: number
+  ticksPartida: number
   melhor: boolean
-  melhorPontos: number
+  melhorTicks: number
   posicao: number
 }
 
@@ -30,9 +32,10 @@ export interface RespostaRegistro {
 export type ErroRanking =
   | 'payload_invalido'
   | 'nome_invalido'
-  | 'versao_regras'
+  | 'versao_mundo'
   | 'log_invalido'
   | 'limite'
+  | 'expirado'
   | 'interno'
   | 'rede'
   | 'sem_configuracao'
@@ -45,7 +48,7 @@ export class FalhaRanking extends Error {
   }
 }
 
-// Sem URL no build (dev sem .env), o ranking some da tela em vez de quebrar o jogo.
+// Sem URL no build (dev sem .env), o ranking avisa que está fora do ar e o jogo segue.
 export function rankingDisponivel(): boolean {
   return Boolean(URL_SUPABASE && CHAVE_PUBLICA)
 }
@@ -72,19 +75,34 @@ export async function buscarRanking(limite = 10, sinal?: AbortSignal): Promise<L
   return (await resposta.json()) as LinhaRanking[]
 }
 
-export async function registrarNoRanking(partida: PartidaParaRanking): Promise<RespostaRegistro> {
-  if (!rankingDisponivel()) throw new FalhaRanking('sem_configuracao')
+type RespostaDaFunction = (RespostaRegistro & { erro?: ErroRanking; pendente?: false }) | { pendente: true; id: string; progresso: number; erro?: undefined }
+
+async function chamar(corpo: unknown): Promise<RespostaDaFunction> {
   let resposta: Response
   try {
     resposta = await fetch(`${URL_SUPABASE}/functions/v1/registrar-partida`, {
       method: 'POST',
       headers: cabecalhos(),
-      body: JSON.stringify({ ...partida, versaoRegras: VERSAO_REGRAS }),
+      body: JSON.stringify(corpo),
     })
   } catch {
     throw new FalhaRanking('rede')
   }
-  const corpo = (await resposta.json().catch(() => null)) as (RespostaRegistro & { erro?: ErroRanking }) | null
-  if (!resposta.ok || !corpo || corpo.erro) throw new FalhaRanking(corpo?.erro ?? 'interno')
-  return corpo
+  const dados = (await resposta.json().catch(() => null)) as RespostaDaFunction | null
+  if (!resposta.ok || !dados || dados.erro) throw new FalhaRanking(dados?.erro ?? 'interno')
+  return dados
+}
+
+/**
+ * Manda a partida e espera o servidor refazê-la. Partida longa é refeita em etapas (o servidor
+ * responde "pendente" com o id), e cada etapa é uma chamada nova; `aoProgredir` recebe de 0 a 1.
+ */
+export async function registrarNoRanking(partida: PartidaParaRanking, aoProgredir?: (progresso: number) => void): Promise<RespostaRegistro> {
+  if (!rankingDisponivel()) throw new FalhaRanking('sem_configuracao')
+  let resposta = await chamar({ ...partida, versaoMundo: VERSAO_MUNDO })
+  while (resposta.pendente) {
+    aoProgredir?.(resposta.progresso)
+    resposta = await chamar({ continuar: resposta.id })
+  }
+  return resposta
 }

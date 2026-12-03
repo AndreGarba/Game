@@ -10,7 +10,6 @@ import {
 } from '../../../../engine/index.ts'
 import { localeAtual } from '../../../../i18n/index.ts'
 import { abafarMusica } from '../../../musica/tocadorMusica.ts'
-import { FormularioRanking } from '../../../ranking/FormularioRanking.tsx'
 import { tocarEfeito } from '../../../som/efeitosSonoros.ts'
 import { criarControladorJogo, type ControladorJogo } from '../../controladorJogo.ts'
 import { densidadeDoJogo } from '../../densidade.ts'
@@ -216,8 +215,6 @@ export function TelaJogo() {
             <p className="tela-jogo__recorde">
               {fim.novoRecorde ? t('fim.novoRecorde') : t('fim.recorde', { valor: numero(fim.recorde) })}
             </p>
-            {/* Sem autoFocus no botão: na primeira partida o foco vai para o nome do ranking. */}
-            <FormularioRanking key={fim.seed} seed={fim.seed} log={fim.log} />
             <div className="tela-jogo__acoes">
               <button className="botao botao--primario" onClick={jogarDeNovo}>
                 {t('deNovo')}

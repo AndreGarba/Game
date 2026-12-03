@@ -4,6 +4,10 @@ export const VERSAO_MUNDO = 'rpg-28'
 export const TICKS_POR_SEGUNDO = 60
 export const DT = 1 / TICKS_POR_SEGUNDO
 
+// Ranking por replay: partida acima de 2 h não vale (o servidor refaz cada tick, em etapas). Não é
+// regra do mundo: mudar este valor não muda o golden master nem a VERSAO_MUNDO.
+export const TICKS_MAX_RPG = 2 * 60 * 60 * TICKS_POR_SEGUNDO
+
 // 3,6 m/s: passo de caminhada rápida, para atravessar a rua (104 m) em ~29 s.
 export const VEL_ANDAR = 3.6 / TICKS_POR_SEGUNDO
 

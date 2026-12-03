@@ -1,5 +1,6 @@
 // Identidade sem login: um id anônimo do aparelho e o último nome digitado.
-// O id só agrupa as partidas de um mesmo aparelho no ranking; não é segurança (CLAUDE.md).
+// No ranking, o jogador é o id + o nome: várias pessoas jogam no mesmo aparelho. O id não é
+// segurança (CLAUDE.md). O nome salvo é só a sugestão da tela do nome.
 //
 // O id mora no IndexedDB, não no localStorage: o backup da casca Android leva o localStorage da
 // WebView para o aparelho novo (res/xml/regras_*.xml) e deixa o IndexedDB de fora. Assim o

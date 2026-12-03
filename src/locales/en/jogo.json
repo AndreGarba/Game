@@ -41,29 +41,39 @@
     "recorde": "Best: {{valor}}",
     "novoRecorde": "New best!"
   },
+  "nomeJogador": {
+    "titulo": "Who's playing?",
+    "rotulo": "Your name on the leaderboard",
+    "placeholder": "Type your name",
+    "confirmar": "Confirm",
+    "sugestao": "Use {{nome}}",
+    "jogandoComo": "Playing as {{nome}}.",
+    "trocar": "Switch player"
+  },
   "ranking": {
-    "titulo": "Leaderboard",
+    "titulo": "Leaderboard: fastest time",
     "carregando": "Loading…",
     "indisponivel": "Leaderboard is down right now.",
-    "vazio": "Nobody on the leaderboard yet. Be the first!",
-    "seuNome": "Your leaderboard name",
-    "placeholderNome": "How should we show you?",
-    "enviar": "Save",
-    "enviando": "Saving…",
+    "vazio": "Nobody has found all 26 cards yet. Be the first!",
     "nomeLongo": "Use up to {{max}} characters.",
     "posicao": "#{{posicao}} on the leaderboard!",
-    "melhorPartida": "Your best game, {{nome}}!",
-    "melhorContinua": "Your best is still {{valor}} points.",
+    "melhorPartida": "Your best time, {{nome}}!",
+    "melhorContinua": "Your best time is still {{tempo}}.",
+    "conferindo": "Checking your game… {{porcento}}%",
+    "longaDemais": "Games over 2 hours don't make the leaderboard.",
     "erro": {
       "payload_invalido": "Couldn't save this game.",
       "nome_invalido": "That name isn't allowed. Try another.",
-      "versao_regras": "Update the game to join the leaderboard.",
       "log_invalido": "Couldn't verify this game.",
       "limite": "Too many games in a row. Wait a minute.",
       "interno": "The leaderboard failed. Try again.",
       "rede": "No internet. Try again.",
-      "sem_configuracao": "Leaderboard unavailable."
-    }
+      "sem_configuracao": "Leaderboard unavailable.",
+      "versao_mundo": "Update the game to join the leaderboard.",
+      "expirado": "Checking took too long. Try again."
+    },
+    "salvandoComo": "Saving to the leaderboard as {{nome}}…",
+    "tentarDeNovo": "Try again"
   },
   "rpg": {
     "cenas": {

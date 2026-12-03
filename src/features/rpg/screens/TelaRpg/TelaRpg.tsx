@@ -23,6 +23,7 @@ import { densidadeDoJogo } from '../../../jogo/densidade.ts'
 import { abafarMusica } from '../../../musica/tocadorMusica.ts'
 import { tocarEfeito } from '../../../som/efeitosSonoros.ts'
 import { useVoltarNativoEmCamadas } from '../../../navegacao/useVoltarNativoEmCamadas.ts'
+import { FormularioRanking } from '../../../ranking/FormularioRanking.tsx'
 import { CanetaBalancando } from '../../caneta/CanetaMounjaro.tsx'
 import { CartaoGirando, IconeCartao } from '../../cartao/CartaoUltrablue.tsx'
 import { criarRenderizador } from '../../cena3d/renderizador.ts'
@@ -171,7 +172,8 @@ function IconeLugar() {
 const comImagem = (url: string | null) => (url ? ({ '--imagem': `url(${url})` } as CSSProperties) : undefined)
 
 /** Mundo do RPG isométrico. Sair (Menu da pausa, voltar do celular) é `history.back()`: quem abriu cuida. */
-export function TelaRpg({ personagem }: { personagem: string }) {
+// `nomeJogador` é quem está jogando (tela do nome), e não o personagem: é o nome do ranking.
+export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJogador: string }) {
   const { t } = useTranslation()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const controladorRef = useRef<ControladorRpg | null>(null)
@@ -763,6 +765,15 @@ export function TelaRpg({ personagem }: { personagem: string }) {
               {t('rpg.cartoes.concluidoTitulo')}
             </h2>
             <p className="tela-rpg__concluido">{t('rpg.cartoes.concluido', { tempo: formatarTempo(hud.concluidoEm, localeAtual()) })}</p>
+            {controladorRef.current && (
+              <FormularioRanking
+                nome={nomeJogador}
+                semente={controladorRef.current.semente}
+                personagem={controladorRef.current.personagemInicial}
+                log={controladorRef.current.log}
+                ticks={hud.concluidoEm}
+              />
+            )}
             <button className="botao botao--primario" onClick={continuar} autoFocus>
               {t('rpg.cartoes.continuar')}
             </button>

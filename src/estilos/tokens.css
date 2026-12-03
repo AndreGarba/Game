@@ -99,6 +99,8 @@
   --cor-hud-brilho: rgba(255, 255, 255, 0.3);
   --cor-hud-sombra-interna: rgba(0, 0, 0, 0.5);
   --cor-hud-texto: #ffffff;
+  --cor-hud-texto-suave: rgba(255, 255, 255, 0.62);
+  --cor-hud-erro: #ff9a8a;
   --cor-hud-contorno: #0b1222;
   --cor-hud-tecla: #f4f6fb;
   --cor-hud-tecla-lado: #8c97aa;

@@ -8,6 +8,23 @@ export { CORES_BALAO } from './baloes.ts'
 export { ESCONDERIJOS, chaveDoEsconderijo, type Esconderijo } from './cartoes.ts'
 export { CENAS_DO_ELENCO, ELENCO, PERSONAGEM_PADRAO, personagemDoElenco, type PersonagemJogavel } from './elenco.ts'
 export { FALAS_LIVIA, ID_LIVIA } from './livia.ts'
+export {
+  avancarReplayRpg,
+  COMANDOS_RPG,
+  criarGravadorRpg,
+  criarReplayRpg,
+  LogInvalidoRpg,
+  restaurarReplayRpg,
+  resultadoDoReplay,
+  serializarReplayRpg,
+  simularMundo,
+  validarLogRpg,
+  type AndamentoReplay,
+  type ComandoRpg,
+  type GravadorRpg,
+  type ReplayRpg,
+  type ResultadoRpg,
+} from './replay.ts'
 export { criarMundo, cenaAtual, faseDoTombo, passoMundo, trocarPersonagem, ENTRADA_PARADA } from './mundo.ts'
 export type {
   Alvo,
