@@ -1,35 +1,33 @@
 /*
- * Painel do ranking na home, aberto pelo ícone e encostado à esquerda da coluna de ícones.
- * Medido pelo contêiner da home (cqh/cqw), para caber em qualquer tamanho de moldura 16:9.
+ * Painel do ranking na home, aberto pelo ícone e encostado à esquerda da coluna de ícones. Usa o
+ * painel do HUD (.painel-hud) como as outras peças da home. Medido pelo contêiner da home
+ * (cqh/cqw), para caber em qualquer tamanho de moldura 16:9.
  */
-.painel-ranking {
+.painel-hud.painel-ranking {
   position: absolute;
   top: calc(var(--espaco-4) + var(--safe-topo));
   right: calc(var(--espaco-4) + var(--tamanho-botao-icone) + var(--espaco-2) + var(--safe-direita));
-  width: max(var(--largura-botao-grande), 24cqw);
+  width: max(var(--largura-botao-grande), 28cqw);
   max-height: 84cqh;
   display: flex;
   flex-direction: column;
-  padding: var(--espaco-2) var(--espaco-3);
-  border-radius: var(--raio-4);
-  background: var(--cor-superficie-translucida);
-  box-shadow: var(--sombra-1);
-  color: var(--cor-texto);
+  padding: var(--espaco-3) var(--espaco-4);
 }
 
-.painel-ranking__titulo {
-  margin: 0 0 var(--espaco-1);
-  font-size: var(--texto-3);
-  font-weight: 900;
+.texto-hud.painel-ranking__titulo {
+  margin: 0 0 var(--espaco-2);
+  font-size: var(--texto-4);
   text-align: center;
-  color: var(--cor-destaque);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-hud-moldura);
 }
 
 .painel-ranking__aviso {
   margin: var(--espaco-2) 0;
-  font-size: var(--texto-1);
+  font-size: var(--texto-2);
+  font-weight: 700;
   text-align: center;
-  color: var(--cor-texto-suave);
 }
 
 .painel-ranking__lista {
@@ -42,23 +40,25 @@
 .painel-ranking__linha {
   display: grid;
   grid-template-columns: 2.2em 1fr auto;
-  gap: var(--espaco-1);
-  padding: calc(var(--espaco-1) / 2) 0;
-  font-size: var(--texto-1);
+  gap: var(--espaco-2);
+  padding: var(--espaco-1) 0;
+  font-size: var(--texto-2);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .painel-ranking__linha + .painel-ranking__linha {
-  border-top: 1px solid var(--cor-trilho);
+  border-top: 1px solid var(--cor-hud-raio);
 }
 
 .painel-ranking__posicao {
-  font-weight: 800;
-  color: var(--cor-texto-suave);
+  font-family: var(--fonte-display);
+  font-weight: 900;
+  color: var(--cor-hud-tecla-lado);
 }
 
 .painel-ranking__linha:first-child .painel-ranking__posicao {
-  color: var(--cor-ouro);
+  color: var(--cor-hud-moldura);
 }
 
 .painel-ranking__nome {
@@ -67,6 +67,7 @@
   text-overflow: ellipsis;
 }
 
-.painel-ranking__pontos {
-  font-weight: 700;
+.painel-ranking__tempo {
+  font-family: var(--fonte-display);
+  font-weight: 900;
 }

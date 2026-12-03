@@ -42,27 +42,30 @@
     "novoRecorde": "¡Nuevo récord!"
   },
   "ranking": {
-    "titulo": "Ranking",
+    "titulo": "Ranking: menor tiempo",
     "carregando": "Cargando…",
     "indisponivel": "El ranking no está disponible ahora.",
-    "vazio": "Nadie en el ranking todavía. ¡Sé el primero!",
+    "vazio": "Nadie encontró las 26 tarjetas todavía. ¡Sé el primero!",
     "seuNome": "Tu nombre en el ranking",
     "placeholderNome": "¿Cómo quieres aparecer?",
     "enviar": "Guardar",
     "enviando": "Guardando…",
     "nomeLongo": "Usa hasta {{max}} letras.",
     "posicao": "¡Puesto {{posicao}} en el ranking!",
-    "melhorPartida": "¡Tu mejor partida, {{nome}}!",
-    "melhorContinua": "Tu mejor sigue en {{valor}} puntos.",
+    "melhorPartida": "¡Tu mejor tiempo, {{nome}}!",
+    "melhorContinua": "Tu mejor tiempo sigue en {{tempo}}.",
+    "conferindo": "Verificando la partida… {{porcento}}%",
+    "longaDemais": "Las partidas de más de 2 horas no entran en el ranking.",
     "erro": {
       "payload_invalido": "No se pudo guardar esta partida.",
       "nome_invalido": "Ese nombre no vale. Prueba otro.",
-      "versao_regras": "Actualiza el juego para entrar en el ranking.",
       "log_invalido": "No se pudo verificar esta partida.",
       "limite": "Demasiadas partidas seguidas. Espera un minuto.",
       "interno": "El ranking falló. Inténtalo de nuevo.",
       "rede": "Sin internet. Inténtalo de nuevo.",
-      "sem_configuracao": "Ranking no disponible."
+      "sem_configuracao": "Ranking no disponible.",
+      "versao_mundo": "Actualiza el juego para entrar en el ranking.",
+      "expirado": "La verificación tardó demasiado. Inténtalo de nuevo."
     }
   },
   "rpg": {

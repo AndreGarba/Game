@@ -160,43 +160,38 @@ interface Candidato {
   d2: number
 }
 
+// Só o que está ao alcance do A: fora dele, nenhum candidato chega a ser escolhido.
 function candidatos(estado: EstadoMundo, cena: Cena, x: number, z: number): Candidato[] {
+  const limite = ALCANCE_INTERACAO * ALCANCE_INTERACAO
   const saida: Candidato[] = []
   for (const p of cena.portas) {
-    saida.push({
-      alvo: { id: p.id, tipo: 'porta', destino: p.destino.cena },
-      interacao: { tipo: 'porta', destino: p.destino },
-      d2: distancia2(x, z, p),
-    })
+    const d2 = distancia2(x, z, p)
+    if (d2 > limite) continue
+    saida.push({ alvo: { id: p.id, tipo: 'porta', destino: p.destino.cena }, interacao: { tipo: 'porta', destino: p.destino }, d2 })
   }
   for (const n of cena.npcs) {
     // No chão (ou levantando) não conversa.
     if (estado.npcsDerrubados[n.id]) continue
-    const caixa = { x: n.x - RAIO_NPC, z: n.z - RAIO_NPC, largura: 2 * RAIO_NPC, profundidade: 2 * RAIO_NPC }
-    saida.push({
-      alvo: { id: n.id, tipo: 'conversa' },
-      interacao: { tipo: 'conversa', dialogo: n.dialogo, linhas: n.linhas },
-      d2: distancia2(x, z, caixa),
-    })
+    const d2 = distancia2(x, z, { x: n.x - RAIO_NPC, z: n.z - RAIO_NPC, largura: 2 * RAIO_NPC, profundidade: 2 * RAIO_NPC })
+    if (d2 > limite) continue
+    saida.push({ alvo: { id: n.id, tipo: 'conversa' }, interacao: { tipo: 'conversa', dialogo: n.dialogo, linhas: n.linhas }, d2 })
   }
   if (cena.id === 'rua' && liviaDePe(estado)) {
     const l = estado.livia
-    const caixa = { x: l.x - RAIO_NPC, z: l.z - RAIO_NPC, largura: 2 * RAIO_NPC, profundidade: 2 * RAIO_NPC }
-    saida.push({
-      alvo: { id: ID_LIVIA, tipo: 'conversa' },
-      interacao: { tipo: 'conversa', dialogo: ID_LIVIA, linhas: FALAS_LIVIA },
-      d2: distancia2(x, z, caixa),
-    })
+    const d2 = distancia2(x, z, { x: l.x - RAIO_NPC, z: l.z - RAIO_NPC, largura: 2 * RAIO_NPC, profundidade: 2 * RAIO_NPC })
+    if (d2 <= limite) saida.push({ alvo: { id: ID_LIVIA, tipo: 'conversa' }, interacao: { tipo: 'conversa', dialogo: ID_LIVIA, linhas: FALAS_LIVIA }, d2 })
   }
   for (const s of cena.solidos) {
+    const d2 = distancia2(x, z, s)
+    if (d2 > limite) continue
     if (s.interacao) {
-      saida.push({ alvo: { id: s.id, tipo: s.interacao.tipo }, interacao: s.interacao, d2: distancia2(x, z, s) })
+      saida.push({ alvo: { id: s.id, tipo: s.interacao.tipo }, interacao: s.interacao, d2 })
     } else if (ehMesaDaCaneta(cena.id, s.id)) {
       // Fino, a mesa não é alvo: a caneta só volta depois de o efeito acabar.
-      if (estado.jogador.fino === 0) saida.push({ alvo: { id: s.id, tipo: 'revistar' }, interacao: { tipo: 'olhar' }, d2: distancia2(x, z, s) })
+      if (estado.jogador.fino === 0) saida.push({ alvo: { id: s.id, tipo: 'revistar' }, interacao: { tipo: 'olhar' }, d2 })
     } else if (ehEsconderijo(cena.id, s.id) && !estado.cartoes.revistados[chaveDoEsconderijo(cena.id, s.id)]) {
       // Revistado, o objeto sem diálogo deixa de ser alvo: não tem mais nada ali.
-      saida.push({ alvo: { id: s.id, tipo: 'revistar' }, interacao: { tipo: 'olhar' }, d2: distancia2(x, z, s) })
+      saida.push({ alvo: { id: s.id, tipo: 'revistar' }, interacao: { tipo: 'olhar' }, d2 })
     }
   }
   return saida
@@ -209,7 +204,6 @@ function maisPerto(estado: EstadoMundo, cena: Cena, x: number, z: number): Candi
   let melhor: Candidato | null = null
   let revista: Candidato | null = null
   for (const c of candidatos(estado, cena, x, z)) {
-    if (c.d2 > ALCANCE_INTERACAO * ALCANCE_INTERACAO) continue
     if (c.alvo.tipo === 'revistar') {
       if (!revista || c.d2 < revista.d2) revista = c
     } else if (!melhor || c.d2 < melhor.d2) melhor = c

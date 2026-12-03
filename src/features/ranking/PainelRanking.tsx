@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { buscarRanking, rankingDisponivel, type LinhaRanking } from '../../data/ranking.ts'
 import { localeAtual } from '../../i18n/index.ts'
+import { formatarTempo } from '../rpg/tempo.ts'
 import './painel-ranking.css'
 
 const LINHAS = 10
 
 type Carga = { fase: 'carregando' } | { fase: 'pronto'; linhas: LinhaRanking[] } | { fase: 'erro' }
 
-// Top 10 por pontos, aberto pelo ícone da home. Sem Supabase no build, avisa em vez de sumir: o ícone continua lá.
+// Top 10 do RPG pelo menor tempo para achar os 26 cartões, aberto pelo ícone da home. Sem Supabase
+// no build, avisa em vez de sumir: o ícone continua lá.
 export function PainelRanking() {
   const { t } = useTranslation()
   const [carga, setCarga] = useState<Carga>(rankingDisponivel() ? { fase: 'carregando' } : { fase: 'erro' })
@@ -27,8 +29,8 @@ export function PainelRanking() {
   const numero = (n: number) => n.toLocaleString(localeAtual())
 
   return (
-    <section className="painel-ranking" aria-labelledby="painel-ranking-titulo">
-      <h2 id="painel-ranking-titulo" className="painel-ranking__titulo">
+    <section className="painel-hud painel-ranking" aria-labelledby="painel-ranking-titulo">
+      <h2 id="painel-ranking-titulo" className="texto-hud painel-ranking__titulo">
         {t('ranking.titulo')}
       </h2>
       {carga.fase === 'carregando' && <p className="painel-ranking__aviso">{t('ranking.carregando')}</p>}
@@ -42,7 +44,7 @@ export function PainelRanking() {
             <li key={linha.posicao} className="painel-ranking__linha">
               <span className="painel-ranking__posicao">{numero(linha.posicao)}</span>
               <span className="painel-ranking__nome">{linha.nome}</span>
-              <span className="painel-ranking__pontos">{numero(linha.pontos)}</span>
+              <span className="painel-ranking__tempo">{formatarTempo(linha.ticks, localeAtual())}</span>
             </li>
           ))}
         </ol>

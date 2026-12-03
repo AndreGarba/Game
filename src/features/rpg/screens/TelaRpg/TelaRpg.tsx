@@ -23,6 +23,7 @@ import { densidadeDoJogo } from '../../../jogo/densidade.ts'
 import { abafarMusica } from '../../../musica/tocadorMusica.ts'
 import { tocarEfeito } from '../../../som/efeitosSonoros.ts'
 import { useVoltarNativoEmCamadas } from '../../../navegacao/useVoltarNativoEmCamadas.ts'
+import { FormularioRanking } from '../../../ranking/FormularioRanking.tsx'
 import { CanetaBalancando } from '../../caneta/CanetaMounjaro.tsx'
 import { CartaoGirando, IconeCartao } from '../../cartao/CartaoUltrablue.tsx'
 import { criarRenderizador } from '../../cena3d/renderizador.ts'
@@ -763,6 +764,14 @@ export function TelaRpg({ personagem }: { personagem: string }) {
               {t('rpg.cartoes.concluidoTitulo')}
             </h2>
             <p className="tela-rpg__concluido">{t('rpg.cartoes.concluido', { tempo: formatarTempo(hud.concluidoEm, localeAtual()) })}</p>
+            {controladorRef.current && (
+              <FormularioRanking
+                semente={controladorRef.current.semente}
+                personagem={controladorRef.current.personagemInicial}
+                log={controladorRef.current.log}
+                ticks={hud.concluidoEm}
+              />
+            )}
             <button className="botao botao--primario" onClick={continuar} autoFocus>
               {t('rpg.cartoes.continuar')}
             </button>

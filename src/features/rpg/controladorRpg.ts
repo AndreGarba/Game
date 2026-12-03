@@ -1,5 +1,6 @@
 import {
   abandonarCorrida,
+  criarGravadorRpg,
   criarMundo,
   DT,
   passoMundo,
@@ -80,7 +81,11 @@ function assinaturaDoHud(e: EstadoMundo): string {
 }
 
 export function criarControladorRpg(opcoes: OpcoesControladorRpg) {
-  const estado = criarMundo(opcoes.semente ?? sementeNova(), opcoes.personagem)
+  const semente = opcoes.semente ?? sementeNova()
+  const estado = criarMundo(semente, opcoes.personagem)
+  // O ranking manda semente + personagem do começo + este log, e o servidor refaz a partida.
+  const personagemInicial = estado.personagem
+  const gravador = criarGravadorRpg()
   let fila: AcaoBotao[] = []
   let xAnterior = estado.jogador.x
   let zAnterior = estado.jogador.z
@@ -111,6 +116,7 @@ export function criarControladorRpg(opcoes: OpcoesControladorRpg) {
         }
         xAnterior = estado.jogador.x
         zAnterior = estado.jogador.z
+        gravador.passo(estado.tick, entrada)
         passoMundo(estado, entrada)
         acumulado -= DT
       }
@@ -126,6 +132,9 @@ export function criarControladorRpg(opcoes: OpcoesControladorRpg) {
 
   return {
     estado,
+    semente,
+    personagemInicial,
+    log: gravador.log,
     pausar() {
       rodando = false
       fila = []
@@ -135,11 +144,15 @@ export function criarControladorRpg(opcoes: OpcoesControladorRpg) {
     },
     // Fora do passo (o jogo está pausado com a escolha aberta): o desenho e o HUD pegam no próximo quadro.
     trocarPersonagem(id: string) {
-      return trocarPersonagem(estado, id)
+      const trocou = trocarPersonagem(estado, id)
+      if (trocou) gravador.trocou(estado.tick, id)
+      return trocou
     },
     // Sair da corrida pela pausa, também fora do passo.
     abandonarCorrida() {
-      return abandonarCorrida(estado)
+      const saiu = abandonarCorrida(estado)
+      if (saiu) gravador.abandonou(estado.tick)
+      return saiu
     },
     enviar(acao: AcaoBotao) {
       if (rodando) fila.push(acao)

@@ -78,3 +78,9 @@
   margin: var(--espaco-1) 0 0;
   font-size: var(--texto-2);
 }
+
+.formulario-ranking__andamento {
+  margin: var(--espaco-1) 0 0;
+  font-size: var(--texto-1);
+  color: var(--cor-texto-suave);
+}

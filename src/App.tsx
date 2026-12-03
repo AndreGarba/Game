@@ -21,8 +21,8 @@ const TRILHA_DA_TELA: Record<Tela, NomeTrilha | null> = {
 // Tudo que vem depois do carregamento baixa enquanto ele está na tela (arte do canvas, o pedaço do
 // jogo com o motor e o three.js). O carregamento espera a arte decodificada (ou a espera máxima da
 // carga): imagem decodificada no meio da partida trava o quadro.
-// O Jogar abre o RPG isométrico. O jogo de exemplo (`TelaJogo`) fica no repositório porque o
-// ranking e a Edge Function ainda usam o motor dele.
+// O Jogar abre o RPG isométrico. O jogo de exemplo (`TelaJogo`) fica no repositório como base do
+// template; o ranking é do RPG.
 const importarJogo = () => import('./features/rpg/screens/TelaRpg/TelaRpg.tsx')
 const TelaRpg = lazy(() => importarJogo().then((m) => ({ default: m.TelaRpg })))
 const importarSelecao = () => import('./features/rpg/screens/TelaSelecao/TelaSelecao.tsx')

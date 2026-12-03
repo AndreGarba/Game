@@ -1,58 +1,74 @@
-// Parte pura da function: confere o payload e refaz a partida com o mesmo motor do jogo.
-// Sem Deno nem rede aqui, para os testes do Vitest rodarem este mesmo arquivo.
+// Parte pura da function: confere o envio e refaz a partida do RPG com o mesmo motor do jogo, em
+// etapas. Sem Deno nem rede aqui, para os testes do Vitest rodarem este mesmo arquivo.
+import { nomeValido, normalizarNome } from '../../../src/engine/index.ts'
 import {
-  LogInvalido,
-  nomeValido,
-  normalizarNome,
-  simularPartida,
-  TICKS_MAX,
-  VERSAO_REGRAS,
-  type ComandoLog,
-  type ResultadoPartida,
-} from '../../../src/engine/index.ts'
+  avancarReplayRpg,
+  criarReplayRpg,
+  LogInvalidoRpg,
+  TICKS_MAX_RPG,
+  VERSAO_MUNDO,
+  type ComandoRpg,
+  type ReplayRpg,
+} from '../../../src/engine/rpg/index.ts'
 
-export interface PartidaValidada {
+export interface EnvioValidado {
   jogadorId: string
   nome: string
-  seed: number
-  log: ComandoLog[]
-  resultado: ResultadoPartida
+  log: ComandoRpg[]
+  replay: ReplayRpg
 }
 
 // Versão e fraude têm códigos separados: jogo desatualizado não é trapaça.
-export type ErroValidacao = 'payload_invalido' | 'nome_invalido' | 'versao_regras' | 'log_invalido'
+export type ErroValidacao = 'payload_invalido' | 'nome_invalido' | 'versao_mundo' | 'log_invalido'
 
-export type Validacao = { ok: true; partida: PartidaValidada } | { ok: false; erro: ErroValidacao }
+export type Validacao = { ok: true; envio: EnvioValidado } | { ok: false; erro: ErroValidacao }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-function ehComando(item: unknown): item is ComandoLog {
-  return Array.isArray(item) && item.length === 2 && Number.isInteger(item[0]) && Number.isInteger(item[1])
+export function ehUuid(valor: unknown): valor is string {
+  return typeof valor === 'string' && UUID.test(valor)
 }
 
-export function validarPartida(corpo: unknown): Validacao {
+export function validarEnvio(corpo: unknown): Validacao {
   if (typeof corpo !== 'object' || corpo === null) return { ok: false, erro: 'payload_invalido' }
-  const { jogadorId, nome, seed, versaoRegras, log } = corpo as Record<string, unknown>
+  const { jogadorId, nome, semente, personagem, versaoMundo, log } = corpo as Record<string, unknown>
 
-  if (typeof jogadorId !== 'string' || !UUID.test(jogadorId)) return { ok: false, erro: 'payload_invalido' }
-  if (typeof seed !== 'number' || !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
+  if (!ehUuid(jogadorId)) return { ok: false, erro: 'payload_invalido' }
+  if (typeof semente !== 'number' || !Number.isInteger(semente) || semente < 0 || semente > 0xffffffff) {
     return { ok: false, erro: 'payload_invalido' }
   }
-  if (typeof versaoRegras !== 'string') return { ok: false, erro: 'payload_invalido' }
-  if (versaoRegras !== VERSAO_REGRAS) return { ok: false, erro: 'versao_regras' }
+  if (typeof personagem !== 'string' || typeof versaoMundo !== 'string') return { ok: false, erro: 'payload_invalido' }
+  if (versaoMundo !== VERSAO_MUNDO) return { ok: false, erro: 'versao_mundo' }
   if (typeof nome !== 'string') return { ok: false, erro: 'nome_invalido' }
   const nomeLimpo = normalizarNome(nome)
   if (!nomeValido(nomeLimpo)) return { ok: false, erro: 'nome_invalido' }
-  // Uma ação por tick no máximo: log maior que a partida inteira não precisa nem ser simulado.
-  if (!Array.isArray(log) || log.length > TICKS_MAX || !log.every(ehComando)) {
-    return { ok: false, erro: 'log_invalido' }
-  }
 
   try {
-    const resultado = simularPartida(seed, log)
-    return { ok: true, partida: { jogadorId: jogadorId.toLowerCase(), nome: nomeLimpo, seed, log, resultado } }
+    const replay = criarReplayRpg(semente, personagem, log as ComandoRpg[])
+    return { ok: true, envio: { jogadorId: jogadorId.toLowerCase(), nome: nomeLimpo, log: log as ComandoRpg[], replay } }
   } catch (erro) {
-    if (erro instanceof LogInvalido) return { ok: false, erro: 'log_invalido' }
+    if (erro instanceof LogInvalidoRpg) return { ok: false, erro: 'log_invalido' }
     throw erro
   }
+}
+
+// Ticks entre uma olhada no relógio e outra: ~10 ms de simulação.
+const BLOCO = 600
+
+/**
+ * Refaz a partida até concluir ou até gastar `orcamentoMs` (medido por `agora`). Lança
+ * LogInvalidoRpg se o log acaba sem achar os 26 cartões.
+ */
+export function avancarEtapa(replay: ReplayRpg, log: readonly ComandoRpg[], orcamentoMs: number, agora: () => number): 'concluida' | 'continua' {
+  const inicio = agora()
+  for (;;) {
+    if (avancarReplayRpg(replay, log, BLOCO) === 'concluida') return 'concluida'
+    if (agora() - inicio >= orcamentoMs) return 'continua'
+  }
+}
+
+/** Quanto do log já foi refeito, de 0 a 1, para a tela mostrar o andamento. */
+export function progressoDoReplay(replay: ReplayRpg): number {
+  if (replay.ultimoTick <= 0) return 1
+  return Math.min(1, replay.estado.tick / Math.min(replay.ultimoTick + 1, TICKS_MAX_RPG))
 }
