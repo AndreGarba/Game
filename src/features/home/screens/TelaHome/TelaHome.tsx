@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RANKING_NA_HOME } from '../../../../configuracao.ts'
+import { JanelaCompartilhar } from '../../../compartilhar/JanelaCompartilhar/JanelaCompartilhar.tsx'
 import { JanelaConfiguracoes } from '../../../configuracoes/JanelaConfiguracoes/JanelaConfiguracoes.tsx'
 import { useCargaDaArte } from '../../../jogo/useCargaDaArte.ts'
 import { useVoltarNativoEmCamadas } from '../../../navegacao/useVoltarNativoEmCamadas.ts'
@@ -27,18 +28,26 @@ export function TelaHome({ nomeJogador, aoJogar, aoTrocarJogador }: Props) {
   const configuracoesAbertasRef = useRef(false)
   configuracoesAbertasRef.current = configuracoesAbertas
   const botaoConfiguracoesRef = useRef<HTMLButtonElement>(null)
+  const [compartilharAberto, setCompartilharAberto] = useState(false)
+  const compartilharAbertoRef = useRef(false)
+  compartilharAbertoRef.current = compartilharAberto
+  const botaoCompartilharRef = useRef<HTMLButtonElement>(null)
 
   useVoltarNativoEmCamadas(configuracoesAbertas, () => {
     setConfiguracoesAbertas(false)
     botaoConfiguracoesRef.current?.focus({ preventScroll: true })
   })
+  useVoltarNativoEmCamadas(compartilharAberto, () => {
+    setCompartilharAberto(false)
+    botaoCompartilharRef.current?.focus({ preventScroll: true })
+  })
   useVoltarNativoEmCamadas(rankingAberto, () => setRankingAberto(false))
 
   // Espaço/Enter jogam sem precisar de foco no botão: autoFocus desenharia o anel de foco até no toque.
-  // Com a janela de configurações aberta, as teclas são dela (Espaço liga e desliga o switch).
+  // Com uma janela aberta (configurações ou compartilhar), as teclas são dela.
   useEffect(() => {
     function aoTeclar(evento: KeyboardEvent) {
-      if (configuracoesAbertasRef.current || !podeJogarRef.current) return
+      if (configuracoesAbertasRef.current || compartilharAbertoRef.current || !podeJogarRef.current) return
       if (evento.code !== 'Space' && evento.code !== 'Enter') return
       // Com foco num botão, a tecla é dele: sem isto, abrir o ranking pelo teclado começaria a partida.
       if (evento.target instanceof Element && evento.target.closest('button')) return
@@ -75,6 +84,20 @@ export function TelaHome({ nomeJogador, aoJogar, aoTrocarJogador }: Props) {
         >
           <span aria-hidden="true">⚙</span>
         </button>
+        <button
+          ref={botaoCompartilharRef}
+          className="botao botao--hud botao--icone"
+          onClick={() => setCompartilharAberto(true)}
+          aria-label={t('home.compartilhar')}
+          aria-haspopup="dialog"
+        >
+          <svg className="tela-home__icone-compartilhar" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" />
+          </svg>
+        </button>
         {RANKING_NA_HOME && (
           <button
             className="botao botao--hud botao--icone"
@@ -88,6 +111,7 @@ export function TelaHome({ nomeJogador, aoJogar, aoTrocarJogador }: Props) {
       </div>
       {rankingAberto && <PainelRanking />}
       {configuracoesAbertas && <JanelaConfiguracoes />}
+      {compartilharAberto && <JanelaCompartilhar />}
     </div>
   )
 }

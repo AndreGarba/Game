@@ -39,6 +39,16 @@
   gap: var(--espaco-2);
 }
 
+/* Desenhado, e não emoji: o 🔗 de cada sistema tem outra cara e outro tamanho. */
+.tela-home__icone-compartilhar {
+  width: 55%;
+  height: 55%;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
 /* Quem está jogando, embaixo do Jogar: no evento, o próximo troca o nome antes de jogar. */
 .texto-hud.tela-home__jogador {
   margin: calc(var(--espaco-6) * -1 + var(--espaco-2)) 0 0;

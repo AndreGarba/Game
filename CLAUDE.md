@@ -69,6 +69,7 @@ src/
 │  ├─ jogo/         jogo de exemplo (fora do fluxo): controlador, controles, desenho, carga de arte, TelaJogo
 │  ├─ ranking/      formulário de nome no fim e painel do top 10
 │  ├─ configuracoes/ janela com o switch da música
+│  ├─ compartilhar/ janela com o QR Code do jogo (ícone da home)
 │  ├─ musica/       tocador de trilhas em loop (Web Audio)
 │  ├─ som/          AudioContext único e efeitos sonoros
 │  └─ navegacao/    voltar nativo em camadas
@@ -182,7 +183,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
  menor que o dedo, mas a área de toque não: um `::after` invisível cresce até `--toque-minimo`
  (44 px), descontada a borda.
  **As telas fora do jogo usam o mesmo visual, na escala normal**: a home (o Jogar embaixo do logo,
- sem a ajuda das teclas, e o ⚙), a janela de configurações (com o switch: trilho afundado e pino
+ sem a ajuda das teclas, o ⚙ e o compartilhar), a janela de configurações (com o switch: trilho afundado e pino
  claro com espessura, que afunda ao apertar), a seleção de personagens e o menu da pausa. Peças
  compartilhadas em `global.css`: `.painel-hud` (o painel), `.texto-hud` (fonte display com
  contorno) e o modificador `.botao--hud` do `.botao` (secundário no painel, `--primario` laranja;
@@ -190,6 +191,13 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
  escala reduzida continua só dentro de `.tela-rpg__hud`. A folha da tela pode carregar antes ou
  depois do `global.css` (o RPG é chunk à parte), então override de cor ou fundo dessas peças
  usa classe dupla (`.texto-hud.tela-home__dica`).
+- **Compartilhar** (`src/features/compartilhar/`): o ícone embaixo do ⚙ da home abre uma janela
+ com o QR Code do jogo de um lado e "Jogue e divirta-se" (`compartilhar.mensagem`) do outro. O
+ QR é gerado no aparelho pelo `uqr` (versão pinada, sem rede: roda offline), com correção M e
+ margem clara de quatro módulos (`MARGEM_QR`), preto no branco puro (`--cor-qr-*`), para a câmera
+ ler de longe. O endereço é a origem do site em runtime (`enderecoDoJogo`); localhost, `file:` e
+ a origem do sabor `local` da casca (`appassets.androidplatform.net`) só abrem neste aparelho e
+ caem no `ENDERECO_PUBLICO`. `tests/compartilhar.test.ts` decodifica o QR (jsQR) e confere a URL.
 - **Elenco jogável** (`ELENCO` em `src/engine/rpg/elenco.ts`): depois do Jogar, a `TelaSelecao`
   (`src/features/rpg/screens/TelaSelecao/`) mostra um card por personagem e o escolhido em 3D num
   palco (`cena3d/vitrine.ts`); o id vai para `criarMundo(semente, personagem)` e fica em
@@ -1140,6 +1148,7 @@ com um bottom sheet aberto. Desde a primeira tela:
 | --- | --- |
 | Seleção de personagens e jogo, abertos pela home (`App.tsx`) | Uma camada só (`useVoltarNativoEmCamadas` com `selecao` ou `jogo`): confirmar troca a tela sem empurrar entrada. O Voltar e o B/Esc da seleção e o botão Menu da pausa e do fim chamam `history.back()` e voltam para a home |
 | Janela de configurações (ícone da home) | `useVoltarNativoEmCamadas`; o X, o Esc e o toque no véu chamam `history.back()` |
+| Janela de compartilhar (ícone da home, embaixo do ⚙) | `useVoltarNativoEmCamadas`; o X, o Esc e o toque no véu chamam `history.back()` |
 | Trocar jogador (home) | `useVoltarNativoEmCamadas` (`App.tsx`) enquanto a tela do nome está aberta por cima da home; o voltar desiste e fica o nome de antes. Confirmar troca o nome e fecha a camada. A primeira tela do nome, depois do carregamento, não é camada: não há para onde voltar |
 | Painel do ranking (ícone da home) | `useVoltarNativoEmCamadas`; o próprio ícone fecha com `history.back()` |
 | Trocar de personagem (botão do topo do HUD ou C, `TelaRpg`) | `useVoltarNativoEmCamadas` enquanto a seleção está aberta por cima do jogo; o Voltar e o B/Esc da seleção chamam `history.back()` e voltam ao jogo sem trocar. Confirmar fecha a camada e continua o jogo |

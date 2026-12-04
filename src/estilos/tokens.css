@@ -22,6 +22,9 @@
   --cor-selecao-texto: #f4f6fb;
   /* Contorno do card escolhido. */
   --cor-selecao-escolhido: #3fa9ff;
+  /* QR do compartilhar: preto no branco puro, o contraste que a câmera lê de mais longe. */
+  --cor-qr-escuro: #000000;
+  --cor-qr-claro: #ffffff;
 
   --espaco-1: 4px;
   --espaco-2: 8px;
@@ -39,6 +42,8 @@
   --largura-resultado: 24rem;
   --texto-card-personagem: 9px;
   --largura-janela: 24rem;
+  --largura-janela-compartilhar: 46rem;
+  --tamanho-qr-compartilhar: 20rem;
   --largura-botao-grande: 12rem;
 
   --fonte: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -197,6 +202,8 @@
   --largura-cartao: calc(var(--px) * 520);
   --largura-cartao-largo: calc(var(--px) * 680);
   --largura-janela: calc(var(--px) * 560);
+  --largura-janela-compartilhar: calc(var(--px) * 940);
+  --tamanho-qr-compartilhar: calc(var(--px) * 440);
   --largura-botao-grande: calc(var(--px) * 280);
   --texto-card-personagem: calc(var(--px) * 10);
   --largura-entregas-item: calc(var(--px) * 360);

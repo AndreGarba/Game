@@ -6,13 +6,19 @@
   "home": {
     "jogar": "Play",
     "carregando": "Loading… {{porcento}}%",
-    "configuracoes": "Settings"
+    "configuracoes": "Settings",
+    "compartilhar": "Share"
   },
   "configuracoes": {
     "titulo": "Settings",
     "fechar": "Close",
     "musica": "Music",
     "musicaDetalhe": "Background track"
+  },
+  "compartilhar": {
+    "mensagem": "Play and have fun",
+    "fechar": "Close",
+    "qrDescricao": "QR code that opens the game at {{endereco}}"
   },
   "orientacao": {
     "titulo": "Rotate your phone",
