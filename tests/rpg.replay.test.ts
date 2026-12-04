@@ -39,8 +39,8 @@ describe('replay do RPG: golden master', () => {
       {
         "personagem": "rici",
         "semente": 7,
-        "ticks": 4833,
-        "versaoMundo": "rpg-31",
+        "ticks": 4871,
+        "versaoMundo": "rpg-32",
       }
     `)
   })
@@ -64,8 +64,8 @@ describe('replay do RPG: golden master', () => {
         "cena": "concessionaria",
         "personagem": "garba",
         "revistados": 26,
-        "rng": 1634582020,
-        "tick": 4833,
+        "rng": 2018229202,
+        "tick": 4871,
         "x": 1.8569756569287752,
         "z": 10.48634253300588,
       }

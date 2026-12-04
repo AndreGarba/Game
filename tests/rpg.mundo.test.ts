@@ -704,7 +704,7 @@ describe('mundo do RPG', { timeout: 20_000 }, () => {
     expect(marcos).toMatchSnapshot()
   })
 
-  it('golden master: a Livia rouba a bola de quem conduz andando, faz gol e conversa pelo clique', () => {
+  it('golden master: a Livia rouba a bola de quem conduz andando, chuta no goleiro de preto e conversa pelo clique', () => {
     const e = criarMundo()
     const marcos: unknown[] = []
     const marcar = () => marcos.push(structuredClone(e))
@@ -717,8 +717,10 @@ describe('mundo do RPG', { timeout: 20_000 }, () => {
     for (let i = 0; i < 400 && e.bola.autor !== 'livia'; i++) andar(e, -1, 0, 1)
     expect(e.bola.autor).toBe('livia')
     marcar()
-    for (let i = 0; i < 900 && !e.bola.ultimoGol; i++) andar(e, 1, 0, 1)
-    expect(e.bola.ultimoGol?.autor).toBe('livia')
+    // O goleiro de preto defende ou é gol dela: o sorteio é da semente, e o golden fixa qual.
+    const goleiro = e.goleiros.find((g) => g.lado === 'esquerdo')!
+    for (let i = 0; i < 900 && !e.bola.ultimoGol && goleiro.defesas === 0; i++) andar(e, 1, 0, 1)
+    expect(e.livia.gols + goleiro.defesas).toBe(1)
     marcar()
     // Clique de longe: abre a conversa; o A passa as seis falas.
     passoMundo(e, { ...PARADO, clicarLivia: true })
