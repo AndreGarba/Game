@@ -8,7 +8,9 @@
   background: linear-gradient(var(--cor-home-fundo-topo), var(--cor-home-fundo-base));
 }
 
+/* Posicionado para ficar por cima do canvas do elenco, que é absoluto. */
 .tela-home__centro {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;

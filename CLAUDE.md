@@ -250,6 +250,18 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   medidos em 16:9 no bloco do escolhido, que mostra até três linhas; `tests/rpg.elenco.test.ts` confere isso, a paleta e os nomes
   de todo o elenco. Os textos do time inteiro estão prontos em
   `docs/textos-selecao-personagens.md` na store (dado interno: vale o Cloudflare Access).
+- **O elenco no fundo da home** (`FundoElenco` em `src/features/home/FundoElenco/`, cena em
+ `cena3d/elencoNaHome.ts`): todo o `ELENCO` andando à toa atrás do logo, sem chão nem cenário,
+ na câmera isométrica do jogo, com a opacidade do token `--opacidade-fundo-elenco` (0,8) no
+ canvas inteiro e `pointer-events: none`. É só desenho: o sorteio de alvo, velocidade e espera é
+ o hash `ruido` com uma semente de `crypto` por carga. O módulo é importado dinâmico, porque o
+ three.js vem no pedaço do RPG; importado estático, iria para o pacote da primeira tela. Custo:
+ o boneco completo tem ~30 malhas, e o elenco inteiro dava ~940 draw calls por quadro;
+ `mesclarPecas` junta as caixas de cor lisa de cada parte que se mexe (corpo, pernas, braços)
+ numa malha com cor no vértice, e ficam ~190. Os bonecos montam aos poucos (4 ms por quadro), os
+ shaders compilam por `compileAsync` (o primeiro render travava ~75 ms) e o canvas só aparece,
+ com fade, depois disso. Para na aba oculta e, ao sair da home, libera a GPU e perde o contexto
+ (`forceContextLoss`): a seleção abre outro logo depois.
 - **Quem não foi escolhido anda pelo mapa** como figurante (`Figurante.elenco` com o id), com a
   aparência fixa dele. A cena de cada um é **sorteada pelo `estado.rng` no começo da partida**
   (`espalharElenco`, entre as `CENAS_DO_ELENCO`: as que têm grupo de pedestres) e fica a mesma até

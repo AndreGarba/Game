@@ -5,6 +5,7 @@ import { JanelaConfiguracoes } from '../../../configuracoes/JanelaConfiguracoes/
 import { useCargaDaArte } from '../../../jogo/useCargaDaArte.ts'
 import { useVoltarNativoEmCamadas } from '../../../navegacao/useVoltarNativoEmCamadas.ts'
 import { PainelRanking } from '../../../ranking/PainelRanking.tsx'
+import { FundoElenco } from '../../FundoElenco/FundoElenco.tsx'
 import logo from '../../arte/logo-distrito-ux.webp'
 import './tela-home.css'
 
@@ -51,6 +52,7 @@ export function TelaHome({ nomeJogador, aoJogar, aoTrocarJogador }: Props) {
 
   return (
     <div className="tela-home">
+      <FundoElenco />
       <div className="tela-home__centro">
         <h1 className="tela-home__titulo">
           <img className="tela-home__logo" src={logo} alt={t('titulo')} width={898} height={800} decoding="async" />
