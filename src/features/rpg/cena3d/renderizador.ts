@@ -14,6 +14,7 @@ import {
   TICKS_CHUTE,
   TICKS_CHUTE_IMPACTO,
   TICKS_SUSTO_PATINETE,
+  TICKS_MERGULHO_GOLEIRO,
   ID_LIVIA,
   ID_MICHAEL,
   type EstadoMundo,
@@ -103,6 +104,10 @@ const BRACOS_ABERTOS = 0.75
 const BRACOS_NO_ALTO = -2.9
 const TICKS_PULO_DEFESA = 24
 const ALTURA_PULO_DEFESA = 0.35
+// Goleiro: na defesa, o pulo com os braços no alto; no gol sofrido, o mergulho de lado (inclinação
+// em radianos, deitando no chão, e o deslize em metros).
+const INCLINACAO_MERGULHO = 1.35
+const DESLIZE_MERGULHO = 0.6
 // Toque na Livia: a caixa dela na tela, dos pés ao alto da cabeça, com folga para o dedo.
 const ALTURA_LIVIA = 2
 const FOLGA_TOQUE = 14
@@ -219,6 +224,8 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
   let manifestantes = new Map<number, { p: Personagem; cartaz: THREE.Group; pivo: THREE.Group }>()
   // A Livia, só com a rua montada; `posLivia` é onde ela foi desenhada, para o toque.
   let livia: Personagem | null = null
+  // Os dois goleiros, por lado do gol: só com a rua montada.
+  let goleiros = new Map<string, Personagem>()
   const posLivia = new THREE.Vector3()
   let liviaNaTela = false
   // O Michael, refeito a cada cena (a roupa muda por cena).
@@ -242,6 +249,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     manifestantes = new Map()
     livia = null
     liviaNaTela = false
+    goleiros = new Map()
     michael = null
     etiquetasAcesas.clear()
     idMontada = id
@@ -387,6 +395,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
       desenharCarros(estado, alfa)
       desenharManifestantes(estado, alfa, dt)
       desenharLivia(estado, alfa, dt, x, z)
+      desenharGoleiros(estado, alfa, dt)
     }
 
     const balaoMichael = desenharMichael(estado, alfa, dt, trocou)
@@ -555,6 +564,49 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     } else if (l.modo === 'defesa') {
       livia.bracos[0]!.rotation.z = -BRACOS_ABERTOS
       livia.bracos[1]!.rotation.z = BRACOS_ABERTOS
+    }
+  }
+
+  // Boneco completo, como a Livia. Andam de lado, sempre de frente para o campo.
+  function desenharGoleiros(estado: EstadoMundo, alfa: number, dt: number) {
+    for (const g of estado.goleiros) {
+      let p = goleiros.get(g.lado)
+      if (!p) {
+        p = criarPersonagem(fabricaCena, APARENCIAS[g.visual] ?? APARENCIAS.pedestre!)
+        p.angulo = anguloDaDirecao(g.dirX, g.dirZ)
+        montada?.grupo.add(p.raiz)
+        goleiros.set(g.lado, p)
+      }
+      const gx = g.xAnterior + (g.x - g.xAnterior) * alfa
+      const gz = g.zAnterior + (g.z - g.zAnterior) * alfa
+      p.raiz.position.set(gx, 0, gz)
+      p.raiz.rotation.x = 0
+      const semente = g.lado === 'esquerdo' ? 3 : 11
+      const angulo = g.tombo > 0 ? anguloDaDirecao(-g.tomboX, -g.tomboZ) : anguloDaDirecao(g.dirX, g.dirZ)
+      animarPersonagem(p, g.fasePasso * RADIANOS_POR_TICK, g.andando, tempo + semente, angulo, dt)
+      zerarPoses(p)
+      const desdeDefesa = g.ultimaDefesa === null ? TICKS_PULO_DEFESA : estado.tick - g.ultimaDefesa + alfa
+      const desdeVazado = g.ultimoVazado === null ? TICKS_MERGULHO_GOLEIRO : estado.tick - g.ultimoVazado + alfa
+      if (g.tombo > 0) {
+        const { fase, queda } = poseDoTombo(g, alfa)
+        animarTombo(p, fase, queda, tempo + semente)
+      } else if (desdeDefesa < TICKS_PULO_DEFESA) {
+        const u = desdeDefesa / TICKS_PULO_DEFESA
+        p.raiz.position.y = 4 * u * (1 - u) * ALTURA_PULO_DEFESA
+        for (const braco of p.bracos) braco.rotation.x = BRACOS_NO_ALTO
+        p.bracos[0]!.rotation.z = -BRACOS_ABERTOS * 0.4
+        p.bracos[1]!.rotation.z = BRACOS_ABERTOS * 0.4
+      } else if (desdeVazado < TICKS_MERGULHO_GOLEIRO) {
+        // Mergulhou para o lado errado: deita no ar, desliza e fica no chão até levantar.
+        const u = Math.min(1, desdeVazado / 8)
+        p.raiz.rotation.x = g.mergulho * INCLINACAO_MERGULHO * u
+        p.raiz.position.z = gz + g.mergulho * DESLIZE_MERGULHO * u
+        for (const braco of p.bracos) braco.rotation.x = BRACOS_NO_ALTO
+      } else {
+        // Base de goleiro: braços abertos, esperando a bola.
+        p.bracos[0]!.rotation.z = -BRACOS_ABERTOS * 0.6
+        p.bracos[1]!.rotation.z = BRACOS_ABERTOS * 0.6
+      }
     }
   }
 

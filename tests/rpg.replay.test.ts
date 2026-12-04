@@ -40,7 +40,7 @@ describe('replay do RPG: golden master', () => {
         "personagem": "rici",
         "semente": 7,
         "ticks": 4833,
-        "versaoMundo": "rpg-30",
+        "versaoMundo": "rpg-31",
       }
     `)
   })

@@ -3,6 +3,7 @@ import { passoBaloes, soltarBaloes } from './baloes.ts'
 import { bolaAoAlcance, chutarBola, criarBola, mirarNaBola, passoBola } from './bola.ts'
 import { caixaDoCarro, caixasDosCarros, criarCarros, passoCarros } from './carros.ts'
 import { conversarComLivia, criarLivia, derrubarLivia, FALAS_LIVIA, ID_LIVIA, liviaDePe, passoLivia } from './livia.ts'
+import { criarGoleiros, derrubarGoleiro, goleiroDePe, passoGoleiros } from './goleiros.ts'
 import { criarManifestantes, passoManifestantes } from './manifestantes.ts'
 import { criarMichael, derrubarMichael, entrarMichael, gritarMichael, ID_MICHAEL, michaelDePe, passoMichael } from './michael.ts'
 import { chaveDoEsconderijo, ehEsconderijo, ehMesaDaCaneta, esconderCartoes, revistar } from './cartoes.ts'
@@ -38,7 +39,7 @@ import {
 import { ELENCO, espalharElenco, personagemDoElenco, PERSONAGEM_PADRAO } from './elenco.ts'
 import { criarFigurantes, norma, passoFigurantes } from './figurantes.ts'
 import { arrastoDoTick, avancarTombo, derrubar } from './tombo.ts'
-import type { Alvo, Cena, Entrada, EstadoMundo, Figurante, IdCena, Interacao, Retangulo, Tombo } from './tipos.ts'
+import type { Alvo, Cena, Entrada, EstadoMundo, Figurante, Goleiro, IdCena, Interacao, Retangulo, Tombo } from './tipos.ts'
 
 export { faseDoTombo } from './tombo.ts'
 
@@ -99,6 +100,7 @@ export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PAD
     festa: null,
     bola: criarBola(),
     livia: criarLivia(),
+    goleiros: criarGoleiros(),
     carros,
     buzina: null,
     manifestantes: criarManifestantes(),
@@ -326,6 +328,7 @@ interface AlvoSoco {
   npc?: string
   livia?: true
   michael?: true
+  goleiro?: Goleiro
 }
 
 // O mais perto, de pé, num leque à frente do jogador: figurante ou NPC. Empate: figurante antes.
@@ -349,6 +352,9 @@ function alvoDoSoco(estado: EstadoMundo, ux: number, uz: number): AlvoSoco | nul
   }
   if (liviaDePe(estado)) considerar(estado.livia.x, estado.livia.z, { tombo: estado.livia, livia: true })
   if (michaelDePe(estado)) considerar(estado.michael.x, estado.michael.z, { tombo: estado.michael, michael: true })
+  for (const g of estado.goleiros) {
+    if (goleiroDePe(estado, g)) considerar(g.x, g.z, { tombo: g, goleiro: g })
+  }
   return melhor
 }
 
@@ -361,6 +367,10 @@ function golpear(estado: EstadoMundo) {
   if (!alvo) return
   if (alvo.livia) {
     derrubarLivia(estado, ux, uz)
+    return
+  }
+  if (alvo.goleiro) {
+    derrubarGoleiro(alvo.goleiro, ux, uz)
     return
   }
   if (alvo.michael) {
@@ -491,6 +501,7 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
   }
   passoBaloes(estado)
   passoLivia(estado)
+  passoGoleiros(estado)
   passoBola(estado)
   passoCarros(estado)
   passoManifestantes(estado)

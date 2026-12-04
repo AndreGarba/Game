@@ -8,6 +8,7 @@ export { CORES_BALAO } from './baloes.ts'
 export { ESCONDERIJOS, chaveDoEsconderijo, type Esconderijo } from './cartoes.ts'
 export { CENAS_DO_ELENCO, ELENCO, PERSONAGEM_PADRAO, personagemDoElenco, type PersonagemJogavel } from './elenco.ts'
 export { FALAS_LIVIA, ID_LIVIA } from './livia.ts'
+export { GOL_QUE_A_LIVIA_ATACA, GOL_QUE_O_JOGADOR_ATACA, VISUAL_GOLEIRO_PRETO, VISUAL_GOLEIRO_VERDE } from './goleiros.ts'
 export { ID_MICHAEL, VISUAL_MICHAEL_DENTRO, VISUAL_MICHAEL_RUA } from './michael.ts'
 export {
   avancarReplayRpg,
@@ -48,6 +49,7 @@ export type {
   FaseTombo,
   Festa,
   Figurante,
+  Goleiro,
   GrupoFigurantes,
   Letreiro,
   Manifestante,
@@ -58,6 +60,7 @@ export type {
   JogadorRpg,
   LadoDoGol,
   Livia,
+  ModoGoleiro,
   ModoLivia,
   Michael,
   ParadaMichael,

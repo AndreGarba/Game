@@ -676,6 +676,9 @@ describe('mundo do RPG', { timeout: 20_000 }, () => {
 
   it('golden master: da calçada ao gol, conduzindo e chutando', () => {
     const e = criarMundo()
+    // A Livia guarda o gol direito e roubaria a bola no caminho: fica fora do lance (ela tem o
+    // golden dela, logo abaixo). O goleiro de verde continua.
+    e.livia.recarga = Number.MAX_SAFE_INTEGER
     const marcos: unknown[] = []
     const marcar = () => marcos.push(structuredClone(e))
     // Atravessa a avenida de uma vez (os carros param), corre pela calçada do campo, desce até a
@@ -685,14 +688,16 @@ describe('mundo do RPG', { timeout: 20_000 }, () => {
     // Na ciclofaixa, um patinete pode derrubar: anda até chegar, com limite.
     for (let i = 0; i < 900 && e.jogador.z < e.bola.z; i++) andar(e, 0, 1, 1, true)
     marcar()
-    andar(e, 1, 0, 60)
+    andar(e, 1, 0, 180)
     marcar()
-    // Para perto dela e chuta para o gol direito.
+    // Para perto dela e chuta para o gol direito: o goleiro de verde defende ou é gol (o sorteio
+    // é da semente, então o golden fixa qual dos dois).
     for (let i = 0; i < 200 && !e.bola.aoAlcance; i++) andar(e, 1, 0, 1)
     passoMundo(e, { ...PARADO, chutar: true })
     marcar()
-    for (let i = 0; i < 240 && e.bola.gols === 0; i++) passoMundo(e, PARADO)
-    expect(e.bola.ultimoGol?.lado).toBe('direito')
+    const goleiro = e.goleiros.find((g) => g.lado === 'direito')!
+    for (let i = 0; i < 240 && e.bola.gols === 0 && goleiro.defesas === 0; i++) passoMundo(e, PARADO)
+    expect(e.bola.gols + goleiro.defesas).toBe(1)
     marcar()
     andar(e, 0, 0, 160)
     marcar()

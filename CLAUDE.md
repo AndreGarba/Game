@@ -126,9 +126,9 @@ pt, en e es, inclusive o "Avenida" (`rpg.cenas.rua` e a placa `rpg.placas.rua`, 
 Porta na parede do fundo de um interior (`z = 0`) é desenhada como porta na parede; nas outras, um
 capacho de saída. **Marca BTG Pactual é interna:** antes de ligar a URL pública do Worker, vale a
 regra de Cloudflare Access para marcas BTG/Pan.
-Versão do mundo: `VERSAO_MUNDO = 'rpg-30'` (rpg-2: botão de correr; rpg-3: banco com agência e
+Versão do mundo: `VERSAO_MUNDO = 'rpg-31'` (rpg-2: botão de correr; rpg-3: banco com agência e
 escritório; rpg-4: Faria Lima, feirão e figurantes; rpg-5: patinete derruba o jogador; rpg-6:
-soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos; rpg-28: Thais, Elian, Marcos, Leandro e Roxa no elenco; rpg-29: Michael, o NPC homenagem que passa pelos esconderijos com cartão; rpg-30: grito do Michael pelo A, e não mais pelo toque, e parada a uns 4 bonecos do esconderijo) (`src/engine/rpg/constantes.ts`).
+soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos; rpg-28: Thais, Elian, Marcos, Leandro e Roxa no elenco; rpg-29: Michael, o NPC homenagem que passa pelos esconderijos com cartão; rpg-30: grito do Michael pelo A, e não mais pelo toque, e parada a uns 4 bonecos do esconderijo; rpg-31: goleiros nos dois gols, Livia atacando só o gol esquerdo e gol contra) (`src/engine/rpg/constantes.ts`).
 
 - **O motor do mundo** (`src/engine/rpg/`, barrel próprio em `engine/rpg/index.ts`) segue as regras
   técnicas abaixo: passo fixo, só aritmética básica (a diagonal usa `FATOR_DIAGONAL` escrito à
@@ -448,12 +448,18 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
     renderizar a cada tick. O toque no botão segura o chute por `chuteToque` no `useControlesRpg`;
     o R, pelas teclas seguradas. Pelo teclado num botão focado (click sem ponteiro), o botão
     aperta e solta na hora: toque curto.
-  - A bola inteira além da linha, entre as traves e por baixo do travessão, é **gol** de quem a tocou por último de propósito
-  (`bola.autor`: chute ou condução). Do jogador, soma `bola.gols` e grava `estado.festa` (o mesmo
-  confete dos balões); da Livia, soma `livia.gols`, sem confete. Os dois gravam `ultimoGol` (com o
-  `autor`) e a bola volta ao centro depois de `TICKS_VOLTA_GOL`; saiu pelas linhas, volta depois
-  de `TICKS_VOLTA_FORA`. A `TelaRpg` reage a `ultimoGol` com a mensagem `rpg.futebol.gol`
-  ("Gooooooollllllllll") ou `rpg.futebol.golLivia`. Figurante não toca na bola.
+  - A bola inteira além da linha, entre as traves e por baixo do travessão, é **gol**. **Cada time
+  ataca um gol** (`GOL_QUE_O_JOGADOR_ATACA` e `GOL_QUE_A_LIVIA_ATACA` em `goleiros.ts`): o jogador
+  ataca o **direito** (goleiro de verde) e a Livia, o **esquerdo** (goleiro de preto). O gol conta
+  para quem ataca aquele gol: no direito, soma `bola.gols` e grava `estado.festa` (o mesmo confete
+  dos balões); no esquerdo, soma `livia.gols`, sem confete. `ultimoGol` grava o `autor` (quem
+  tocou por último de propósito, `bola.autor`: chute ou condução; defesa da Livia ou do goleiro não
+  muda o autor) e `contra`: o jogador no gol esquerdo (ou a Livia no direito) é **gol contra**, e
+  conta para o outro time. A bola volta ao centro depois de `TICKS_VOLTA_GOL`; saiu pelas linhas,
+  volta depois de `TICKS_VOLTA_FORA`. A `TelaRpg` reage a `ultimoGol` com a mensagem
+  `rpg.futebol.gol` ("Gooooooollllllllll"), `rpg.futebol.golLivia` ou, no gol contra do jogador,
+  `rpg.futebol.golContra` ("Gol contra!!, o que você ta fazendo?", em vermelho, quebrando em
+  linhas). Figurante não toca na bola.
 - **Livia** (`src/engine/rpg/livia.ts`, `estado.livia`): NPC do campo, **não é do elenco** (não
   entra no `ELENCO` nem na seleção, e não esconde cartão). Cabelo longo e liso, castanho-claro com
   as pontas mais claras, pele clara, uniforme do Palmeiras **só nas cores** (`APARENCIAS.livia`:
@@ -463,8 +469,11 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   igual. Não gasta o `estado.rng` (há teste) e é só `+ − × ÷` (distâncias pelo maior eixo ou pela
   `norma` octogonal). **Fica sempre dentro do campo**, a `RAIO_LIVIA` das linhas; o jogador a
   atravessa, como aos figurantes. Roda antes da bola em `passo`.
-  - **Sem lance**, guarda: entre a bola e o gol mais perto dela, a `DIST_GUARDA` da bola; com a
-    bola perto do gol, fica na meta, no meio do caminho entre a bola e o centro do gol.
+  - **Time do goleiro de verde**: defende sempre o gol direito (o que o jogador ataca) e ataca
+    **só o esquerdo** (há teste: roubando perto do gol direito, ela leva a bola para o outro lado).
+  - **Sem lance**, guarda: entre a bola e o gol direito, a `DIST_GUARDA` da bola; com a bola perto
+    dele, fica na meta, `RECUO_LIVIA` (1,8 m) à frente da linha, à frente do goleiro (que fica a
+    `RECUO_GOLEIRO`), no meio do caminho entre a bola e o centro do gol.
   - **Rouba** quando o jogador está a até `DIST_PRESSAO` da bola (vai pegar ou conduz) ou a bola
     solta passa a até `DIST_BOLA_SOLTA` dela: corre a `VEL_LIVIA` (mais que o andar, menos que o
     correr) para trás da bola em relação ao gol que ataca, conduz a bola nesse rumo e, a até
@@ -474,7 +483,8 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   - **Altura**: só toca e chuta bola até `ALTURA_PE`; defende bola até `ALTURA_DEFESA_LIVIA`
     (mais que isso passa por cima dela), e o chute que vai cruzar a linha por cima do travessão
     (previsto pela parábola: `y + vy·t − g·t²/2`, só `+ − × ÷`) ela nem tenta defender.
-  - **Defende** o chute do jogador: fica parada `TICKS_REACAO_LIVIA` (o tempo de reação) e
+  - **Defende** o chute do jogador **para o gol direito** (o chute para o esquerdo, o gol que ela
+    ataca, ela não defende; no máximo pega a bola no caminho): fica parada `TICKS_REACAO_LIVIA` (o tempo de reação) e
     depois corre para a linha do chute. Defesa é a bola encostar nela (`ALCANCE_DEFESA_LIVIA`)
     ainda rápida (`VEL_DEFESA_MIN`): volta com `REBOTE_LIVIA`, soma `livia.defesas` e grava
     `livia.ultimaDefesa`, que a `TelaRpg` mostra como `rpg.futebol.defesa`. Depois de chutar ou
@@ -487,9 +497,47 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   - **Soco**: cai como um NPC, pela linha do tempo do tombo, e no chão não rouba, não defende e
     não conversa; solta a bola. Gol feito com ela no chão vale.
   - Com o jogador fora da rua, ela não joga. Os testes de futebol (`tests/rpg.futebol.test.ts`)
-    a tiram do lance com recarga infinita, para medir a bola sozinha; as regras dela ficam em
-    `tests/rpg.livia.test.ts`, e o golden master do mundo tem um lance dela (rouba, faz gol e
-    conversa pelo clique).
+    a tiram do lance com recarga infinita e esvaziam `estado.goleiros`, para medir a bola
+    sozinha; as regras dela ficam em `tests/rpg.livia.test.ts` (também sem goleiros), e o golden
+    master do mundo tem um lance dela (rouba, faz gol passando pelo goleiro de preto e conversa
+    pelo clique).
+- **Goleiros** (`src/engine/rpg/goleiros.ts`, `estado.goleiros`, um por gol): **não são do elenco**,
+  não conversam, não viram alvo do A e não escondem cartão. O do gol direito (que o jogador ataca)
+  é do time da Livia e veste as cores dela (`APARENCIAS.goleiro_verde`: camisa verde-escura com
+  gola em V, calção branco, meião verde, sem escudo nem marca); o do esquerdo é "do jogador", de
+  roupa de goleiro toda preta e manga comprida (`APARENCIAS.goleiro_preto`). Ficam `RECUO_GOLEIRO`
+  à frente da linha, entre as traves (sem sair da boca), acompanhando a bola em z a `VEL_GOLEIRO`:
+  com a bola vindo, para onde ela cruza a linha; senão, no meio do caminho entre ela e o centro do
+  gol; com a bola esperando voltar ao centro, no centro do gol.
+  - **Defesa: 50%, sorteada no `estado.rng`.** No tick em que a bola passa a vir para dentro do gol
+    pela frente do goleiro (entre ele e o fundo da rede, entre as traves e, pela reta e pela
+    parábola, por baixo do travessão; `ameaca`), ele sorteia `proximo(estado.rng) <
+    CHANCE_DEFESA_GOLEIRO`. Defendeu: a bola volta para o campo pela frente dele (`REBOTE_GOLEIRO`,
+    no mínimo `VEL_MIN_REBOTE_GOLEIRO`, solta do pé por `TICKS_BOLA_SOLTA`), soma `defesas`,
+    grava `ultimaDefesa` (a `TelaRpg` mostra `rpg.futebol.defesaGoleiro`) e o autor não muda. Não
+    defendeu: soma `vazados`, mergulha para o lado errado (`mergulho`) e a bola segue. Um sorteio
+    por lance: enquanto ela continua vindo, não sorteia de novo; chute para fora, por cima ou que
+    não vem para o gol não sorteia. Vale para o jogador, para a Livia e para a bola conduzida.
+    Depois de defender ou sofrer, fica `TICKS_MERGULHO_GOLEIRO` no chão do mergulho (só não anda;
+    ainda sorteia).
+  - **Impacto no sorteio**: cada lance no gol gasta **um** número do `estado.rng`. Cartões e a
+    cena do elenco saem no `criarMundo`, antes de qualquer chute, e não mudam; o que muda é o que
+    o rng sorteia depois (figurantes andando e nas próximas cenas, lugar dos balões). O replay
+    refaz os mesmos chutes na mesma ordem, então o servidor chega no mesmo mundo.
+  - Rodam depois da Livia e antes da bola em `passo`; o sorteio (`defesaDosGoleiros`) roda dentro
+    de `passoBola`, depois de a bola andar e antes de contar o gol, para o chute rápido não entrar
+    sem passar por ele.
+  - **Soco**: caem pela linha do tempo do tombo (o arrasto não os leva para longe do gol) e **no
+    chão não defendem nem sorteiam**: gol com o goleiro caído vale. De pé, voltam para a frente do
+    gol.
+  - **Bola parada** entre o goleiro e a linha: ele a tira para o campo, sem sorteio e sem contar
+    defesa. Bola parada no campo, ele só acompanha.
+  - **Com a Livia e o jogador**: os dois os atravessam, como aos figurantes, e eles não tocam na
+    bola fora da defesa e da reposição. A Livia defende antes deles (o chute passa primeiro por
+    ela), e a meta dela fica à frente do goleiro, sem sobrepor.
+  - Regras em `tests/rpg.goleiros.test.ts`: taxa perto de 50% em 600 chutes e em 40 sementes, um
+    número do rng por lance e nenhum no chute para fora, é vencível (cada semente tem defesa e
+    gol), os chutes da Livia, gol contra, soco, bola parada, bola esperando e determinismo.
 - **Michael** (`src/engine/rpg/michael.ts`, `estado.michael`): NPC homenagem ao Michael Jackson,
   a **dica secreta dos cartões**. **Não é do elenco** (como a Livia): não se escolhe, não conversa,
   não esconde cartão; o A nele é só o grito. Nome na copy: `rpg.nomes.michael` ("Michael").
@@ -643,8 +691,8 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   `tests/rpg.mundo.test.ts` confere os dois nos três idiomas. `tests/i18n.test.ts` trata lista
   como chaves `0`, `1`…, então fala a menos num idioma acusa.
 - **Golden master** do mundo em `tests/rpg.mundo.test.ts` (um passeio fixo por todas as cenas e
-  outro da calçada ao gol, conduzindo e chutando; os dois atravessam a avenida, então o trânsito
-  entra no resultado): muda só junto com `VERSAO_MUNDO` nova. As
+  outro da calçada ao gol, conduzindo e chutando, sem a Livia no lance e com o goleiro de verde
+  sorteando pela semente; os dois atravessam a avenida, então o trânsito entra no resultado): muda só junto com `VERSAO_MUNDO` nova. As
   regras da bola ficam em `tests/rpg.futebol.test.ts`; as da carga, da altura, do quique e da
   bola presa no pé, em `tests/rpg.chute.test.ts`.
 - **Replay do ranking** (`src/engine/rpg/replay.ts`): o log é `[tick, código]` (ou `[tick,

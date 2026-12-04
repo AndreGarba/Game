@@ -295,7 +295,7 @@ export interface Alvo {
 
 export type LadoDoGol = 'esquerdo' | 'direito'
 
-// Quem tocou a bola por último de propósito (chute ou condução); a defesa da Livia não conta.
+// Quem tocou a bola por último de propósito (chute ou condução); a defesa da Livia e a do goleiro não contam.
 export type AutorDaBola = 'jogador' | 'livia'
 
 // Bola do campo de futebol (sempre na rua). `espera` conta os ticks até voltar ao centro depois
@@ -313,16 +313,17 @@ export interface Bola {
   espera: number
   // Ao alcance do chute agora: o HUD mostra o botão R só assim.
   aoAlcance: boolean
-  // Gols do jogador (os da Livia ficam em `livia.gols`).
+  // Gols do jogador, no gol que ele ataca (os do outro gol ficam em `livia.gols`).
   gols: number
-  ultimoGol: { tick: number; lado: LadoDoGol; autor: AutorDaBola } | null
+  // `contra`: entrou no gol do próprio time de quem tocou por último (o jogador no gol esquerdo).
+  ultimoGol: { tick: number; lado: LadoDoGol; autor: AutorDaBola; contra: boolean } | null
   // Último toque de propósito, e o tick do último chute do jogador (a Livia reage a ele).
   autor: AutorDaBola | null
   chutadaEm: number | null
 }
 
 // O que a Livia está fazendo neste tick (o desenho e os testes leem; o motor recalcula a cada tick).
-//   meta:      parada na frente do gol mais perto da bola, acompanhando a bola em z.
+//   meta:      parada na frente do gol que defende (o direito), acompanhando a bola em z.
 //   pressao:   correndo para roubar a bola de quem vai pegar ou conduz.
 //   conducao:  com a bola, levando-a para o gol que ataca (`ataca`).
 //   chute:     chutando para o gol.
@@ -353,6 +354,39 @@ export interface Livia extends Tombo {
   gols: number
   defesas: number
   ultimaDefesa: number | null
+}
+
+// O que o goleiro está fazendo neste tick (o desenho lê).
+//   meta:    na frente do gol, acompanhando a bola em z.
+//   defesa:  acabou de defender (o desenho faz o pulo).
+//   vazado:  acabou de sofrer: mergulhou para o lado errado (`mergulho`).
+//   caida:   derrubado por soco.
+export type ModoGoleiro = 'meta' | 'defesa' | 'vazado' | 'caida'
+
+// Goleiro de um dos gols do campo. Mora no motor, como a Livia: a defesa sai do `estado.rng` e
+// precisa repetir igual no replay. `visual` é o uniforme (verde no gol que o jogador ataca, preto
+// no outro).
+export interface Goleiro extends Tombo {
+  lado: LadoDoGol
+  visual: string
+  x: number
+  z: number
+  xAnterior: number
+  zAnterior: number
+  dirX: number
+  dirZ: number
+  andando: boolean
+  fasePasso: number
+  modo: ModoGoleiro
+  // A bola vinha entrando pela frente dele no tick anterior: o lance já foi sorteado.
+  ameaca: boolean
+  // Lado do mergulho errado (−1 ou 1 em z) no último gol sofrido.
+  mergulho: number
+  // Bolas que vinham para dentro e passaram pelo sorteio: defendidas e não defendidas.
+  defesas: number
+  vazados: number
+  ultimaDefesa: number | null
+  ultimoVazado: number | null
 }
 
 // Onde o Michael para diante de um esconderijo com cartão (`chave`): o centro de uma célula da
@@ -511,6 +545,8 @@ export interface EstadoMundo {
   festa: Festa | null
   bola: Bola
   livia: Livia
+  // Um por gol (esquerdo e direito). Os testes que medem a bola sozinha esvaziam a lista.
+  goleiros: Goleiro[]
   carros: Carro[]
   // Tick da última buzina (um carro freou pelo jogador); a UI toca o som quando muda.
   buzina: number | null
