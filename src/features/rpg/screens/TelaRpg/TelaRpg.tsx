@@ -116,17 +116,20 @@ const MS_AVISO_CANETA = (TICKS_CANETA / TICKS_POR_SEGUNDO) * 1000
 const MS_GOL = 2400
 const MS_DEFESA = 1400
 
-// Grito do campo: gol do jogador, gol da Livia ou defesa dela. `chave` é o tick do lance.
+// Grito do campo: gol do jogador, gol da Livia, gol contra, defesa dela ou de um goleiro. `chave`
+// é o tick do lance.
 // `caiu`: o jogador caiu do patinete na corrida.
 interface Lance {
   chave: number
-  tipo: 'gol' | 'golLivia' | 'defesa' | 'caiu'
+  tipo: 'gol' | 'golLivia' | 'golContra' | 'defesa' | 'defesaGoleiro' | 'caiu'
 }
 
 const TEXTO_DO_LANCE = {
   gol: 'rpg.futebol.gol',
   golLivia: 'rpg.futebol.golLivia',
+  golContra: 'rpg.futebol.golContra',
   defesa: 'rpg.futebol.defesa',
+  defesaGoleiro: 'rpg.futebol.defesaGoleiro',
   caiu: 'rpg.corrida.caiu',
 } as const
 // Quanto tempo o "Caiu do patinete!" fica na tela.
@@ -351,6 +354,7 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
     let tempoGol: ReturnType<typeof setTimeout> | undefined
     let ultimoGol = -1
     let ultimaDefesa: number | null = null
+    let ultimaDefesaGoleiro: number | null = null
     let ultimaBuzina: number | null = null
     let ultimoGrito: number | null = null
     // O balão do grito do Michael é uma etiqueta como as do elenco, com o grito no lugar do nome.
@@ -410,7 +414,10 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
         if (golFeito && golFeito.tick !== ultimoGol) {
           ultimoGol = golFeito.tick
           tocarEfeito('fim')
-          setLance({ chave: golFeito.tick, tipo: golFeito.autor === 'livia' ? 'golLivia' : 'gol' })
+          // Gol contra é só o do jogador no gol do goleiro de preto; o da Livia no gol dela conta
+          // para o jogador e grita como gol.
+          const tipo = golFeito.contra ? (golFeito.autor === 'jogador' ? 'golContra' : 'gol') : golFeito.autor === 'livia' ? 'golLivia' : 'gol'
+          setLance({ chave: golFeito.tick, tipo })
           clearTimeout(tempoGol)
           tempoGol = setTimeout(() => setLance(null), MS_GOL)
         }
@@ -419,6 +426,14 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
           ultimaDefesa = defesa
           tocarEfeito('pulo')
           setLance({ chave: defesa, tipo: 'defesa' })
+          clearTimeout(tempoGol)
+          tempoGol = setTimeout(() => setLance(null), MS_DEFESA)
+        }
+        const defesaGoleiro = Math.max(...estado.goleiros.map((g) => g.ultimaDefesa ?? -1))
+        if (defesaGoleiro >= 0 && defesaGoleiro !== ultimaDefesaGoleiro) {
+          ultimaDefesaGoleiro = defesaGoleiro
+          tocarEfeito('pulo')
+          setLance({ chave: defesaGoleiro, tipo: 'defesaGoleiro' })
           clearTimeout(tempoGol)
           tempoGol = setTimeout(() => setLance(null), MS_DEFESA)
         }

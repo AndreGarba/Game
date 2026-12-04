@@ -32,6 +32,7 @@ import {
   VEL_LIVIA_TROTE,
 } from './constantes.ts'
 import { norma } from './figurantes.ts'
+import { GOL_QUE_A_LIVIA_ATACA, GOL_QUE_O_JOGADOR_ATACA } from './goleiros.ts'
 import { arrastoDoTick, avancarTombo, derrubar } from './tombo.ts'
 import type { EstadoMundo, LadoDoGol, Livia } from './tipos.ts'
 
@@ -39,8 +40,9 @@ import type { EstadoMundo, LadoDoGol, Livia } from './tipos.ts'
 // não se escolhe, não anda pelo mapa e não esconde cartão. Mora no motor, como a bola, e não
 // sorteia nada (não gasta o `estado.rng`); é só `+ − × ÷`, com a `norma` aproximada dos figurantes.
 //
-// Ela defende o gol mais perto da bola e ataca o outro. Sem lance, espera entre a bola e esse gol, a
-// DIST_GUARDA da bola (ou na meta, cobrindo o meio do gol, com a bola perto dele). O jogador chegou perto da bola (ou a
+// Ela é do time do goleiro de verde: defende o gol direito (o que o jogador ataca) e ataca só o
+// esquerdo (o do goleiro de preto). Sem lance, espera entre a bola e o gol direito, a DIST_GUARDA da
+// bola (ou na meta, à frente do goleiro, com a bola perto dele). O jogador chegou perto da bola (ou a
 // conduz), ela sai correndo para roubar; tocou na bola, leva-a para o gol que ataca e, perto dele,
 // chuta no canto longe do jogador. O jogador chutou, ela fica parada o tempo de reação e só então
 // corre para o caminho da bola; defende se a bola passar ao alcance. Chute de lado, longe dela,
@@ -64,14 +66,14 @@ const FUNDO_DA_MIRA = 0.6
 const LONGE_DA_META = 3
 
 export function criarLivia(): Livia {
-  // Começa guardando o gol esquerdo, a DIST_GUARDA da bola no centro.
-  const x = CENTRO_X - DIST_GUARDA
+  // Começa guardando o gol que defende, a DIST_GUARDA da bola no centro.
+  const x = CENTRO_X + DIST_GUARDA
   return {
     x,
     z: CENTRO_Z,
     xAnterior: x,
     zAnterior: CENTRO_Z,
-    dirX: 1,
+    dirX: -1,
     dirZ: 0,
     andando: false,
     correndo: false,
@@ -103,22 +105,6 @@ function maiorEixo(dx: number, dz: number): number {
 
 function linhaDoGol(lado: LadoDoGol): number {
   return lado === 'esquerdo' ? CAMPO.x : CAMPO.x + CAMPO.largura
-}
-
-function outro(lado: LadoDoGol): LadoDoGol {
-  return lado === 'esquerdo' ? 'direito' : 'esquerdo'
-}
-
-function golMaisPerto(x: number): LadoDoGol {
-  return x < CENTRO_X ? 'esquerdo' : 'direito'
-}
-
-// O gol que ela defende: o mais perto da bola; com a bola no meio, o mais perto dela.
-// Bola parada esperando voltar ao centro conta como já no centro.
-function golDaBola(estado: EstadoMundo): LadoDoGol {
-  const x = estado.bola.espera > 0 ? CENTRO_X : estado.bola.x
-  if (x === CENTRO_X) return golMaisPerto(estado.livia.x)
-  return golMaisPerto(x)
 }
 
 function virar(l: Livia, dx: number, dz: number) {
@@ -164,10 +150,11 @@ function rumoAoGol(estado: EstadoMundo, lado: LadoDoGol): { ux: number; uz: numb
   return n === 0 ? { ux: 0, uz: 0 } : { ux: dx / n, uz: dz / n }
 }
 
-/** Chute do jogador ainda em voo: rápido e sem ter passado pela Livia. */
+/** Chute do jogador ainda em voo, rápido, sem ter passado pela Livia e indo para o gol que ela defende. */
 function chuteDoJogador(estado: EstadoMundo): boolean {
   const b = estado.bola
-  return b.espera === 0 && b.autor === 'jogador' && b.chutadaEm !== null && rapidezDaBola(b) > VEL_DEFESA_MIN
+  const paraOGolDela = GOL_QUE_O_JOGADOR_ATACA === 'direito' ? b.vx > 0 : b.vx < 0
+  return b.espera === 0 && b.autor === 'jogador' && b.chutadaEm !== null && paraOGolDela && rapidezDaBola(b) > VEL_DEFESA_MIN
 }
 
 // O chute vai cruzar a linha por cima do travessão (pela altura de agora e a gravidade, sem
@@ -188,7 +175,7 @@ function pontoDeDefesa(estado: EstadoMundo): { x: number; z: number } | null {
   const b = estado.bola
   const l = estado.livia
   if (b.vx === 0) return null
-  const lado: LadoDoGol = b.vx < 0 ? 'esquerdo' : 'direito'
+  const lado = GOL_QUE_O_JOGADOR_ATACA
   const linha = linhaDoGol(lado)
   const zNaLinha = b.z + (b.vz * (linha - b.x)) / b.vx
   if (zNaLinha < BOCA_Z0 - FOLGA_TRAVE || zNaLinha > BOCA_Z1 + FOLGA_TRAVE) return null
@@ -233,7 +220,7 @@ function chutar(estado: EstadoMundo) {
 function jogar(estado: EstadoMundo, distanciaDaBola: number) {
   const l = estado.livia
   const b = estado.bola
-  const lado = l.ataca ?? outro(golDaBola(estado))
+  const lado = GOL_QUE_A_LIVIA_ATACA
   const { ux, uz } = rumoAoGol(estado, lado)
   if (distanciaDaBola <= ALCANCE_TOQUE_LIVIA && b.y <= ALTURA_PE && l.recarga === 0) {
     l.ataca = lado
@@ -259,7 +246,7 @@ function guardar(estado: EstadoMundo) {
   const b = estado.bola
   const bx = b.espera > 0 ? CENTRO_X : b.x
   const bz = b.espera > 0 ? CENTRO_Z : b.z
-  const lado = golDaBola(estado)
+  const lado = GOL_QUE_O_JOGADOR_ATACA
   const linha = linhaDoGol(lado)
   const metaX = lado === 'esquerdo' ? linha + RECUO_LIVIA : linha - RECUO_LIVIA
   // Na meta, cobre o meio do gol: fica a meio caminho entre a bola e o centro, em z. Chute reto

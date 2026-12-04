@@ -26,9 +26,11 @@ const esperar = (e: EstadoMundo, ticks: number) => {
   for (let i = 0; i < ticks; i++) passo(e)
 }
 
+// Sem figurantes e sem goleiros: as regras deles estão em rpg.goleiros.test.ts.
 function rua(semente = 7): EstadoMundo {
   const e = criarMundo(semente)
   e.figurantes = []
+  e.goleiros = []
   return e
 }
 
@@ -79,10 +81,10 @@ describe('Livia', () => {
     expect(e.cartoes).toEqual(criarMundo(7).cartoes)
   })
 
-  it('começa dentro do campo, entre a bola no centro e o gol esquerdo', () => {
+  it('começa dentro do campo, entre a bola no centro e o gol direito, que ela defende', () => {
     const e = criarMundo()
     expect(dentroDoCampo(e)).toBe(true)
-    expect(e.livia.x).toBeLessThan(CX)
+    expect(e.livia.x).toBeGreaterThan(CX)
     expect(e.livia).toMatchObject({ modo: 'meta', gols: 0, defesas: 0, ataca: null })
   })
 
@@ -99,7 +101,7 @@ describe('Livia', () => {
     }
   })
 
-  it('o jogador conduz andando: ela rouba, leva a bola e faz gol no outro gol, que conta para ela', () => {
+  it('o jogador conduz andando: ela rouba, leva a bola e faz gol no esquerdo, que conta para ela', () => {
     const e = rua()
     Object.assign(e.jogador, { x: CX - 1, z: CZ, dirX: 1, dirZ: 0 })
     let roubou = false
@@ -108,21 +110,47 @@ describe('Livia', () => {
       if (e.bola.autor === 'livia') roubou = true
     }
     expect(roubou).toBe(true)
-    expect(e.bola.ultimoGol).toMatchObject({ autor: 'livia' })
+    expect(e.bola.ultimoGol).toMatchObject({ autor: 'livia', lado: 'esquerdo', contra: false })
     expect(e.livia.gols).toBe(1)
     // O gol dela não é do jogador e não solta o confete.
     expect(e.bola.gols).toBe(0)
     expect(e.festa).toBeNull()
   })
 
-  it('o jogador conduz correndo: ela fica para trás e o gol é dele', () => {
+  it('o jogador conduz correndo: ela, vindo de trás, fica para trás e o gol é dele', () => {
     const e = rua()
+    e.livia.x = CX - 4
     Object.assign(e.jogador, { x: CX - 1, z: CZ, dirX: 1, dirZ: 0 })
     for (let i = 0; i < 600 && !e.bola.ultimoGol; i++) passo(e, { dx: 1, correr: true })
     expect(e.bola.ultimoGol).toMatchObject({ lado: 'direito', autor: 'jogador' })
     expect(e.bola.gols).toBe(1)
     expect(e.livia.gols).toBe(0)
     expect(e.festa).not.toBeNull()
+  })
+
+  it('só ataca o gol esquerdo: roubando perto do gol direito, leva a bola para o outro lado', () => {
+    const e = rua()
+    Object.assign(e.livia, { x: LINHA_DIREITA - 3, z: CZ })
+    Object.assign(e.jogador, { x: LINHA_DIREITA - 8, z: CZ, dirX: 1, dirZ: 0 })
+    Object.assign(e.bola, { x: LINHA_DIREITA - 7.5, z: CZ })
+    for (let i = 0; i < 300 && e.bola.autor !== 'livia'; i++) passo(e, { dx: 1 })
+    expect(e.bola.autor).toBe('livia')
+    for (let i = 0; i < 1500 && !e.bola.ultimoGol; i++) passo(e)
+    expect(e.bola.ultimoGol).toMatchObject({ lado: 'esquerdo', autor: 'livia' })
+    expect(e.bola.gols).toBe(0)
+  })
+
+  it('não defende o chute do jogador para o gol esquerdo (o que ela ataca)', () => {
+    const e = rua()
+    e.livia.recarga = 0
+    Object.assign(e.livia, { x: CAMPO.x + 3, z: CZ })
+    Object.assign(e.bola, { x: CAMPO.x + 6, z: CZ })
+    Object.assign(e.jogador, { x: CAMPO.x + 6.45, z: CZ, dirX: -1, dirZ: 0 })
+    passo(e, { chutar: true })
+    for (let i = 0; i < 200 && !e.bola.ultimoGol; i++) passo(e)
+    // Ela não defende: no máximo, pega a bola no caminho e a leva para o mesmo gol.
+    expect(e.livia.defesas).toBe(0)
+    expect(e.bola.ultimoGol).toMatchObject({ lado: 'esquerdo' })
   })
 
   it('chute reto nela: defende, a bola volta e o lance não vira gol', () => {
@@ -138,7 +166,7 @@ describe('Livia', () => {
   })
 
   it('é vencível: de perto, na diagonal para o canto, a bola passa por ela', () => {
-    const e = antesDoChute(5, -4, 1)
+    const e = antesDoChute(5, -3, 1)
     expect(chutar(e)).toBe('gol')
     expect(e.bola.ultimoGol).toMatchObject({ lado: 'direito', autor: 'jogador' })
     expect(e.livia.defesas).toBe(0)

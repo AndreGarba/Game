@@ -488,7 +488,9 @@
       "potenciaMaxima": "MAX!",
       "gol": "Gooooooaaaaalllll",
       "golLivia": "Livia scores!",
-      "defesa": "Livia saves!"
+      "defesa": "Livia saves!",
+      "defesaGoleiro": "Keeper saves!",
+      "golContra": "Own goal!! What are you doing?"
     },
     "manifestantes": {
       "placas": [

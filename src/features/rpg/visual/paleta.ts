@@ -757,6 +757,35 @@ export const APARENCIAS: Record<string, Aparencia> = {
     golaV: '#f3f3ef',
     meiao: '#0f5a3c',
   },
+  // Goleiros do campo. O do gol que o jogador ataca é do time da Livia: as mesmas cores do
+  // uniforme dela (verde-escuro com gola em V branca, calção branco, meião verde), sem escudo nem
+  // marca. O do outro gol, "do jogador", veste a roupa de goleiro toda preta, de manga comprida.
+  goleiro_verde: {
+    pele: '#d9a47e',
+    cabelo: '#2a1d14',
+    camisa: '#0f5a3c',
+    calca: '#f3f3ef',
+    sapato: '#16181a',
+    detalhe: null,
+    barba: '#2a1d14',
+    barbaRala: true,
+    mangaCurta: true,
+    bermuda: true,
+    solado: '#f3f3ef',
+    golaV: '#f3f3ef',
+    meiao: '#0f5a3c',
+  },
+  goleiro_preto: {
+    pele: '#b07650',
+    cabelo: '#121010',
+    camisa: '#111113',
+    calca: '#111113',
+    sapato: '#0b0b0c',
+    detalhe: null,
+    bermuda: true,
+    solado: '#2a2a2e',
+    meiao: '#111113',
+  },
   // Michael, o NPC homenagem (não é do elenco): cabelo preto até o ombro. Na rua, jaqueta
   // vermelha aberta com detalhes pretos e calça vermelha (só cores e formas, sem logo nem arte de
   // ninguém); dentro dos prédios, tudo preto com a camiseta clara aparecendo na jaqueta.

@@ -1,5 +1,5 @@
 // Constantes do mundo do RPG. Mudou uma → sobe VERSAO_MUNDO e atualiza o golden master.
-export const VERSAO_MUNDO = 'rpg-31'
+export const VERSAO_MUNDO = 'rpg-32'
 
 export const TICKS_POR_SEGUNDO = 60
 export const DT = 1 / TICKS_POR_SEGUNDO
@@ -214,7 +214,20 @@ export const ALTURA_DEFESA_LIVIA = 2.1
 // Sem lance, espera a DIST_GUARDA da bola, entre ela e o gol que defende; com a bola perto do gol,
 // na meta, RECUO_LIVIA à frente da linha, entre as traves.
 export const DIST_GUARDA = 4
-export const RECUO_LIVIA = 0.8
+export const RECUO_LIVIA = 1.8
+
+// Goleiros (goleiros.ts), um em cada gol, RECUO_GOLEIRO à frente da linha, acompanhando a bola em
+// z a VEL_GOLEIRO. Cada bola que entra na frente dele indo para dentro do gol (entre as traves e
+// por baixo do travessão) é defendida com CHANCE_DEFESA_GOLEIRO, sorteada no `estado.rng`. A defesa
+// devolve a bola para o campo com REBOTE_GOLEIRO da velocidade, no mínimo VEL_MIN_REBOTE_GOLEIRO.
+// Depois de defender ou de sofrer o gol, fica TICKS_MERGULHO_GOLEIRO no chão do mergulho.
+export const CHANCE_DEFESA_GOLEIRO = 0.5
+export const TICKS_MERGULHO_GOLEIRO = 30
+export const RECUO_GOLEIRO = 0.4
+export const RAIO_GOLEIRO = 0.3
+export const VEL_GOLEIRO = 3.5 / TICKS_POR_SEGUNDO
+export const REBOTE_GOLEIRO = 0.35
+export const VEL_MIN_REBOTE_GOLEIRO = 0.15
 
 // Michael, o NPC homenagem (michael.ts): na rua corre como o jogador correndo; dentro, anda como
 // ele andando. Para TICKS_PARADA_MICHAEL (4 s) diante de cada esconderijo com cartão. O caminho sai

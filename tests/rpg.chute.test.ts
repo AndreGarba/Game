@@ -25,11 +25,12 @@ const esperar = (e: EstadoMundo, ticks: number) => {
 }
 
 // Bola parada a `dist` da linha do gol direito, jogador encostado nela olhando para o gol. Sem a
-// Livia no lance, a não ser que o teste a queira.
+// Livia no lance, a não ser que o teste a queira, e sem goleiros (rpg.goleiros.test.ts).
 function naFrenteDoGol(dist: number, comLivia = false): EstadoMundo {
   const e = criarMundo(7)
   e.figurantes = []
   if (!comLivia) e.livia.recarga = Number.MAX_SAFE_INTEGER
+  e.goleiros = []
   e.bola.x = LINHA_DIREITA - dist
   e.bola.z = CZ
   Object.assign(e.jogador, { x: e.bola.x - 0.5, z: CZ, dirX: 1, dirZ: 0 })

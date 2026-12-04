@@ -35,13 +35,14 @@ import {
   VY_CHUTE_MAX,
   VY_MIN_QUIQUE,
 } from './constantes.ts'
+import { defesaDosGoleiros, GOL_QUE_O_JOGADOR_ATACA } from './goleiros.ts'
 import type { Bola, EstadoMundo, LadoDoGol, Retangulo } from './tipos.ts'
 
 // Bola do campo de futebol. Mora no motor, como os balões: o chute e a condução dependem do
 // jogador a cada tick, e o gol precisa sair igual com as mesmas entradas. Rola com atrito e tem
 // altura (`y`, como a do balão): no ar cai com a gravidade e quica no chão perdendo energia; quica
-// também nos sólidos mais altos que ela (traves e redes inclusive) e nas bordas do mapa. Não
-// sorteia nada, então não gasta o `estado.rng`.
+// também nos sólidos mais altos que ela (traves e redes inclusive) e nas bordas do mapa. A bola
+// não sorteia nada; quem gasta o `estado.rng` no lance é o goleiro (goleiros.ts), antes do gol.
 
 export const CENTRO_X = CAMPO.x + CAMPO.largura / 2
 export const CENTRO_Z = CAMPO.z + CAMPO.profundidade / 2
@@ -271,21 +272,24 @@ export function passoBola(estado: EstadoMundo): void {
       b.vz = frear(b.vz)
     }
   }
+  defesaDosGoleiros(estado)
   if (b.espera === 0 && dentroAntes && alemDaLinha(b) && !porBaixo(b)) {
     b.espera = TICKS_VOLTA_POR_CIMA
   }
   if (b.espera === 0) {
     const lado = golDe(b)
     if (lado) {
-      // Gol é de quem tocou por último de propósito: o chute do jogador que a Livia desviou para
-      // dentro continua do jogador. Só o gol do jogador solta o confete.
+      // O gol conta para quem ataca aquele gol: o direito é do jogador, o esquerdo é da Livia.
+      // Autor é quem tocou por último de propósito (o chute que um goleiro ou a Livia desviou
+      // continua de quem chutou); no gol do próprio time, é gol contra. Só o gol do jogador solta o
+      // confete.
       const autor = b.autor ?? 'jogador'
-      if (autor === 'livia') estado.livia.gols += 1
-      else {
+      const doJogador = lado === GOL_QUE_O_JOGADOR_ATACA
+      if (doJogador) {
         b.gols += 1
         estado.festa = { cena: 'rua', x: b.x, z: b.z, tick: estado.tick }
-      }
-      b.ultimoGol = { tick: estado.tick, lado, autor }
+      } else estado.livia.gols += 1
+      b.ultimoGol = { tick: estado.tick, lado, autor, contra: doJogador !== (autor === 'jogador') }
       b.espera = TICKS_VOLTA_GOL
     } else if (foraDoCampo(b)) b.espera = TICKS_VOLTA_FORA
   }

@@ -488,7 +488,9 @@
       "potenciaMaxima": "¡MÁX!",
       "gol": "Gooooooollllllllll",
       "golLivia": "¡Gol de Livia!",
-      "defesa": "¡Atajada de Livia!"
+      "defesa": "¡Atajada de Livia!",
+      "defesaGoleiro": "¡Atajada del arquero!",
+      "golContra": "¡¡Gol en contra!! ¿Qué estás haciendo?"
     },
     "manifestantes": {
       "placas": [

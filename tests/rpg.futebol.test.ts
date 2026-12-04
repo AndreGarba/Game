@@ -26,11 +26,12 @@ const esperar = (e: EstadoMundo, ticks: number) => {
 const CENTRO = { x: CAMPO.x + CAMPO.largura / 2, z: CAMPO.z + CAMPO.profundidade / 2 }
 
 // Rua sem figurantes, jogador e bola onde o teste quiser. A Livia fica fora do lance (não toca na
-// bola): as regras dela estão em rpg.livia.test.ts.
+// bola), e os goleiros também: as regras deles estão em rpg.livia.test.ts e rpg.goleiros.test.ts.
 function noCampo(jogador: { x: number; z: number; dirX: number; dirZ: number }, bola: { x: number; z: number }): EstadoMundo {
   const e = criarMundo(7)
   e.figurantes = []
   e.livia.recarga = Number.MAX_SAFE_INTEGER
+  e.goleiros = []
   Object.assign(e.jogador, jogador)
   e.bola.x = bola.x
   e.bola.z = bola.z
@@ -116,22 +117,31 @@ describe('campo de futebol', () => {
     expect(e.bola.vx).toBeLessThan(0)
   })
 
-  for (const lado of ['esquerdo', 'direito'] as const) {
-    it(`gol no ${lado}: conta, solta o confete e a bola volta ao centro`, () => {
-      const sinal = lado === 'esquerdo' ? -1 : 1
-      const linha = lado === 'esquerdo' ? CAMPO.x : CAMPO.x + CAMPO.largura
-      const bola = { x: linha - sinal * 5, z: CENTRO.z }
-      const e = noCampo({ x: bola.x - sinal * 0.5, z: bola.z, dirX: sinal, dirZ: 0 }, bola)
-      chutar(e)
-      expect(esperarGol(e)).toBe(true)
-      expect(e.bola.ultimoGol?.lado).toBe(lado)
-      expect(e.festa).toMatchObject({ cena: 'rua', tick: e.bola.ultimoGol!.tick })
-      // Fica na rede e, passado o tempo, volta ao centro parada; não conta gol de novo.
-      esperar(e, TICKS_VOLTA_GOL)
-      expect(e.bola.gols).toBe(1)
-      expect(e.bola).toMatchObject({ x: CENTRO.x, z: CENTRO.z, vx: 0, vz: 0, espera: 0 })
-    })
-  }
+  it('gol no direito (o que o jogador ataca): conta, solta o confete e a bola volta ao centro', () => {
+    const bola = { x: CAMPO.x + CAMPO.largura - 5, z: CENTRO.z }
+    const e = noCampo({ x: bola.x - 0.5, z: bola.z, dirX: 1, dirZ: 0 }, bola)
+    chutar(e)
+    expect(esperarGol(e)).toBe(true)
+    expect(e.bola.ultimoGol).toMatchObject({ lado: 'direito', autor: 'jogador', contra: false })
+    expect(e.festa).toMatchObject({ cena: 'rua', tick: e.bola.ultimoGol!.tick })
+    // Fica na rede e, passado o tempo, volta ao centro parada; não conta gol de novo.
+    esperar(e, TICKS_VOLTA_GOL)
+    expect(e.bola.gols).toBe(1)
+    expect(e.bola).toMatchObject({ x: CENTRO.x, z: CENTRO.z, vx: 0, vz: 0, espera: 0 })
+  })
+
+  it('gol do jogador no esquerdo é gol contra: conta para a Livia, sem confete', () => {
+    const bola = { x: CAMPO.x + 5, z: CENTRO.z }
+    const e = noCampo({ x: bola.x + 0.5, z: bola.z, dirX: -1, dirZ: 0 }, bola)
+    chutar(e)
+    for (let i = 0; i < 200 && !e.bola.ultimoGol; i++) passoMundo(e, PARADO)
+    expect(e.bola.ultimoGol).toMatchObject({ lado: 'esquerdo', autor: 'jogador', contra: true })
+    expect(e.bola.gols).toBe(0)
+    expect(e.livia.gols).toBe(1)
+    expect(e.festa).toBeNull()
+    esperar(e, TICKS_VOLTA_GOL)
+    expect(e.bola).toMatchObject({ x: CENTRO.x, z: CENTRO.z, vx: 0, vz: 0, espera: 0 })
+  })
 
   it('bola na trave quica de volta e não é gol', () => {
     const z = CENTRO.z - BOCA_GOL / 2 - 0.05

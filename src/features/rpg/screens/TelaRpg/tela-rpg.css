@@ -441,6 +441,19 @@
   font-size: var(--texto-lance-livia);
 }
 
+.tela-rpg__gol--defesaGoleiro {
+  font-size: var(--texto-lance-livia);
+}
+
+/* Gol contra: a frase é longa, então quebra em linhas, no vermelho do susto. */
+.tela-rpg__gol--golContra {
+  width: 80%;
+  color: var(--cor-gol-contra);
+  font-size: var(--texto-lance-livia);
+  text-align: center;
+  white-space: normal;
+}
+
 .tela-rpg__canvas--clicavel {
   cursor: pointer;
 }
