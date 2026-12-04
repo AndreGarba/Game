@@ -1,11 +1,11 @@
 // Michael, o NPC homenagem: volta pelos esconderijos com cartão da cena, parada de 4 s, roupa por
-// cena, soco, grito pelo toque (no log do replay) e nada de rng.
+// cena, soco, grito pelo A (alvo próprio, alcance generoso) e nada de rng.
 import { describe, expect, it } from 'vitest'
 import { ESCONDERIJOS } from '../src/engine/rpg/cartoes.ts'
 import { CENAS } from '../src/engine/rpg/cenas.ts'
-import { ALCANCE_INTERACAO, RAIO_MICHAEL, TICKS_PARADA_MICHAEL, TICKS_TOMBO, VEL_MICHAEL_ANDANDO, VEL_MICHAEL_CORRENDO } from '../src/engine/rpg/constantes.ts'
+import { ALCANCE_INTERACAO, ALCANCE_MICHAEL, CELULA_MICHAEL, DIST_PARADA_MICHAEL, LARGURA_BONECO, RAIO_JOGADOR, RAIO_MICHAEL, TICKS_PARADA_MICHAEL, TICKS_TOMBO, VEL_MICHAEL_ANDANDO, VEL_MICHAEL_CORRENDO } from '../src/engine/rpg/constantes.ts'
 import { ENTRADA_PARADA, criarMundo, passoMundo } from '../src/engine/rpg/mundo.ts'
-import { entrarMichael, paradaDoEsconderijo, passoMichael, VISUAL_MICHAEL_DENTRO, VISUAL_MICHAEL_RUA } from '../src/engine/rpg/michael.ts'
+import { entrarMichael, ID_MICHAEL, paradaDoEsconderijo, passoMichael, VISUAL_MICHAEL_DENTRO, VISUAL_MICHAEL_RUA } from '../src/engine/rpg/michael.ts'
 import { COMANDOS_RPG, criarGravadorRpg, criarReplayRpg, avancarReplayRpg } from '../src/engine/rpg/replay.ts'
 import type { EstadoMundo, IdCena } from '../src/engine/rpg/tipos.ts'
 
@@ -33,7 +33,8 @@ function chegadas(e: EstadoMundo, ticks: number): { chave: string; tick: number 
 }
 
 describe('Michael', () => {
-  it('todo esconderijo tem parada alcançável, com o esconderijo ao alcance do A', () => {
+  it('todo esconderijo tem parada alcançável, a uns 4 bonecos dele e fora do asfalto', () => {
+    expect(DIST_PARADA_MICHAEL).toBeCloseTo(4 * LARGURA_BONECO)
     for (const esc of ESCONDERIJOS) {
       const p = paradaDoEsconderijo(esc)
       expect(p, esc.chave).not.toBeNull()
@@ -43,7 +44,14 @@ describe('Michael', () => {
       const r = npc ? { x: npc.x - 0.35, z: npc.z - 0.35, largura: 0.7, profundidade: 0.7 } : s!
       const fx = Math.max(r.x - (p!.x + RAIO_MICHAEL), 0, p!.x - RAIO_MICHAEL - (r.x + r.largura))
       const fz = Math.max(r.z - (p!.z + RAIO_MICHAEL), 0, p!.z - RAIO_MICHAEL - (r.z + r.profundidade))
-      expect(fx * fx + fz * fz, esc.chave).toBeLessThan(ALCANCE_INTERACAO * ALCANCE_INTERACAO)
+      const d = Math.hypot(fx, fz)
+      // Hoje cabe em todo lugar, até nos interiores: nem mais perto, nem muito além.
+      expect(d, esc.chave).toBeGreaterThanOrEqual(DIST_PARADA_MICHAEL)
+      expect(d, esc.chave).toBeLessThan(DIST_PARADA_MICHAEL + 2 * CELULA_MICHAEL)
+      for (const a of cena.decoracoes.filter((x) => x.visual === 'asfalto')) {
+        const em = p!.x + RAIO_MICHAEL > a.x && p!.x - RAIO_MICHAEL < a.x + a.largura && p!.z + RAIO_MICHAEL > a.z && p!.z - RAIO_MICHAEL < a.z + a.profundidade
+        expect(em, esc.chave).toBe(false)
+      }
     }
   })
 
@@ -163,22 +171,98 @@ describe('Michael', () => {
     expect(visitados.size).toBe(m.rota.length)
   }, 60_000)
 
-  it('toque: grava gritoEm, entra no log com o último código e o replay refaz igual', () => {
-    expect(COMANDOS_RPG[COMANDOS_RPG.length - 1]).toBe('clicarMichael')
-    const e = criarMundo(4321)
-    const gravador = criarGravadorRpg()
-    for (let i = 0; i < 300; i++) {
-      const entrada = { ...ENTRADA_PARADA, dx: i < 120 ? 1 : 0, clicarMichael: i === 200 }
-      gravador.passo(e.tick, entrada)
-      passoMundo(e, entrada)
+  it('A: com ele ao alcance (generoso) vira alvo, grava gritoEm e não revista nada', () => {
+    const e = mundoNa('rua', 4321)
+    const m = e.michael
+    for (const p of m.rota) e.cartoes.revistados[p.chave] = true
+    while (m.espera === 0) passoMundo(e, ENTRADA_PARADA)
+    // Do lado (dx, dz) dele, a `borda` de distância entre as bordas.
+    const lado = (dx: number, dz: number, borda: number) => {
+      const centro = borda + RAIO_MICHAEL + RAIO_JOGADOR
+      e.jogador.x = m.x + dx * centro
+      e.jogador.z = m.z + dz * centro
+      passoMundo(e, ENTRADA_PARADA)
     }
-    expect(e.michael.gritoEm).toBe(201)
-    expect(gravador.log).toContainEqual([200, COMANDOS_RPG.indexOf('clicarMichael')])
-    const log = [...gravador.log, [299, COMANDOS_RPG.indexOf('voltar')] as const]
-    const replay = criarReplayRpg(4321, e.personagem, log)
-    avancarReplayRpg(replay, log, 300)
-    expect(replay.estado.michael).toEqual(e.michael)
+    const dentro = ALCANCE_MICHAEL - 0.1
+    expect(dentro).toBeGreaterThan(ALCANCE_INTERACAO)
+    const dir = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).find(([dx, dz]) => {
+      lado(dx, dz, dentro)
+      return e.alvo?.tipo === 'michael'
+    })
+    expect(dir, 'algum lado livre de porta e conversa').toBeDefined()
+    expect(e.alvo).toEqual({ id: ID_MICHAEL, tipo: 'michael' })
+    lado(dir![0], dir![1], ALCANCE_MICHAEL + 0.1)
+    expect(e.alvo?.tipo).not.toBe('michael')
+    lado(dir![0], dir![1], dentro)
+    const revistas = e.cartoes.ultimaRevista
+    passoMundo(e, { ...ENTRADA_PARADA, interagir: true })
+    expect(m.gritoEm).toBe(e.tick)
+    expect(e.cartoes.ultimaRevista).toBe(revistas)
+    expect(e.dialogo).toBeNull()
   })
+
+  it('prioridade: contra o revistar fica o mais perto; porta ganha dele', () => {
+    const e = mundoNa('rua', 4321)
+    const m = e.michael
+    m.espera = 1_000_000
+    const esc = ESCONDERIJOS.find((x) => x.cena === 'rua' && x.tipo === 'solido' && !CENAS.rua.solidos.find((s) => s.id === x.id)!.interacao)!
+    const s = CENAS.rua.solidos.find((x) => x.id === esc.id)!
+    // Encostado no objeto, com o Michael a 1 m: procura o cartão.
+    const jx = s.x + s.largura + RAIO_JOGADOR
+    const jz = s.z + s.profundidade / 2
+    e.jogador.x = jx
+    e.jogador.z = jz
+    m.x = jx + 1 + RAIO_JOGADOR + RAIO_MICHAEL
+    m.z = jz
+    passoMundo(e, ENTRADA_PARADA)
+    expect(e.alvo).toEqual({ id: esc.id, tipo: 'revistar' })
+    // Em cima do Michael, a 0,6 m do objeto: o grito.
+    e.jogador.x = jx + 0.6
+    m.x = e.jogador.x
+    passoMundo(e, ENTRADA_PARADA)
+    expect(e.alvo?.tipo).toBe('michael')
+
+    // Na porta, com ele do lado: a porta ganha.
+    const porta = CENAS.rua.portas[0]!
+    e.jogador.x = porta.x + porta.largura / 2
+    e.jogador.z = porta.z + porta.profundidade + RAIO_JOGADOR
+    m.x = e.jogador.x + 0.5
+    m.z = e.jogador.z
+    passoMundo(e, ENTRADA_PARADA)
+    expect(e.alvo?.tipo).toBe('porta')
+  })
+
+  it('replay: o grito vai pelo A; o código antigo clicarMichael fica no fim e não faz nada', () => {
+    expect(COMANDOS_RPG[COMANDOS_RPG.length - 1]).toBe('clicarMichael')
+    const semente = 4321
+    const base = criarMundo(semente)
+    const gravador = criarGravadorRpg()
+    let gritou = -1
+    for (let i = 0; i < 60 * 60 && gritou < 0; i++) {
+      const perto = base.alvo?.tipo === 'michael'
+      const m = base.michael
+      const entrada = { ...ENTRADA_PARADA, interagir: perto, dx: perto ? 0 : Math.sign(m.x - base.jogador.x), dz: perto ? 0 : Math.sign(m.z - base.jogador.z) }
+      gravador.passo(base.tick, entrada)
+      passoMundo(base, entrada)
+      if (base.michael.gritoEm !== null) gritou = base.tick
+    }
+    expect(gritou).toBeGreaterThan(0)
+    expect(base.michael.gritoEm).toBe(gritou)
+    // Um último botão, para o replay ir até aqui.
+    const fim = { ...ENTRADA_PARADA, voltar: true }
+    gravador.passo(base.tick, fim)
+    passoMundo(base, fim)
+    const log = gravador.log
+    const replay = criarReplayRpg(semente, base.personagem, log)
+    avancarReplayRpg(replay, log, base.tick)
+    expect(replay.estado.michael).toEqual(base.michael)
+
+    // O mesmo log com clicarMichael no meio chega no mesmo mundo.
+    const comAntigo = [...log, [base.tick - 5, COMANDOS_RPG.indexOf('clicarMichael')] as const].sort((a, b) => a[0] - b[0])
+    const outro = criarReplayRpg(semente, base.personagem, comAntigo)
+    avancarReplayRpg(outro, comAntigo, base.tick)
+    expect(outro.estado).toEqual(replay.estado)
+  }, 60_000)
 
   it('carro para por ele: ninguém fica dentro de um carro', () => {
     for (const semente of [1234, 98765, 555]) {

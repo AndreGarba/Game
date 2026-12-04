@@ -251,7 +251,7 @@ para editar: o Vite acha o arquivo pelo nome (`import.meta.glob` em
 
 | Arquivo | Formato | Duração | Observação |
 | --- | --- | --- | --- |
-| `michael-grito.mp3` (ou `.ogg`, `.wav`, `.webm`) | MP3 é o mais compatível (Safari não toca `.ogg`) | até ~1 s | Corte o silêncio do começo, senão o grito sai atrasado do toque. Normalize perto de −1 dBFS: o jogo toca a 60% do volume |
+| `michael-grito.mp3` (ou `.ogg`, `.wav`, `.webm`) | MP3 é o mais compatível (Safari não toca `.ogg`) | até ~1 s | Corte o silêncio do começo, senão o grito sai atrasado do A. Normalize perto de −1 dBFS: o jogo toca a 60% do volume |
 
 Com dois formatos, vale o primeiro desta ordem: mp3, ogg, wav, webm. O arquivo entra no precache
 da PWA (roda offline) e no repositório, então **use só gravação que vocês têm direito de usar**.

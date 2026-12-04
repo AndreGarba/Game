@@ -1,5 +1,5 @@
 // Constantes do mundo do RPG. Mudou uma → sobe VERSAO_MUNDO e atualiza o golden master.
-export const VERSAO_MUNDO = 'rpg-29'
+export const VERSAO_MUNDO = 'rpg-30'
 
 export const TICKS_POR_SEGUNDO = 60
 export const DT = 1 / TICKS_POR_SEGUNDO
@@ -229,6 +229,13 @@ export const CELULA_MICHAEL = 0.2
 export const CUSTO_FAIXA_MICHAEL = 6
 export const TICKS_TRAVADO_MICHAEL = 30
 export const TICKS_DESVIO_MICHAEL = 20
+// O A no Michael (o grito): da borda do jogador à borda dele, o dobro do A normal, porque ele corre.
+export const ALCANCE_MICHAEL = 1.8
+// Largura do boneco de braço a braço (personagem.ts: braços em ±0,34 m, com 0,15 m de largura).
+export const LARGURA_BONECO = 0.83
+// O Michael para a uns 4 bonecos lado a lado do esconderijo (da borda dele à borda do objeto),
+// para não entregar onde está o cartão. Onde não cabe, para o mais longe que der.
+export const DIST_PARADA_MICHAEL = 4 * LARGURA_BONECO
 
 // Corrida de patinetes em volta do quarteirão (corrida.ts). Três voltas de ~216 m. Contagem de
 // 3 s no grid; o patinete do jogador chega a 8,5 m/s em ~1 s e, solto o direcional, freia em

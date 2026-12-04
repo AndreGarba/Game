@@ -3,7 +3,7 @@ import { ESCONDERIJOS, type Esconderijo } from './cartoes.ts'
 import { CENAS, FAIXAS_CARROS, POSICAO_INICIAL } from './cenas.ts'
 import { bloqueios, moverCaixa } from './colisao.ts'
 import {
-  ALCANCE_INTERACAO,
+  DIST_PARADA_MICHAEL,
   CELULA_MICHAEL,
   CUSTO_FAIXA_MICHAEL,
   LARGURA_CARRO,
@@ -158,29 +158,35 @@ function retanguloDo(esc: Esconderijo): Retangulo {
 }
 
 /**
- * Onde ele para diante do esconderijo: a célula alcançável mais perto, com o esconderijo ao alcance
- * do A (da borda dele à borda do objeto, como o do jogador). Null se não houver nenhuma.
+ * Onde ele para diante do esconderijo: a célula alcançável e fora do asfalto mais perto de
+ * DIST_PARADA_MICHAEL (da borda dele à borda do objeto) sem ficar mais perto que isso; num
+ * interior onde não cabe, a mais longe. Null se não houver nenhuma.
  */
 export function paradaDoEsconderijo(esc: Esconderijo): ParadaMichael | null {
   if (PARADAS.has(esc.chave)) return PARADAS.get(esc.chave)!
   const g = grade(esc.cena)
   const r = retanguloDo(esc)
-  const alcance = ALCANCE_INTERACAO + RAIO_MICHAEL + CELULA_MICHAEL
+  const alcance = DIST_PARADA_MICHAEL + RAIO_MICHAEL + CELULA_MICHAEL
+  const alvo2 = DIST_PARADA_MICHAEL * DIST_PARADA_MICHAEL
+  const asfalto = CENAS[esc.cena].decoracoes.filter((d) => d.visual === 'asfalto')
   const i0 = Math.max(0, Math.floor((r.x - alcance) / CELULA_MICHAEL))
   const i1 = Math.min(g.colunas - 1, Math.floor((r.x + r.largura + alcance) / CELULA_MICHAEL))
   const k0 = Math.max(0, Math.floor((r.z - alcance) / CELULA_MICHAEL))
   const k1 = Math.min(g.linhas - 1, Math.floor((r.z + r.profundidade + alcance) / CELULA_MICHAEL))
   let melhor: ParadaMichael | null = null
-  let melhorD2 = ALCANCE_INTERACAO * ALCANCE_INTERACAO
+  let melhorD2 = -1
   for (let k = k0; k <= k1; k++) {
     for (let i = i0; i <= i1; i++) {
       if (!g.alcancavel[k * g.colunas + i]) continue
       const x = centro(i)
       const z = centro(k)
+      if (asfalto.some((a) => x + RAIO_MICHAEL > a.x && x - RAIO_MICHAEL < a.x + a.largura && z + RAIO_MICHAEL > a.z && z - RAIO_MICHAEL < a.z + a.profundidade)) continue
       const fx = Math.max(r.x - (x + RAIO_MICHAEL), 0, x - RAIO_MICHAEL - (r.x + r.largura))
       const fz = Math.max(r.z - (z + RAIO_MICHAEL), 0, z - RAIO_MICHAEL - (r.z + r.profundidade))
       const d2 = fx * fx + fz * fz
-      if (d2 < melhorD2) {
+      // Sem raiz: entre as que chegam na distância, a mais perto dela; senão, a mais longe.
+      const melhora = melhorD2 < alvo2 ? d2 > melhorD2 : d2 >= alvo2 && d2 < melhorD2
+      if (melhora) {
         melhorD2 = d2
         melhor = { chave: esc.chave, x, z, olharX: r.x + r.largura / 2, olharZ: r.z + r.profundidade / 2 }
       }
@@ -298,10 +304,12 @@ export function michaelDePe(estado: EstadoMundo): boolean {
   return estado.michael.cena === estado.cena && estado.michael.tombo === 0
 }
 
-/** Toque ou clique nele: o grito (a tela toca o som quando `gritoEm` muda). */
+/** O A nele: o grito (a tela toca o som e mostra o balão quando `gritoEm` muda). */
 export function gritarMichael(estado: EstadoMundo): void {
   if (estado.michael.cena === estado.cena) estado.michael.gritoEm = estado.tick
 }
+
+
 
 /** Soco: cai pela linha do tempo do tombo e, de pé, retoma a volta de onde estava. */
 export function derrubarMichael(estado: EstadoMundo, sentidoX: number, sentidoZ: number): void {
