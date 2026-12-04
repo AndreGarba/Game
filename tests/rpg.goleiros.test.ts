@@ -256,7 +256,7 @@ describe('goleiros', () => {
   })
 
   it.each([
-    ['pt', pt, 'Gol contra!!, o que você ta fazendo?'],
+    ['pt', pt, 'Gol contra!! O que você está fazendo?'],
     ['en', en, null],
     ['es', es, null],
   ] as const)('%s: a mensagem do gol contra existe', (_, idioma, texto) => {

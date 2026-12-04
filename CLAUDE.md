@@ -458,7 +458,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   conta para o outro time. A bola volta ao centro depois de `TICKS_VOLTA_GOL`; saiu pelas linhas,
   volta depois de `TICKS_VOLTA_FORA`. A `TelaRpg` reage a `ultimoGol` com a mensagem
   `rpg.futebol.gol` ("Gooooooollllllllll"), `rpg.futebol.golLivia` ou, no gol contra do jogador,
-  `rpg.futebol.golContra` ("Gol contra!!, o que você ta fazendo?", em vermelho, quebrando em
+  `rpg.futebol.golContra` ("Gol contra!! O que você está fazendo?", em vermelho, quebrando em
   linhas). Figurante não toca na bola.
 - **Livia** (`src/engine/rpg/livia.ts`, `estado.livia`): NPC do campo, **não é do elenco** (não
   entra no `ELENCO` nem na seleção, e não esconde cartão). Cabelo longo e liso, castanho-claro com
