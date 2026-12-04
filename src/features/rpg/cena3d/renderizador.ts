@@ -106,21 +106,6 @@ const ALTURA_PULO_DEFESA = 0.35
 // Toque na Livia: a caixa dela na tela, dos pés ao alto da cabeça, com folga para o dedo.
 const ALTURA_LIVIA = 2
 const FOLGA_TOQUE = 14
-// Toque no Michael: ele corre, e entre ver e o dedo chegar ele já andou meio corpo. Vale o lugar
-// onde ele foi desenhado nos últimos JANELA_TOQUE_MICHAEL segundos, numa caixa mais larga, com
-// piso em pixels para o celular deitado, onde a pessoa tem uns 50 px de altura.
-const JANELA_TOQUE_MICHAEL = 0.45
-const FOLGA_TOQUE_MICHAEL = 24
-const MEIA_LARGURA_MIN_MICHAEL = 24
-
-/** Pessoa na tela, em pixels do canvas: centro em x, alto da cabeça, pés e meia-largura. */
-interface CaixaNaTela {
-  tempo: number
-  x: number
-  topo: number
-  base: number
-  meia: number
-}
 // Balão do grito do Michael (a etiqueta, com o texto do grito): quanto tempo fica aceso, em ticks.
 const TICKS_BALAO_MICHAEL = 75
 const ALTURA_CARRO = 1.5
@@ -236,11 +221,8 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
   let livia: Personagem | null = null
   const posLivia = new THREE.Vector3()
   let liviaNaTela = false
-  // O Michael, refeito a cada cena (a roupa muda por cena); `posMichael`, para o toque.
+  // O Michael, refeito a cada cena (a roupa muda por cena).
   let michael: Personagem | null = null
-  const posMichael = new THREE.Vector3()
-  let michaelNaTela = false
-  let rastroMichael: CaixaNaTela[] = []
   let etiquetas: EtiquetaDoElenco[] = []
   const etiquetasAcesas = new Set<string>()
   let largura = 1
@@ -261,8 +243,6 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     livia = null
     liviaNaTela = false
     michael = null
-    michaelNaTela = false
-    rastroMichael = []
     etiquetasAcesas.clear()
     idMontada = id
     alturaVisivel = ALTURA_VISIVEL[id]
@@ -437,7 +417,6 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     sol.position.set(alvoCamera.x + 10, alvoCamera.y + 22, alvoCamera.z + 6)
     sol.target.position.copy(alvoCamera)
     camera.updateMatrixWorld()
-    guardarRastroDoMichael()
     etiquetas = posicionarEtiquetas(doElenco, x, z, naCorrida)
     if (balaoMichael) etiquetas.push(balaoMichael)
 
@@ -583,7 +562,6 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
   // dentro, como o motor mandar. Devolve o balão do grito, se estiver aceso.
   function desenharMichael(estado: EstadoMundo, alfa: number, dt: number, trocou: boolean): EtiquetaDoElenco | null {
     const m = estado.michael
-    michaelNaTela = false
     if (m.cena !== estado.cena) {
       if (michael) michael.raiz.visible = false
       return null
@@ -597,8 +575,6 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     const mx = trocou ? m.x : m.xAnterior + (m.x - m.xAnterior) * alfa
     const mz = trocou ? m.z : m.zAnterior + (m.z - m.zAnterior) * alfa
     michael.raiz.position.set(mx, 0, mz)
-    posMichael.set(mx, 0, mz)
-    michaelNaTela = true
     const angulo = m.tombo > 0 ? anguloDaDirecao(-m.tomboX, -m.tomboZ) : anguloDaDirecao(m.dirX, m.dirZ)
     animarPersonagem(michael, m.fasePasso * RADIANOS_POR_TICK, m.andando, tempo + 3, angulo, dt, m.correndo)
     zerarPoses(michael)
@@ -623,33 +599,18 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     }
   }
 
-  // Projeta os pés e o alto da cabeça da pessoa em `pos` e devolve o retângulo em volta dos dois,
-  // com folga para o dedo (em pixels do canvas, como o `clientWidth`).
-  function caixaNaTela(pos: THREE.Vector3, folga: number, meiaMinima: number): CaixaNaTela {
-    const pes = pos.clone().project(camera)
-    const cabeca = pos.clone().setY(ALTURA_LIVIA).project(camera)
-    const x = ((pes.x + 1) / 2) * largura
-    const base = ((1 - pes.y) / 2) * altura
-    const topo = ((1 - cabeca.y) / 2) * altura
-    return { tempo, x, topo: topo - folga, base: base + folga, meia: Math.max((base - topo) * 0.22, meiaMinima) + folga }
-  }
-
-  function dentro(c: CaixaNaTela, px: number, py: number): boolean {
-    return Math.abs(px - c.x) <= c.meia && py >= c.topo && py <= c.base
-  }
-
-  function guardarRastroDoMichael() {
-    while (rastroMichael.length > 0 && tempo - rastroMichael[0]!.tempo > JANELA_TOQUE_MICHAEL) rastroMichael.shift()
-    if (michaelNaTela) rastroMichael.push(caixaNaTela(posMichael, FOLGA_TOQUE_MICHAEL, MEIA_LARGURA_MIN_MICHAEL))
-    else rastroMichael = []
-  }
-
+  // O toque (em pixels do canvas, como o `clientWidth`) caiu na Livia? Projeta os pés e o alto
+  // da cabeça e aceita um retângulo em volta dos dois, com folga para o dedo.
   function tocouNaLivia(px: number, py: number): boolean {
-    return liviaNaTela && idMontada === 'rua' && dentro(caixaNaTela(posLivia, FOLGA_TOQUE, 0), px, py)
-  }
-
-  function tocouNoMichael(px: number, py: number): boolean {
-    return michaelNaTela && rastroMichael.some((c) => dentro(c, px, py))
+    if (!liviaNaTela || idMontada !== 'rua') return false
+    const tela = (v: THREE.Vector3) => {
+      const p = v.clone().project(camera)
+      return { x: ((p.x + 1) / 2) * largura, y: ((1 - p.y) / 2) * altura }
+    }
+    const pes = tela(posLivia)
+    const cabeca = tela(posLivia.clone().setY(ALTURA_LIVIA))
+    const meiaLargura = (pes.y - cabeca.y) * 0.22 + FOLGA_TOQUE
+    return Math.abs(px - pes.x) <= meiaLargura && py >= cabeca.y - FOLGA_TOQUE && py <= pes.y + FOLGA_TOQUE
   }
 
   function desenharCartao(estado: EstadoMundo, alfa: number) {
@@ -692,7 +653,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     renderizador.dispose()
   }
 
-  return { desenhar, redimensionar, destruir, tocouNaLivia, tocouNoMichael, etiquetasDoElenco: () => etiquetas }
+  return { desenhar, redimensionar, destruir, tocouNaLivia, etiquetasDoElenco: () => etiquetas }
 }
 
 export type RenderizadorRpg = ReturnType<typeof criarRenderizador>

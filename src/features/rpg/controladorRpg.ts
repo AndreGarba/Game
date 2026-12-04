@@ -17,7 +17,7 @@ import type { QuadroRpg } from './cena3d/renderizador.ts'
 // Liga o mundo (passo fixo de 60 ticks/s) ao requestAnimationFrame, como o controlador do jogo de
 // exemplo: tempo real acumulado vira ticks, e o desenho interpola entre o tick anterior e o atual.
 
-export type AcaoBotao = 'interagir' | 'voltar' | 'socar' | 'chutar' | 'clicarLivia' | 'clicarMichael'
+export type AcaoBotao = 'interagir' | 'voltar' | 'socar' | 'chutar' | 'clicarLivia'
 
 export interface OpcoesControladorRpg {
   desenhar(quadro: QuadroRpg, instante: number): void
@@ -112,7 +112,6 @@ export function criarControladorRpg(opcoes: OpcoesControladorRpg) {
           socar: botao === 'socar',
           chutar: botao === 'chutar',
           clicarLivia: botao === 'clicarLivia',
-          clicarMichael: botao === 'clicarMichael',
           segurarChute: opcoes.segurandoChute(),
         }
         xAnterior = estado.jogador.x

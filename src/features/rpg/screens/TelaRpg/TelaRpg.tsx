@@ -472,21 +472,13 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
     return renderizadorRef.current?.tocouNaLivia(evento.clientX - caixa.left, evento.clientY - caixa.top) ?? false
   }
 
-  // Toque ou clique no Michael: o grito. Também passa pelo motor (e pelo log do replay).
-  function noMichael(evento: React.PointerEvent<HTMLCanvasElement>) {
-    const caixa = evento.currentTarget.getBoundingClientRect()
-    return renderizadorRef.current?.tocouNoMichael(evento.clientX - caixa.left, evento.clientY - caixa.top) ?? false
-  }
-
   function aoTocarNoCanvas(evento: React.PointerEvent<HTMLCanvasElement>) {
-    if (faseRef.current !== 'jogando') return
-    if (naLivia(evento)) controladorRef.current?.enviar('clicarLivia')
-    else if (noMichael(evento)) controladorRef.current?.enviar('clicarMichael')
+    if (faseRef.current === 'jogando' && naLivia(evento)) controladorRef.current?.enviar('clicarLivia')
   }
 
   function aoPassarNoCanvas(evento: React.PointerEvent<HTMLCanvasElement>) {
     if (evento.pointerType !== 'mouse') return
-    evento.currentTarget.classList.toggle('tela-rpg__canvas--clicavel', naLivia(evento) || noMichael(evento))
+    evento.currentTarget.classList.toggle('tela-rpg__canvas--clicavel', naLivia(evento))
   }
 
   function textoDoAlvo(alvo: Alvo): string {
@@ -494,6 +486,7 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
       return alvo.destino === 'rua' ? t('rpg.acao.sair') : t('rpg.acao.entrar', { lugar: cenas[alvo.destino ?? 'rua'] })
     }
     if (alvo.tipo === 'revistar') return t('rpg.acao.revistar')
+    if (alvo.tipo === 'michael') return t('rpg.acao.michael')
     if (alvo.tipo === 'quadro') return t('rpg.acao.quadro')
     if (alvo.tipo === 'corrida') return t('rpg.acao.corrida')
     const nome = nomes[alvo.id] ?? alvo.id

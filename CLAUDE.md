@@ -126,9 +126,9 @@ pt, en e es, inclusive o "Avenida" (`rpg.cenas.rua` e a placa `rpg.placas.rua`, 
 Porta na parede do fundo de um interior (`z = 0`) é desenhada como porta na parede; nas outras, um
 capacho de saída. **Marca BTG Pactual é interna:** antes de ligar a URL pública do Worker, vale a
 regra de Cloudflare Access para marcas BTG/Pan.
-Versão do mundo: `VERSAO_MUNDO = 'rpg-29'` (rpg-2: botão de correr; rpg-3: banco com agência e
+Versão do mundo: `VERSAO_MUNDO = 'rpg-30'` (rpg-2: botão de correr; rpg-3: banco com agência e
 escritório; rpg-4: Faria Lima, feirão e figurantes; rpg-5: patinete derruba o jogador; rpg-6:
-soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos; rpg-28: Thais, Elian, Marcos, Leandro e Roxa no elenco; rpg-29: Michael, o NPC homenagem que passa pelos esconderijos com cartão) (`src/engine/rpg/constantes.ts`).
+soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos; rpg-28: Thais, Elian, Marcos, Leandro e Roxa no elenco; rpg-29: Michael, o NPC homenagem que passa pelos esconderijos com cartão; rpg-30: grito do Michael pelo A, e não mais pelo toque, e parada a uns 4 bonecos do esconderijo) (`src/engine/rpg/constantes.ts`).
 
 - **O motor do mundo** (`src/engine/rpg/`, barrel próprio em `engine/rpg/index.ts`) segue as regras
   técnicas abaixo: passo fixo, só aritmética básica (a diagonal usa `FATOR_DIAGONAL` escrito à
@@ -144,7 +144,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   em que o botão desceu (soco: botão do punho ou F/J; chute: botão da bola ou R); `segurarChute`
   enquanto o R ou o botão da bola está segurado (enche a potência; soltar chuta), e entrou no fim
   da `Entrada`; `clicarLivia`
-  é o toque ou clique do ponteiro em cima da Livia, que a tela resolve projetando o boneco dela, e `clicarMichael` (opcional, no fim), o mesmo em cima do Michael. Velocidades (`VEL_ANDAR`, `VEL_CORRER`) e cadência
+  é o toque ou clique do ponteiro em cima da Livia, que a tela resolve projetando o boneco dela. Velocidades (`VEL_ANDAR`, `VEL_CORRER`) e cadência
   do passo (`PASSO_ANDANDO`, `PASSO_CORRENDO`, somadas em `jogador.fasePasso`) ficam em
   `constantes.ts`; o desenho só lê `fasePasso` e `correndo`. O d-pad é da tela: "cima" é andar
   para −x e −z, e quem converte é `direcaoNoMundo` (`src/features/rpg/direcao.ts`), não o motor.
@@ -492,11 +492,12 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
     conversa pelo clique).
 - **Michael** (`src/engine/rpg/michael.ts`, `estado.michael`): NPC homenagem ao Michael Jackson,
   a **dica secreta dos cartões**. **Não é do elenco** (como a Livia): não se escolhe, não conversa,
-  não vira alvo do A e não esconde cartão. Nome na copy: `rpg.nomes.michael` ("Michael").
+  não esconde cartão; o A nele é só o grito. Nome na copy: `rpg.nomes.michael` ("Michael").
   Aparece só na cena do jogador e vai de esconderijo **com cartão** em esconderijo com cartão
   daquela cena (`estado.cartoes.escondidos`, na ordem de `ESCONDERIJOS`, inclusive os já achados):
-  para ao alcance do A (`paradaDoEsconderijo`, do lado alcançável), fica `TICKS_PARADA_MICHAEL`
-  (240 ticks, 4 s) olhando o objeto e segue para o próximo, em volta para sempre. **Na rua corre**
+  para **afastado**, a `DIST_PARADA_MICHAEL` do objeto (4 × `LARGURA_BONECO`: 3,32 m da borda
+  dele à borda do objeto, o boneco tem 0,83 m de braço a braço), para não entregar onde está o
+  cartão; fica `TICKS_PARADA_MICHAEL` (240 ticks, 4 s) olhando o objeto e segue para o próximo, em volta para sempre. **Na rua corre**
   (`VEL_MICHAEL_CORRENDO`, a do jogador correndo), de jaqueta vermelha aberta e calça vermelha;
   **dentro, anda** (`VEL_MICHAEL_ANDANDO`), de roupa preta. `michael.visual` sai da cena
   (`michael_rua`/`michael` em `APARENCIAS`): cabelo preto até o ombro, só cores e formas, sem logo
@@ -511,17 +512,21 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   - Atravessa o jogador e os figurantes; bate nos sólidos e nos carros, que **param por ele** como
     por um pedestre. Travado `TICKS_TRAVADO_MICHAEL` querendo andar (um carro parado de frente),
     anda de lado por `TICKS_DESVIO_MICHAEL`.
+  - **Parada** (`paradaDoEsconderijo`, calculada uma vez por esconderijo): a célula da grade
+    alcançável e fora do asfalto (decorações `asfalto` da cena) mais perto de `DIST_PARADA_MICHAEL`
+    sem ficar mais perto que isso; onde não cabe, a mais longe que houver. Hoje cabe nos 146,
+    inclusive nos interiores (há teste: de 3,32 a 3,35 m, nunca no asfalto).
   - **Soco**: cai pela linha do tempo do tombo, como um figurante, e de pé retoma a volta de onde
     estava.
-  - **Toque/clique** (`tocouNoMichael` no renderizador, cursor de mão como na Livia). **A área é
-    generosa de propósito**: vale onde ele foi desenhado nos últimos `JANELA_TOQUE_MICHAEL` (0,45 s),
-    guardado em pixels da tela de cada quadro (a câmera anda com o jogador), numa caixa com piso
-    de largura em px. Só a posição do quadro atual, correndo, errava quase todo toque no celular:
-    entre ver e o dedo chegar (~150 ms), ele já tinha saído da caixa. O toque grava
-    `michael.gritoEm`; a `TelaRpg` toca o grito (`tocarGritoDoMichael`) e mostra o balão
-    `rpg.michael.grito` ("Hee-hee!"), que é uma etiqueta do elenco com o grito no lugar do nome.
-    Vale com o jogador em qualquer situação (caído, conversando). Como muda o estado, entra no log
-    do replay (código `clicarMichael`, o último de `COMANDOS_RPG`).
+  - **Grito pelo A** (Espaço ou E no teclado), não pelo ponteiro: com ele de pé ao alcance, o
+    Michael vira alvo do A (`tipo: 'michael'`, aviso `rpg.acao.michael`, "Chamar o Michael").
+    **Alcance generoso**, porque ele corre: `ALCANCE_MICHAEL` (1,8 m da borda do jogador à dele, o
+    dobro do A normal). **Prioridade**: porta, conversa, quadro e corrida ganham dele; contra o
+    revistar, fica o mais perto (empate é do revistar). O A grava `michael.gritoEm`, sem revistar
+    nada; a `TelaRpg` toca o grito (`tocarGritoDoMichael`) e mostra o balão `rpg.michael.grito`
+    ("Hee-hee!"), uma etiqueta do elenco com o grito no lugar do nome. Não tem clique nem cursor
+    de mão (a Livia continua com os dois). O código `clicarMichael` do replay ficou no fim de
+    `COMANDOS_RPG` **sem efeito** desde o rpg-30, só para os códigos não mudarem de sentido.
   - **O grito é slot de som** (`src/features/som/arquivos/michael-grito.(mp3|ogg|wav|webm)`,
     `import.meta.glob` em `efeitosSonoros.ts`): com o arquivo, toca o arquivo pelo `AudioContext`
     único (decodificado ao abrir o jogo); sem ele, um falsete sintetizado em duas sílabas. Hoje o

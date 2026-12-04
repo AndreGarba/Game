@@ -49,7 +49,7 @@ export function tocarEfeito(efeito: Efeito) {
 }
 
 /*
- * Grito do Michael (toque nele, no RPG). Slot de som, como os slots de arte: um arquivo
+ * Grito do Michael (o A nele, no RPG). Slot de som, como os slots de arte: um arquivo
  * `arquivos/michael-grito.(mp3|ogg|wav|webm)` nesta pasta substitui o falsete sintetizado, sem
  * código (o Vite troca o glob pela lista do que existe; pasta vazia = {}). O arquivo toca pelo
  * AudioContext único, decodificado uma vez.
@@ -63,7 +63,7 @@ const ARQUIVOS_DE_SOM = import.meta.glob('./arquivos/michael-grito.{mp3,ogg,wav,
 const URL_GRITO = ['mp3', 'ogg', 'wav', 'webm'].map((ext) => ARQUIVOS_DE_SOM[`./arquivos/michael-grito.${ext}`]).find(Boolean) ?? null
 const VOLUME_GRITO = 0.6
 
-/** Decodifica o arquivo do grito antes do primeiro toque (sem arquivo, não faz nada). */
+/** Decodifica o arquivo do grito antes do primeiro A no Michael (sem arquivo, não faz nada). */
 export function prepararGritoDoMichael() {
   const ctx = obterContextoAudio()
   if (ctx && URL_GRITO) void decodificar(URL_GRITO, ctx).catch(() => {})

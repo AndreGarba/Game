@@ -4,13 +4,14 @@ import { bolaAoAlcance, chutarBola, criarBola, mirarNaBola, passoBola } from './
 import { caixaDoCarro, caixasDosCarros, criarCarros, passoCarros } from './carros.ts'
 import { conversarComLivia, criarLivia, derrubarLivia, FALAS_LIVIA, ID_LIVIA, liviaDePe, passoLivia } from './livia.ts'
 import { criarManifestantes, passoManifestantes } from './manifestantes.ts'
-import { criarMichael, derrubarMichael, entrarMichael, gritarMichael, michaelDePe, passoMichael } from './michael.ts'
+import { criarMichael, derrubarMichael, entrarMichael, gritarMichael, ID_MICHAEL, michaelDePe, passoMichael } from './michael.ts'
 import { chaveDoEsconderijo, ehEsconderijo, ehMesaDaCaneta, esconderCartoes, revistar } from './cartoes.ts'
 import { CENA_INICIAL, CENAS, POSICAO_INICIAL } from './cenas.ts'
 import { comecarCorrida, passoCorrida } from './corrida.ts'
 import { bloqueios, moverCaixa } from './colisao.ts'
 import {
   ALCANCE_INTERACAO,
+  ALCANCE_MICHAEL,
   ALCANCE_SOCO,
   COS_LEQUE_SOCO,
   FATOR_DIAGONAL,
@@ -18,6 +19,7 @@ import {
   PASSO_CORRENDO,
   RAIO_FIGURANTE,
   RAIO_JOGADOR,
+  RAIO_MICHAEL,
   RAIO_NPC,
   SEMENTE_PADRAO,
   TICKS_CANETA,
@@ -44,7 +46,7 @@ export { faseDoTombo } from './tombo.ts'
 // no lugar. Só aritmética básica, como o motor do template: o mesmo log de entradas dá sempre o
 // mesmo mundo, em qualquer aparelho.
 
-export const ENTRADA_PARADA: Entrada = { dx: 0, dz: 0, correr: false, interagir: false, voltar: false, socar: false, chutar: false, clicarLivia: false, segurarChute: false, clicarMichael: false }
+export const ENTRADA_PARADA: Entrada = { dx: 0, dz: 0, correr: false, interagir: false, voltar: false, socar: false, chutar: false, clicarLivia: false, segurarChute: false }
 
 // O elenco que não foi escolhido e está nesta cena, para entrar entre os figurantes.
 function elencoNaCena(elencoNoMapa: Record<string, IdCena>, cena: IdCena) {
@@ -185,6 +187,11 @@ function candidatos(estado: EstadoMundo, cena: Cena, x: number, z: number): Cand
     const d2 = distancia2(x, z, { x: l.x - RAIO_NPC, z: l.z - RAIO_NPC, largura: 2 * RAIO_NPC, profundidade: 2 * RAIO_NPC })
     if (d2 <= limite) saida.push({ alvo: { id: ID_LIVIA, tipo: 'conversa' }, interacao: { tipo: 'conversa', dialogo: ID_LIVIA, linhas: FALAS_LIVIA }, d2 })
   }
+  if (michaelDePe(estado)) {
+    const m = estado.michael
+    const d2 = distancia2(x, z, { x: m.x - RAIO_MICHAEL, z: m.z - RAIO_MICHAEL, largura: 2 * RAIO_MICHAEL, profundidade: 2 * RAIO_MICHAEL })
+    if (d2 <= ALCANCE_MICHAEL * ALCANCE_MICHAEL) saida.push({ alvo: { id: ID_MICHAEL, tipo: 'michael' }, interacao: { tipo: 'olhar' }, d2 })
+  }
   for (const s of cena.solidos) {
     const d2 = distancia2(x, z, s)
     if (d2 > limite) continue
@@ -204,20 +211,31 @@ function candidatos(estado: EstadoMundo, cena: Cena, x: number, z: number): Cand
 // O mais perto dentro do alcance; empate fica com o que veio antes na lista (porta, NPC, objeto).
 // Objeto só para revistar perde para porta, conversa e diálogo ao alcance: a recepcionista atrás
 // do balcão continua atendendo. Para revistar o balcão, é chegar pela ponta.
+// O grito do Michael perde para tudo isso e, contra o revistar, fica com o mais perto (empate é
+// do revistar).
 function maisPerto(estado: EstadoMundo, cena: Cena, x: number, z: number): Candidato | null {
   let melhor: Candidato | null = null
   let revista: Candidato | null = null
+  let michael: Candidato | null = null
   for (const c of candidatos(estado, cena, x, z)) {
-    if (c.alvo.tipo === 'revistar') {
+    if (c.alvo.tipo === 'michael') michael = c
+    else if (c.alvo.tipo === 'revistar') {
       if (!revista || c.d2 < revista.d2) revista = c
     } else if (!melhor || c.d2 < melhor.d2) melhor = c
   }
-  return melhor ?? revista
+  if (melhor) return melhor
+  if (!michael) return revista
+  if (!revista) return michael
+  return michael.d2 < revista.d2 ? michael : revista
 }
 
 function interagir(estado: EstadoMundo, cena: Cena) {
   const c = maisPerto(estado, cena, estado.jogador.x, estado.jogador.z)
   if (!c) return
+  if (c.alvo.tipo === 'michael') {
+    gritarMichael(estado)
+    return
+  }
   const { interacao } = c
   if (interacao.tipo === 'porta' && interacao.destino) {
     const d = interacao.destino
@@ -392,8 +410,6 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
   const j = estado.jogador
 
   passoNpcsDerrubados(estado)
-  // O toque nele vale em qualquer situação do jogador (até caído ou conversando): é só o grito.
-  if (entrada.clicarMichael) gritarMichael(estado)
 
   // No tick em que levanta, passoTombo já devolve o controle só para o próximo.
   const derrubado = j.tombo > 0

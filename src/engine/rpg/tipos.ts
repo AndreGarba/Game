@@ -143,8 +143,6 @@ export interface Entrada {
   clicarLivia: boolean
   // Chute segurado agora (R ou o botão da bola): com a carga começada pelo `chutar`, soltar chuta.
   segurarChute: boolean
-  // Toque ou clique no Michael: o grito. Só no tick em que chega. Opcional: ausente é falso.
-  clicarMichael?: boolean
 }
 
 // Derrubado (por patinete ou soco): ticks desde a queda (1 a TICKS_TOMBO, 0 = de pé) e o sentido
@@ -242,7 +240,8 @@ export interface Figurante extends Tombo {
 }
 
 // `revistar`: esconderijo sem conversa nem diálogo, ainda não revistado (procura o cartão).
-export type TipoAlvo = TipoInteracao | 'revistar'
+// `michael`: o grito do Michael (alvo do A, sem interação no mapa).
+export type TipoAlvo = TipoInteracao | 'revistar' | 'michael'
 
 export interface Revista {
   cena: IdCena
@@ -389,7 +388,7 @@ export interface Michael extends Tombo {
   desvio: number
   ladoDesvio: number
   travado: number
-  // Tick do último toque nele: a tela toca o grito e mostra o balão quando muda.
+  // Tick do último A nele: a tela toca o grito e mostra o balão quando muda.
   gritoEm: number | null
 }
 
