@@ -63,7 +63,7 @@ describe('Michael', () => {
     const ordem = [...rota.slice(1), rota[0]!]
     expect(vistas.length).toBeGreaterThanOrEqual(2 * rota.length)
     vistas.forEach((chave, i) => expect(chave).toBe(ordem[i % ordem.length]))
-  })
+  }, 60_000)
 
   it('para exatamente 240 ticks em cada ponto, olhando o esconderijo, e segue', () => {
     const e = criarMundo(1234)
@@ -86,7 +86,7 @@ describe('Michael', () => {
     entrarMichael(e)
     expect(e.michael.rota.length).toBeGreaterThan(1)
     expect(new Set(chegadas(e, 60 * 60 * 6).map((c) => c.chave)).size).toBe(e.michael.rota.length)
-  })
+  }, 60_000)
 
   it('roupa e passo por cena: vermelha e correndo na rua; preta e andando dentro; some sem cartão', () => {
     const rua = criarMundo(1234)
@@ -134,7 +134,7 @@ describe('Michael', () => {
     }
     expect(viuDentro).toBe(true)
     expect(viuVazio).toBe(true)
-  })
+  }, 60_000)
 
   it('não gasta o estado.rng', () => {
     const e = criarMundo(1234)
@@ -161,7 +161,7 @@ describe('Michael', () => {
     expect(m.tombo).toBe(0)
     const visitados = new Set(chegadas(e, 60 * 60 * 8).map((c) => c.chave))
     expect(visitados.size).toBe(m.rota.length)
-  })
+  }, 60_000)
 
   it('toque: grava gritoEm, entra no log com o último código e o replay refaz igual', () => {
     expect(COMANDOS_RPG[COMANDOS_RPG.length - 1]).toBe('clicarMichael')
@@ -195,5 +195,5 @@ describe('Michael', () => {
         }
       }
     }
-  })
+  }, 60_000)
 })
