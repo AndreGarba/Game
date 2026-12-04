@@ -240,19 +240,23 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   `Aparencia`), `rpg.elenco.<id>.nome`, `.titulo` e `.descricao`
   nos três idiomas e, se quiser, um retrato em `arte/retratos/<id>` (sem ele, o card mostra um
   retrato desenhado em 3D). O card mostra só o nome; o título e a descrição ficam no bloco do
-  escolhido, embaixo dos cards. **A grade abre com Rici, Garba, Fernanda, Fábio e Roxa**, e os outros
-  seguem a ordem do `ELENCO` (`ELENCO_NA_SELECAO` em `src/features/rpg/ordemDaSelecao.ts`). A
+  escolhido, embaixo dos cards. **A grade abre com Rici, Garba, Fernanda, Fábio e Roxa** e **fecha com Nath,
+  Day, Fernando, Barranqueiro, Marcos e Leandro** (`ULTIMOS_NA_SELECAO`: eram as duas últimas
+  colunas da grade de 10 e foram para o lado da Thaís (Thata) na última linha); os outros seguem a
+  ordem do `ELENCO` (`ELENCO_NA_SELECAO` em `src/features/rpg/ordemDaSelecao.ts`). Pessoa nova no
+  fim do `ELENCO` entra antes desses seis. A
   ordem é só de exibição: mudar a do `ELENCO` mudaria o sorteio de onde cada um anda e o golden
   master. O card escolhido sobe um pouco e ganha contorno azul (`--cor-selecao-escolhido`).
   O botão de confirmar diz só "Selecionar" (`selecao.confirmar`), também na troca no meio da
   partida, e o Voltar é a seta ← do HUD no canto de cima à esquerda (`aria-label` em
   `selecao.voltar`).
-  **Os cards são uma grade de `COLUNAS` (10) por linha**
+  **Os cards são uma grade de `COLUNAS` (8) por linha**
   (`TelaSelecao.tsx`), nos dois terços da direita da tela: ← → andam um card, ↑ ↓ andam uma linha
-  (com volta), e o toque escolhe. Com 31 pessoas, as quatro linhas ainda cabem sem rolar; se a grade
+  (com volta), e o toque escolhe. Com 31 pessoas são quatro linhas (8, 8, 8 e 7), que cabem sem rolar; se a grade
   passar da altura, ela rola na vertical (toque arrasta) e o teclado traz o escolhido para a vista,
-  rolando só a grade. O retrato do card é 4 : 3 e o nome usa `--texto-card-personagem`: o nome
-  mais longo hoje, "Barranqueiro", ocupa o card inteiro, por cima do padding lateral. Nome com
+  rolando só a grade. O retrato do card é 8 : 5 (com 4 : 3, a quarta linha passava da altura e a
+  grade rolava) e o nome usa `--texto-card-personagem`: o nome mais longo hoje, "Barranqueiro",
+  cabe no card, por cima do padding lateral. Nome com
   sobrenome ("Renan Martins") quebra no espaço em até duas linhas; palavra não se quebra no meio. Os textos ficam no i18n e não no
   `ELENCO` porque o motor não tem idioma. Limite: título até 30 caracteres e descrição até 210,
   medidos em 16:9 no bloco do escolhido, que mostra até três linhas; `tests/rpg.elenco.test.ts` confere isso, a paleta e os nomes

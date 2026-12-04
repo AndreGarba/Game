@@ -202,9 +202,9 @@
 .tela-selecao__retrato {
   display: block;
   width: 100%;
-  /* Mais largo que alto: a terceira linha da grade aparece pela metade e mostra que a grade rola.
-     O retrato 4 : 5 é cortado no centro. */
-  aspect-ratio: 4 / 3;
+  /* Mais largo que alto: com 8 colunas, as quatro linhas da grade (31 pessoas) cabem sem rolar
+     em 16:9; com 4 : 3, a quarta passava da altura. O retrato 4 : 5 é cortado no centro. */
+  aspect-ratio: 8 / 5;
   border-radius: calc(var(--raio-2) / 2);
   background: var(--cor-selecao-card) var(--imagem, none) center / cover no-repeat;
 }
