@@ -520,9 +520,10 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
     do replay (código `clicarMichael`, o último de `COMANDOS_RPG`).
   - **O grito é slot de som** (`src/features/som/arquivos/michael-grito.(mp3|ogg|wav|webm)`,
     `import.meta.glob` em `efeitosSonoros.ts`): com o arquivo, toca o arquivo pelo `AudioContext`
-    único (decodificado ao abrir o jogo); sem ele, um falsete sintetizado em duas sílabas. O
-    repositório não traz nem baixa gravação de terceiros: quem põe o arquivo é o dono, com direito
-    de uso. Tabela em `docs/ASSETS.md`, seção 8.
+    único (decodificado ao abrir o jogo); sem ele, um falsete sintetizado em duas sílabas. Hoje o
+    slot tem o `michael-grito.mp3` que o André mandou e autorizou (jogo interno): 0,9 s, mono,
+    96 kbps, 11 KB, com o silêncio do começo cortado. Arquivo novo no slot só com direito de uso.
+    Tabela em `docs/ASSETS.md`, seção 8.
   - Regras em `tests/rpg.michael.test.ts` (volta por todos os pontos com cartão, parada de 240
     ticks, roupa e passo por cena, rng intocado, soco, toque no replay, carro que para).
 - **Carros** (`src/engine/rpg/carros.ts`, `estado.carros`): **moram no motor**, porque param

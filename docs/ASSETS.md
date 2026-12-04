@@ -254,8 +254,12 @@ para editar: o Vite acha o arquivo pelo nome (`import.meta.glob` em
 | `michael-grito.mp3` (ou `.ogg`, `.wav`, `.webm`) | MP3 é o mais compatível (Safari não toca `.ogg`) | até ~1 s | Corte o silêncio do começo, senão o grito sai atrasado do toque. Normalize perto de −1 dBFS: o jogo toca a 60% do volume |
 
 Com dois formatos, vale o primeiro desta ordem: mp3, ogg, wav, webm. O arquivo entra no precache
-da PWA (roda offline) e no repositório, então **use só gravação que vocês têm direito de usar**:
-este repositório não traz nem baixa gravação de terceiros.
+da PWA (roda offline) e no repositório, então **use só gravação que vocês têm direito de usar**.
+
+Hoje o slot tem o `michael-grito.mp3` que o André mandou e autorizou para o jogo interno. Saiu
+de um mp3 de 1,46 s e 23 KB: o meio segundo de silêncio do começo foi cortado, o pico ficou em
+−0,6 dBFS e o arquivo, mono a 96 kbps, tem 0,9 s e 11 KB. Para trocar, substitua o arquivo com o
+mesmo nome; para voltar ao falsete sintetizado, apague o arquivo.
 
 ---
 
