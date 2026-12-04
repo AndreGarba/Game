@@ -1,0 +1,14 @@
+/* Atrás do logo e dos botões, sem pegar toque. Aparece de uma vez quando o elenco inteiro está montado. */
+.fundo-elenco {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duracao-fundo-elenco) ease-out;
+}
+
+.fundo-elenco--montado {
+  opacity: var(--opacidade-fundo-elenco);
+}
