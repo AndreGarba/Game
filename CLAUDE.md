@@ -786,6 +786,33 @@ npx supabase@[versão] db push --db-url $env:SUPABASE_DB_URL
 O `--dry-run` tem que listar **exatamente** as migrations do PR. Lista a mais = arquivo sem
 versão no ledger: pare e pergunte. `SUPABASE_DB_URL` vive só na sessão do terminal, nunca no repo.
 
+No zsh do Mac a variável é `$SUPABASE_DB_URL`, não `$env:SUPABASE_DB_URL` (isso é PowerShell). A
+versão atual do CLI pede `--remote` para mirar o projeto linkado (`supabase db push --remote`).
+
+### Na rede corporativa, o `db push` não passa: SQL Editor + ledger à mão
+
+No Mac do André, na rede corporativa, `supabase db push --remote` falha com timeout ou
+`ECONNREFUSED` no pooler (`aws-0-us-west-2.pooler.supabase.com`, portas 5432 e 6543): a rede
+bloqueia a porta do Postgres. Não é senha nem URL errada; trocar de porta não resolve. Caminho que
+funcionou em 04/12/2026:
+
+1. Copiar o arquivo da migration (`pbcopy < supabase/migrations/<arquivo>.sql`), colar no SQL
+ Editor do painel e rodar.
+2. Registrar a versão no ledger, no mesmo SQL Editor, com a versão **exata** do nome do arquivo
+ (sem isso, o próximo `db push` tenta reaplicar):
+
+```sql
+create schema if not exists supabase_migrations;
+create table if not exists supabase_migrations.schema_migrations (
+  version text not null primary key, statements text[], name text
+);
+insert into supabase_migrations.schema_migrations (version, name)
+values ('<versão>', '<nome>');
+```
+
+A `20261203211837_ranking_rpg` foi aplicada assim no projeto `zzjqrfcrshijaevqsmgl`. Fora da rede
+corporativa, o `db push` continua sendo o caminho.
+
 ### DDL por `execute_sql` é invisível
 
 O setdiff compara versões; DDL rodado direto por `execute_sql` não registra versão nenhuma e
