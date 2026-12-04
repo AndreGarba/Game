@@ -6,13 +6,19 @@
   "home": {
     "jogar": "Jogar",
     "carregando": "Carregando… {{porcento}}%",
-    "configuracoes": "Configurações"
+    "configuracoes": "Configurações",
+    "compartilhar": "Compartilhar"
   },
   "configuracoes": {
     "titulo": "Configurações",
     "fechar": "Fechar",
     "musica": "Música",
     "musicaDetalhe": "Trilha de fundo"
+  },
+  "compartilhar": {
+    "mensagem": "Jogue e divirta-se",
+    "fechar": "Fechar",
+    "qrDescricao": "QR Code que abre o jogo em {{endereco}}"
   },
   "orientacao": {
     "titulo": "Gire o celular",

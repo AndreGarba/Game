@@ -1,0 +1,75 @@
+/* Mesmo véu e painel da janela de configurações, mais larga: o QR precisa de tamanho para a câmera
+   pegar de longe. */
+.janela-compartilhar__veu {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: var(--espaco-4);
+  background: var(--cor-veu);
+  animation: janela-compartilhar-veu 0.2s ease-out both;
+}
+
+@keyframes janela-compartilhar-veu {
+  from {
+    opacity: 0;
+  }
+}
+
+.janela-compartilhar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  width: min(100%, var(--largura-janela-compartilhar));
+  padding: var(--espaco-8);
+}
+
+.janela-compartilhar__fechar {
+  position: absolute;
+  top: var(--espaco-2);
+  right: var(--espaco-2);
+}
+
+/* O fundo branco do QR é a margem que a norma pede: sem ele, o escuro do painel encostaria nos
+   módulos. Teto em cqh para caber na moldura baixa do celular deitado. */
+.janela-compartilhar__qr {
+  flex: none;
+  display: block;
+  width: min(var(--tamanho-qr-compartilhar), 70cqh);
+  height: auto;
+  border-radius: var(--raio-2);
+}
+
+.janela-compartilhar__qr-fundo {
+  fill: var(--cor-qr-claro);
+}
+
+.janela-compartilhar__qr-modulos {
+  fill: var(--cor-qr-escuro);
+}
+
+.janela-compartilhar__convite {
+  flex: 1;
+  min-width: 0;
+}
+
+.texto-hud.janela-compartilhar__mensagem {
+  margin: 0;
+  font-size: var(--texto-6);
+  line-height: 1.1;
+  color: var(--cor-hud-moldura);
+}
+
+.texto-hud.janela-compartilhar__endereco {
+  margin: var(--espaco-4) 0 0;
+  font-size: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .janela-compartilhar__veu {
+    animation: none;
+  }
+}
