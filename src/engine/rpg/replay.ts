@@ -36,6 +36,7 @@ export const COMANDOS_RPG = [
   'clicarLivia',
   'trocarPersonagem',
   'abandonarCorrida',
+  'clicarMichael',
 ] as const
 
 export type ComandoRpg = readonly [tick: number, codigo: number] | readonly [tick: number, codigo: number, personagem: string]
@@ -47,6 +48,7 @@ const BOTOES = ['interagir', 'voltar', 'socar', 'chutar', 'clicarLivia'] as cons
 type Botao = (typeof BOTOES)[number]
 const TROCAR = COMANDOS_RPG.indexOf('trocarPersonagem')
 const ABANDONAR = COMANDOS_RPG.indexOf('abandonarCorrida')
+const CLICAR_MICHAEL = COMANDOS_RPG.indexOf('clicarMichael')
 const IDS_DO_ELENCO = new Set(ELENCO.map((p) => p.id))
 
 // Grupo do código: dois comandos do mesmo grupo no mesmo tick são log forjado ou quebrado.
@@ -115,6 +117,8 @@ export function criarGravadorRpg() {
       // Um botão por tick, como a fila do controlador.
       const botao = BOTOES.findIndex((b) => e[b])
       if (botao >= 0) log.push([tick, PRIMEIRO_BOTAO + botao])
+      // O toque no Michael veio depois da lista de botões: código próprio, no fim de COMANDOS_RPG.
+      if (e.clicarMichael) log.push([tick, CLICAR_MICHAEL])
     },
     trocou(tick: number, personagem: string) {
       log.push([tick, TROCAR, personagem])
@@ -176,6 +180,7 @@ export function avancarReplayRpg(replay: ReplayRpg, log: readonly ComandoRpg[], 
       else if (codigo < TROCAR) entrada[BOTOES[codigo - PRIMEIRO_BOTAO] as Botao] = true
       else if (codigo === TROCAR) trocarPersonagem(estado, personagem!)
       else if (codigo === ABANDONAR) abandonarCorrida(estado)
+      else if (codigo === CLICAR_MICHAEL) entrada.clicarMichael = true
     }
     entrada.dx = segurado.dx
     entrada.dz = segurado.dz

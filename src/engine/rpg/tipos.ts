@@ -143,6 +143,8 @@ export interface Entrada {
   clicarLivia: boolean
   // Chute segurado agora (R ou o botão da bola): com a carga começada pelo `chutar`, soltar chuta.
   segurarChute: boolean
+  // Toque ou clique no Michael: o grito. Só no tick em que chega. Opcional: ausente é falso.
+  clicarMichael?: boolean
 }
 
 // Derrubado (por patinete ou soco): ticks desde a queda (1 a TICKS_TOMBO, 0 = de pé) e o sentido
@@ -354,6 +356,43 @@ export interface Livia extends Tombo {
   ultimaDefesa: number | null
 }
 
+// Onde o Michael para diante de um esconderijo com cartão (`chave`): o centro de uma célula da
+// grade dele, ao alcance do A, e o centro do esconderijo, para onde ele olha parado.
+export interface ParadaMichael {
+  chave: string
+  x: number
+  z: number
+  olharX: number
+  olharZ: number
+}
+
+// Michael, o NPC homenagem: vai de esconderijo com cartão em esconderijo com cartão da cena do
+// jogador, em volta. `cena` é onde ele está (a do jogador) ou null quando a cena não tem cartão.
+export interface Michael extends Tombo {
+  cena: IdCena | null
+  // Aparência pela cena (só desenho): jaqueta vermelha na rua, roupa preta dentro.
+  visual: string
+  rota: ParadaMichael[]
+  // Índice do ponto para onde vai (ou onde está parado) e os ticks de parada que faltam.
+  ponto: number
+  espera: number
+  x: number
+  z: number
+  xAnterior: number
+  zAnterior: number
+  dirX: number
+  dirZ: number
+  andando: boolean
+  correndo: boolean
+  fasePasso: number
+  // Ticks que faltam andando de lado (travado por um carro), o lado (1 ou −1) e os ticks travado.
+  desvio: number
+  ladoDesvio: number
+  travado: number
+  // Tick do último toque nele: a tela toca o grito e mostra o balão quando muda.
+  gritoEm: number | null
+}
+
 // Faixa da avenida por onde os carros andam: `z` é a borda de menor z da faixa ocupada pelo carro
 // e `sentido` é +1 (para +x) ou −1.
 export interface FaixaCarros {
@@ -484,4 +523,5 @@ export interface EstadoMundo {
   caneta: number | null
   // Corrida de patinetes em andamento (ou mostrando o resultado); null fora dela.
   corrida: Corrida | null
+  michael: Michael
 }

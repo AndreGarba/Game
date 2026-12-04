@@ -8,6 +8,7 @@ export { CORES_BALAO } from './baloes.ts'
 export { ESCONDERIJOS, chaveDoEsconderijo, type Esconderijo } from './cartoes.ts'
 export { CENAS_DO_ELENCO, ELENCO, PERSONAGEM_PADRAO, personagemDoElenco, type PersonagemJogavel } from './elenco.ts'
 export { FALAS_LIVIA, ID_LIVIA } from './livia.ts'
+export { ID_MICHAEL, VISUAL_MICHAEL_DENTRO, VISUAL_MICHAEL_RUA } from './michael.ts'
 export {
   avancarReplayRpg,
   COMANDOS_RPG,
@@ -58,6 +59,8 @@ export type {
   LadoDoGol,
   Livia,
   ModoLivia,
+  Michael,
+  ParadaMichael,
   Npc,
   Porta,
   Retangulo,

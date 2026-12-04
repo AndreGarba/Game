@@ -15,6 +15,7 @@ import {
   TICKS_CHUTE_IMPACTO,
   TICKS_SUSTO_PATINETE,
   ID_LIVIA,
+  ID_MICHAEL,
   type EstadoMundo,
   type IdCena,
   type Tombo,
@@ -105,6 +106,8 @@ const ALTURA_PULO_DEFESA = 0.35
 // Toque na Livia: a caixa dela na tela, dos pés ao alto da cabeça, com folga para o dedo.
 const ALTURA_LIVIA = 2
 const FOLGA_TOQUE = 14
+// Balão do grito do Michael (a etiqueta, com o texto do grito): quanto tempo fica aceso, em ticks.
+const TICKS_BALAO_MICHAEL = 75
 const ALTURA_CARRO = 1.5
 // Etiqueta com o nome de quem é do elenco: acende a menos de DIST_ETIQUETA do jogador e só apaga
 // passada a folga, senão piscava com o figurante andando bem na borda.
@@ -218,6 +221,10 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
   let livia: Personagem | null = null
   const posLivia = new THREE.Vector3()
   let liviaNaTela = false
+  // O Michael, refeito a cada cena (a roupa muda por cena); `posMichael`, para o toque.
+  let michael: Personagem | null = null
+  const posMichael = new THREE.Vector3()
+  let michaelNaTela = false
   let etiquetas: EtiquetaDoElenco[] = []
   const etiquetasAcesas = new Set<string>()
   let largura = 1
@@ -237,6 +244,8 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     manifestantes = new Map()
     livia = null
     liviaNaTela = false
+    michael = null
+    michaelNaTela = false
     etiquetasAcesas.clear()
     idMontada = id
     alturaVisivel = ALTURA_VISIVEL[id]
@@ -383,6 +392,8 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
       desenharLivia(estado, alfa, dt, x, z)
     }
 
+    const balaoMichael = desenharMichael(estado, alfa, dt, trocou)
+
     desenharCartao(estado, alfa)
     desenharCaneta(estado, alfa)
     festa.desenhar(estado, dt, tempo, trocou)
@@ -410,6 +421,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     sol.target.position.copy(alvoCamera)
     camera.updateMatrixWorld()
     etiquetas = posicionarEtiquetas(doElenco, x, z, naCorrida)
+    if (balaoMichael) etiquetas.push(balaoMichael)
 
     renderizador.render(cena, camera)
   }
@@ -549,18 +561,69 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     }
   }
 
-  // O toque (em pixels do canvas, como o `clientWidth`) caiu na Livia? Projeta os pés e o alto
-  // da cabeça e aceita um retângulo em volta dos dois, com folga para o dedo.
-  function tocouNaLivia(px: number, py: number): boolean {
-    if (!liviaNaTela || idMontada !== 'rua') return false
+  // Boneco completo, como a Livia. A roupa é a da cena (o motor diz qual); corre na rua e anda
+  // dentro, como o motor mandar. Devolve o balão do grito, se estiver aceso.
+  function desenharMichael(estado: EstadoMundo, alfa: number, dt: number, trocou: boolean): EtiquetaDoElenco | null {
+    const m = estado.michael
+    michaelNaTela = false
+    if (m.cena !== estado.cena) {
+      if (michael) michael.raiz.visible = false
+      return null
+    }
+    if (!michael) {
+      michael = criarPersonagem(fabricaCena, APARENCIAS[m.visual] ?? APARENCIAS.michael!)
+      michael.angulo = anguloDaDirecao(m.dirX, m.dirZ)
+      montada?.grupo.add(michael.raiz)
+    }
+    michael.raiz.visible = true
+    const mx = trocou ? m.x : m.xAnterior + (m.x - m.xAnterior) * alfa
+    const mz = trocou ? m.z : m.zAnterior + (m.z - m.zAnterior) * alfa
+    michael.raiz.position.set(mx, 0, mz)
+    posMichael.set(mx, 0, mz)
+    michaelNaTela = true
+    const angulo = m.tombo > 0 ? anguloDaDirecao(-m.tomboX, -m.tomboZ) : anguloDaDirecao(m.dirX, m.dirZ)
+    animarPersonagem(michael, m.fasePasso * RADIANOS_POR_TICK, m.andando, tempo + 3, angulo, dt, m.correndo)
+    zerarPoses(michael)
+    if (m.tombo > 0) {
+      const { fase, queda } = poseDoTombo(m, alfa)
+      animarTombo(michael, fase, queda, tempo + 3)
+    }
+    const desdeGrito = m.gritoEm === null ? TICKS_BALAO_MICHAEL : estado.tick - m.gritoEm + alfa
+    if (desdeGrito < TICKS_BALAO_MICHAEL && m.tombo === 0) {
+      // No grito, um pulinho na ponta dos pés com um braço para o alto.
+      const u = Math.min(1, desdeGrito / 18)
+      michael.raiz.position.y = 4 * u * (1 - u) * 0.18
+      michael.bracos[1].rotation.x = BRACOS_NO_ALTO * Math.min(1, desdeGrito / 6)
+    }
+    const ponto = new THREE.Vector3(mx, ALTURA_ETIQUETA, mz).project(camera)
+    return {
+      id: ID_MICHAEL,
+      elenco: ID_MICHAEL,
+      x: ((ponto.x + 1) / 2) * largura,
+      y: ((1 - ponto.y) / 2) * altura,
+      perto: desdeGrito < TICKS_BALAO_MICHAEL,
+    }
+  }
+
+  // O toque (em pixels do canvas, como o `clientWidth`) caiu na pessoa em `pos`? Projeta os pés e
+  // o alto da cabeça e aceita um retângulo em volta dos dois, com folga para o dedo.
+  function tocouEm(pos: THREE.Vector3, px: number, py: number): boolean {
     const tela = (v: THREE.Vector3) => {
       const p = v.clone().project(camera)
       return { x: ((p.x + 1) / 2) * largura, y: ((1 - p.y) / 2) * altura }
     }
-    const pes = tela(posLivia)
-    const cabeca = tela(posLivia.clone().setY(ALTURA_LIVIA))
+    const pes = tela(pos)
+    const cabeca = tela(pos.clone().setY(ALTURA_LIVIA))
     const meiaLargura = (pes.y - cabeca.y) * 0.22 + FOLGA_TOQUE
     return Math.abs(px - pes.x) <= meiaLargura && py >= cabeca.y - FOLGA_TOQUE && py <= pes.y + FOLGA_TOQUE
+  }
+
+  function tocouNaLivia(px: number, py: number): boolean {
+    return liviaNaTela && idMontada === 'rua' && tocouEm(posLivia, px, py)
+  }
+
+  function tocouNoMichael(px: number, py: number): boolean {
+    return michaelNaTela && tocouEm(posMichael, px, py)
   }
 
   function desenharCartao(estado: EstadoMundo, alfa: number) {
@@ -603,7 +666,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     renderizador.dispose()
   }
 
-  return { desenhar, redimensionar, destruir, tocouNaLivia, etiquetasDoElenco: () => etiquetas }
+  return { desenhar, redimensionar, destruir, tocouNaLivia, tocouNoMichael, etiquetasDoElenco: () => etiquetas }
 }
 
 export type RenderizadorRpg = ReturnType<typeof criarRenderizador>
