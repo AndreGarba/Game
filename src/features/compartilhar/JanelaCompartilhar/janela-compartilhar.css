@@ -62,12 +62,6 @@
   color: var(--cor-hud-moldura);
 }
 
-.texto-hud.janela-compartilhar__endereco {
-  margin: var(--espaco-4) 0 0;
-  font-size: var(--texto-2);
-  overflow-wrap: anywhere;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .janela-compartilhar__veu {
     animation: none;

@@ -53,7 +53,6 @@ export function JanelaCompartilhar() {
           <h2 id="janela-compartilhar-mensagem" className="texto-hud janela-compartilhar__mensagem">
             {t('compartilhar.mensagem')}
           </h2>
-          <p className="texto-hud janela-compartilhar__endereco">{endereco.replace(/^https?:\/\//, '').replace(/\/$/, '')}</p>
         </div>
       </div>
     </div>
