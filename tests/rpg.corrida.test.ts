@@ -73,6 +73,8 @@ function correrTudo(semente: number) {
 describe('corrida de patinetes', () => {
   it('o A na estação de patinetes começa a corrida, com o jogador e 10 pessoas do elenco no grid', () => {
     const e = criarMundo(3, 'garba')
+    // Patinete sorteado passando pela estação derrubaria o jogador antes do A.
+    e.figurantes = e.figurantes.filter((f) => !f.veiculo)
     const estacao = rua.solidos.find((s) => s.id === 'estacao_patinetes_1')!
     e.jogador.x = estacao.x + estacao.largura / 2
     e.jogador.z = estacao.z - 0.5

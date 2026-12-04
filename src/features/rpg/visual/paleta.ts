@@ -286,6 +286,10 @@ export interface Aparencia {
   golaCamisa?: string
   // Jaqueta fechada xadrez: linhas da trama na frente do tronco (`linha`) e o zíper no meio.
   xadrez?: { linha: string; ziper: string }
+  // Logo pequeno no peito, do lado direito: só um bloco de cor, nunca a marca.
+  logoPeito?: string
+  // Pulseira fina no pulso esquerdo.
+  pulseira?: string
 }
 
 export const APARENCIAS: Record<string, Aparencia> = {
@@ -644,6 +648,21 @@ export const APARENCIAS: Record<string, Aparencia> = {
     cabeloLongo: { pontas: '#1a1418' },
     jaquetaAberta: { cor: '#9b6440', bolso: '#86532f' },
     batom: '#7a2632',
+  },
+  // Thaís Luz (foto em media/referencias/personagem-thais_luz.png): cabelo longo loiro e ondulado,
+  // pele clara, sorriso, regata branca com um logo pequeno no peito, legging vinho e pulseira rosa.
+  thais_luz: {
+    pele: '#f2cdb2',
+    cabelo: '#b8894e',
+    camisa: '#f1ede6',
+    calca: '#9a2f4e',
+    sapato: '#e9e6e0',
+    detalhe: null,
+    cabeloLongo: { pontas: '#d8b578' },
+    regata: true,
+    sorriso: '#ffffff',
+    logoPeito: '#8a8a90',
+    pulseira: '#f08aa6',
   },
   // Elian: cabelo preto curto penteado para trás, barba cheia, suéter azul-marinho com a gola
   // branca da camisa por cima e calça cáqui.
