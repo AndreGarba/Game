@@ -18,7 +18,7 @@
   --cor-home-fundo-topo: #2b2f33;
   --cor-home-fundo-base: #000000;
   /* Elenco andando atrás do logo: sutil, para não disputar com o menu. */
-  --opacidade-fundo-elenco: 0.8;
+  --opacidade-fundo-elenco: 0.3;
   --duracao-fundo-elenco: 0.6s;
   /* Seleção de personagens: o fundo escuro da home e os cards no painel do HUD. */
   --cor-selecao-card: rgba(255, 255, 255, 0.08);

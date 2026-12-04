@@ -252,7 +252,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   `docs/textos-selecao-personagens.md` na store (dado interno: vale o Cloudflare Access).
 - **O elenco no fundo da home** (`FundoElenco` em `src/features/home/FundoElenco/`, cena em
  `cena3d/elencoNaHome.ts`): todo o `ELENCO` andando à toa atrás do logo, sem chão nem cenário,
- na câmera isométrica do jogo, com a opacidade do token `--opacidade-fundo-elenco` (0,8) no
+ na câmera isométrica do jogo, com a opacidade do token `--opacidade-fundo-elenco` (0,3) no
  canvas inteiro e `pointer-events: none`. É só desenho: o sorteio de alvo, velocidade e espera é
  o hash `ruido` com uma semente de `crypto` por carga. O módulo é importado dinâmico, porque o
  three.js vem no pedaço do RPG; importado estático, iria para o pacote da primeira tela. Custo:
