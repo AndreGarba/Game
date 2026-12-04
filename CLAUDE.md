@@ -513,7 +513,11 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
     anda de lado por `TICKS_DESVIO_MICHAEL`.
   - **Soco**: cai pela linha do tempo do tombo, como um figurante, e de pé retoma a volta de onde
     estava.
-  - **Toque/clique** (`tocouNoMichael` no renderizador, cursor de mão como na Livia): grava
+  - **Toque/clique** (`tocouNoMichael` no renderizador, cursor de mão como na Livia). **A área é
+    generosa de propósito**: vale onde ele foi desenhado nos últimos `JANELA_TOQUE_MICHAEL` (0,45 s),
+    guardado em pixels da tela de cada quadro (a câmera anda com o jogador), numa caixa com piso
+    de largura em px. Só a posição do quadro atual, correndo, errava quase todo toque no celular:
+    entre ver e o dedo chegar (~150 ms), ele já tinha saído da caixa. O toque grava
     `michael.gritoEm`; a `TelaRpg` toca o grito (`tocarGritoDoMichael`) e mostra o balão
     `rpg.michael.grito` ("Hee-hee!"), que é uma etiqueta do elenco com o grito no lugar do nome.
     Vale com o jogador em qualquer situação (caído, conversando). Como muda o estado, entra no log
