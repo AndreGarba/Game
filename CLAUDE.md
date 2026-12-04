@@ -126,9 +126,9 @@ pt, en e es, inclusive o "Avenida" (`rpg.cenas.rua` e a placa `rpg.placas.rua`, 
 Porta na parede do fundo de um interior (`z = 0`) é desenhada como porta na parede; nas outras, um
 capacho de saída. **Marca BTG Pactual é interna:** antes de ligar a URL pública do Worker, vale a
 regra de Cloudflare Access para marcas BTG/Pan.
-Versão do mundo: `VERSAO_MUNDO = 'rpg-28'` (rpg-2: botão de correr; rpg-3: banco com agência e
+Versão do mundo: `VERSAO_MUNDO = 'rpg-29'` (rpg-2: botão de correr; rpg-3: banco com agência e
 escritório; rpg-4: Faria Lima, feirão e figurantes; rpg-5: patinete derruba o jogador; rpg-6:
-soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos; rpg-28: Thais, Elian, Marcos, Leandro e Roxa no elenco) (`src/engine/rpg/constantes.ts`).
+soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos; rpg-28: Thais, Elian, Marcos, Leandro e Roxa no elenco; rpg-29: Michael, o NPC homenagem que passa pelos esconderijos com cartão) (`src/engine/rpg/constantes.ts`).
 
 - **O motor do mundo** (`src/engine/rpg/`, barrel próprio em `engine/rpg/index.ts`) segue as regras
   técnicas abaixo: passo fixo, só aritmética básica (a diagonal usa `FATOR_DIAGONAL` escrito à
@@ -144,7 +144,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   em que o botão desceu (soco: botão do punho ou F/J; chute: botão da bola ou R); `segurarChute`
   enquanto o R ou o botão da bola está segurado (enche a potência; soltar chuta), e entrou no fim
   da `Entrada`; `clicarLivia`
-  é o toque ou clique do ponteiro em cima da Livia, que a tela resolve projetando o boneco dela. Velocidades (`VEL_ANDAR`, `VEL_CORRER`) e cadência
+  é o toque ou clique do ponteiro em cima da Livia, que a tela resolve projetando o boneco dela, e `clicarMichael` (opcional, no fim), o mesmo em cima do Michael. Velocidades (`VEL_ANDAR`, `VEL_CORRER`) e cadência
   do passo (`PASSO_ANDANDO`, `PASSO_CORRENDO`, somadas em `jogador.fasePasso`) ficam em
   `constantes.ts`; o desenho só lê `fasePasso` e `correndo`. O d-pad é da tela: "cima" é andar
   para −x e −z, e quem converte é `direcaoNoMundo` (`src/features/rpg/direcao.ts`), não o motor.
@@ -490,6 +490,41 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
     a tiram do lance com recarga infinita, para medir a bola sozinha; as regras dela ficam em
     `tests/rpg.livia.test.ts`, e o golden master do mundo tem um lance dela (rouba, faz gol e
     conversa pelo clique).
+- **Michael** (`src/engine/rpg/michael.ts`, `estado.michael`): NPC homenagem ao Michael Jackson,
+  a **dica secreta dos cartões**. **Não é do elenco** (como a Livia): não se escolhe, não conversa,
+  não vira alvo do A e não esconde cartão. Nome na copy: `rpg.nomes.michael` ("Michael").
+  Aparece só na cena do jogador e vai de esconderijo **com cartão** em esconderijo com cartão
+  daquela cena (`estado.cartoes.escondidos`, na ordem de `ESCONDERIJOS`, inclusive os já achados):
+  para ao alcance do A (`paradaDoEsconderijo`, do lado alcançável), fica `TICKS_PARADA_MICHAEL`
+  (240 ticks, 4 s) olhando o objeto e segue para o próximo, em volta para sempre. **Na rua corre**
+  (`VEL_MICHAEL_CORRENDO`, a do jogador correndo), de jaqueta vermelha aberta e calça vermelha;
+  **dentro, anda** (`VEL_MICHAEL_ANDANDO`), de roupa preta. `michael.visual` sai da cena
+  (`michael_rua`/`michael` em `APARENCIAS`): cabelo preto até o ombro, só cores e formas, sem logo
+  nem arte de ninguém. **Cena sem cartão: ele não aparece** (`michael.cena = null`). A cada entrada
+  numa cena (`entrarMichael`, também no `criarMundo`), começa parado no primeiro ponto.
+  - **Mora no motor**, como a Livia: anda a cada tick e o replay do ranking refaz tudo. Não gasta o
+    `estado.rng` (há teste) e é só `+ − × ÷`. O caminho sai de uma **grade fixa por cena**
+    (`CELULA_MICHAEL`, 0,2 m), calculada uma vez a partir do mapa (célula livre para o raio dele e
+    alcançável de onde o jogador entra na cena), e de um campo de custo por parada (Dijkstra com
+    baldes; a faixa dos carros custa `CUSTO_FAIXA_MICHAEL`, para ele atravessar a avenida em vez de
+    correr por ela). A grade da rua custa ~30 ms, uma vez por carga (no servidor também).
+  - Atravessa o jogador e os figurantes; bate nos sólidos e nos carros, que **param por ele** como
+    por um pedestre. Travado `TICKS_TRAVADO_MICHAEL` querendo andar (um carro parado de frente),
+    anda de lado por `TICKS_DESVIO_MICHAEL`.
+  - **Soco**: cai pela linha do tempo do tombo, como um figurante, e de pé retoma a volta de onde
+    estava.
+  - **Toque/clique** (`tocouNoMichael` no renderizador, cursor de mão como na Livia): grava
+    `michael.gritoEm`; a `TelaRpg` toca o grito (`tocarGritoDoMichael`) e mostra o balão
+    `rpg.michael.grito` ("Hee-hee!"), que é uma etiqueta do elenco com o grito no lugar do nome.
+    Vale com o jogador em qualquer situação (caído, conversando). Como muda o estado, entra no log
+    do replay (código `clicarMichael`, o último de `COMANDOS_RPG`).
+  - **O grito é slot de som** (`src/features/som/arquivos/michael-grito.(mp3|ogg|wav|webm)`,
+    `import.meta.glob` em `efeitosSonoros.ts`): com o arquivo, toca o arquivo pelo `AudioContext`
+    único (decodificado ao abrir o jogo); sem ele, um falsete sintetizado em duas sílabas. O
+    repositório não traz nem baixa gravação de terceiros: quem põe o arquivo é o dono, com direito
+    de uso. Tabela em `docs/ASSETS.md`, seção 8.
+  - Regras em `tests/rpg.michael.test.ts` (volta por todos os pontos com cartão, parada de 240
+    ticks, roupa e passo por cena, rng intocado, soco, toque no replay, carro que para).
 - **Carros** (`src/engine/rpg/carros.ts`, `estado.carros`): **moram no motor**, porque param
   pelo jogador a cada tick e o trânsito precisa repetir igual. Seis carros fixos (cor e posição de
   saída em `criarCarros`), três por faixa (`FAIXAS_CARROS` em `cenas.ts`: z 11,6 indo para −x, z 14,6
@@ -497,8 +532,8 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   (25 km/h) e, passados `MARGEM_FORA` além da borda, reaparecem do outro lado (esperam, parados, se a
   entrada estiver ocupada). Rodam também com o jogador dentro de um prédio. **Carro não atropela:
   para.** Olha só para a frente do para-choque, na faixa dele mais `MARGEM_FAIXA` de cada lado (quem
-  está na beira, entrando, conta): jogador e pedestre (só com o jogador na rua), a bola e o carro da
-  frente. A partir de `DIST_FREIO` freia aos poucos (`freando` acende a luz de freio no desenho),
+  está na beira, entrando, conta): jogador, pedestre e Michael (só com o jogador na rua), a bola e o
+  carro da frente. A partir de `DIST_FREIO` freia aos poucos (`freando` acende a luz de freio no desenho),
   para a `DIST_PARADA` e só volta a andar quando o caminho abre, acelerando por `ACEL_CARRO`. Quem
   está ao lado da carroceria não para o carro: senão dois se travavam para sempre. A carroceria é um
   **sólido que anda**: bloqueia jogador, figurante e bola (que quica nela), e como o carro nunca
@@ -716,6 +751,9 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   nunca é loop:** o loop é um trecho de compasso a compasso (`inicio`/`fim`), e a emenda é feita
   ao decodificar, cruzando o começo com o que vinha depois do `fim`. Trilha regravada = medir
   `inicio`/`fim` de novo; valores velhos numa gravação nova dão um tropeço a cada volta.
+- **Slot de som**: como os de arte, arquivo com o nome certo em `src/features/som/arquivos/`
+  substitui o som sintetizado, sem código (`import.meta.glob`). Hoje só o grito do Michael
+  (`michael-grito`, `docs/ASSETS.md` seção 8). O precache da PWA leva mp3, ogg, wav e webm.
 - A pausa e o fim de partida só abafam a trilha (`abafarMusica`). Efeitos (`efeitosSonoros.ts`)
   saem do que o motor já fez (moeda contada, saída do chão), não do toque, e não seguem o switch
   da música.

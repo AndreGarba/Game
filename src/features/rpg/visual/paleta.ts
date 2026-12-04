@@ -738,6 +738,31 @@ export const APARENCIAS: Record<string, Aparencia> = {
     golaV: '#f3f3ef',
     meiao: '#0f5a3c',
   },
+  // Michael, o NPC homenagem (não é do elenco): cabelo preto até o ombro. Na rua, jaqueta
+  // vermelha aberta com detalhes pretos e calça vermelha (só cores e formas, sem logo nem arte de
+  // ninguém); dentro dos prédios, tudo preto com a camiseta clara aparecendo na jaqueta.
+  michael_rua: {
+    pele: '#c99372',
+    cabelo: '#0d0b0b',
+    camisa: '#1a1a1d',
+    calca: '#b3121b',
+    sapato: '#0e0e10',
+    detalhe: null,
+    cabeloOmbro: { mechas: null },
+    jaquetaAberta: { cor: '#c4161c', bolso: '#141416' },
+    solado: '#f2f2f2',
+  },
+  michael: {
+    pele: '#c99372',
+    cabelo: '#0d0b0b',
+    camisa: '#eeeae2',
+    calca: '#141417',
+    sapato: '#0a0a0c',
+    detalhe: null,
+    cabeloOmbro: { mechas: null },
+    jaquetaAberta: { cor: '#18181b', bolso: '#0f0f11' },
+    solado: '#f2f2f2',
+  },
 }
 
 // Anel no chão embaixo do jogador: de roupa preta, ele some no asfalto e no meio dos figurantes.

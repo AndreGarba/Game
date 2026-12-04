@@ -441,7 +441,7 @@
   font-size: var(--texto-lance-livia);
 }
 
-.tela-rpg__canvas--livia {
+.tela-rpg__canvas--clicavel {
   cursor: pointer;
 }
 

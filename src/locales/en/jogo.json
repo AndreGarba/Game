@@ -116,7 +116,8 @@
       "caixa_eletronico_1": "ATM",
       "tv_reuniao": "meeting room TV",
       "cafe_pan": "coffee",
-      "baleia": "the Whale monument"
+      "baleia": "the Whale monument",
+      "michael": "Michael"
     },
     "acao": {
       "entrar": "Enter: {{lugar}}",
@@ -261,6 +262,9 @@
     "caneta": {
       "nome": "Mounjaro pen",
       "encontrada": "You found the pen and lost 72kgs"
+    },
+    "michael": {
+      "grito": "Hee-hee!"
     },
     "elenco": {
       "rici": {

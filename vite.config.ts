@@ -33,7 +33,7 @@ export default defineConfig({
       workbox: {
         // Tudo no precache: depois da primeira abertura o jogo roda sem internet. woff fica de
         // fora porque todo navegador que instala PWA lê woff2.
-        globPatterns: ['**/*.{js,css,html,webp,png,svg,mp3,woff2}'],
+        globPatterns: ['**/*.{js,css,html,webp,png,svg,mp3,ogg,wav,webm,woff2}'],
         // Arquivo acima disto fica fora do precache sem aviso no jogo: suba o teto se a arte crescer.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,

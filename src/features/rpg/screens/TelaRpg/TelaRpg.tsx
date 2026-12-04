@@ -7,6 +7,7 @@ import { IconeSoco } from '../../../../components/IconeSoco/IconeSoco.tsx'
 import {
   ID_JOGADOR_CORRIDA,
   personagemDoElenco,
+  ID_MICHAEL,
   RIVAIS_CORRIDA,
   TICKS_CANETA,
   TICKS_POR_SEGUNDO,
@@ -21,7 +22,7 @@ import {
 import { localeAtual } from '../../../../i18n/index.ts'
 import { densidadeDoJogo } from '../../../jogo/densidade.ts'
 import { abafarMusica } from '../../../musica/tocadorMusica.ts'
-import { tocarEfeito } from '../../../som/efeitosSonoros.ts'
+import { prepararGritoDoMichael, tocarEfeito, tocarGritoDoMichael } from '../../../som/efeitosSonoros.ts'
 import { useVoltarNativoEmCamadas } from '../../../navegacao/useVoltarNativoEmCamadas.ts'
 import { FormularioRanking } from '../../../ranking/FormularioRanking.tsx'
 import { CanetaBalancando } from '../../caneta/CanetaMounjaro.tsx'
@@ -201,6 +202,7 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
   const [textosDaCena] = useState(() => ({ placas, cartazes }))
   const elenco = t('rpg.elenco', { returnObjects: true }) as unknown as Record<string, { nome: string }>
   const [nomesDoElenco] = useState(() => elenco)
+  const [gritoDoMichael] = useState(() => t('rpg.michael.grito'))
   // Camada das etiquetas do elenco, dentro do HUD: some junto com ele (quadro aberto).
   const camadaEtiquetasRef = useRef<HTMLDivElement>(null)
 
@@ -335,6 +337,7 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
     const canvas = canvasRef.current
     if (!canvas) return
     const renderizador = criarRenderizador(canvas, textosDaCena, personagemDoElenco(personagem).visual)
+    prepararGritoDoMichael()
     renderizadorRef.current = renderizador
     const ajustarTamanho = () => renderizador.redimensionar(canvas.clientWidth, canvas.clientHeight, densidadeDoJogo())
     ajustarTamanho()
@@ -349,7 +352,9 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
     let ultimoGol = -1
     let ultimaDefesa: number | null = null
     let ultimaBuzina: number | null = null
-    const etiquetas = criarEtiquetasDoElenco((id) => nomesDoElenco[id]?.nome ?? id)
+    let ultimoGrito: number | null = null
+    // O balão do grito do Michael é uma etiqueta como as do elenco, com o grito no lugar do nome.
+    const etiquetas = criarEtiquetasDoElenco((id) => (id === ID_MICHAEL ? gritoDoMichael : (nomesDoElenco[id]?.nome ?? id)))
     const controlador = criarControladorRpg({
       desenhar: (quadro, instante) => {
         renderizador.desenhar(quadro, instante)
@@ -422,6 +427,10 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
           ultimaBuzina = estado.buzina
           tocarEfeito('buzina')
         }
+        if (estado.michael.gritoEm !== null && estado.michael.gritoEm !== ultimoGrito) {
+          ultimoGrito = estado.michael.gritoEm
+          tocarGritoDoMichael()
+        }
         if (novo.concluidoEm !== null && anterior?.concluidoEm === null) {
           tocarEfeito('fim')
           controlador.pausar()
@@ -455,7 +464,7 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
       renderizadorRef.current = null
       renderizador.destruir()
     }
-  }, [controles, mudarFase, textosDaCena, nomesDoElenco, personagem])
+  }, [controles, mudarFase, textosDaCena, nomesDoElenco, gritoDoMichael, personagem])
 
   // Toque ou clique na Livia abre a conversa de qualquer distância; quem decide é o motor.
   function naLivia(evento: React.PointerEvent<HTMLCanvasElement>) {
@@ -463,13 +472,21 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
     return renderizadorRef.current?.tocouNaLivia(evento.clientX - caixa.left, evento.clientY - caixa.top) ?? false
   }
 
+  // Toque ou clique no Michael: o grito. Também passa pelo motor (e pelo log do replay).
+  function noMichael(evento: React.PointerEvent<HTMLCanvasElement>) {
+    const caixa = evento.currentTarget.getBoundingClientRect()
+    return renderizadorRef.current?.tocouNoMichael(evento.clientX - caixa.left, evento.clientY - caixa.top) ?? false
+  }
+
   function aoTocarNoCanvas(evento: React.PointerEvent<HTMLCanvasElement>) {
-    if (faseRef.current === 'jogando' && naLivia(evento)) controladorRef.current?.enviar('clicarLivia')
+    if (faseRef.current !== 'jogando') return
+    if (naLivia(evento)) controladorRef.current?.enviar('clicarLivia')
+    else if (noMichael(evento)) controladorRef.current?.enviar('clicarMichael')
   }
 
   function aoPassarNoCanvas(evento: React.PointerEvent<HTMLCanvasElement>) {
     if (evento.pointerType !== 'mouse') return
-    evento.currentTarget.classList.toggle('tela-rpg__canvas--livia', naLivia(evento))
+    evento.currentTarget.classList.toggle('tela-rpg__canvas--clicavel', naLivia(evento) || noMichael(evento))
   }
 
   function textoDoAlvo(alvo: Alvo): string {

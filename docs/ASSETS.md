@@ -241,6 +241,24 @@ Os quatro slides do feirão somam 1,7 MB (de 367 a 537 KB cada).
 
 ---
 
+## 8. Som do grito do Michael (`src/features/som/arquivos/`)
+
+Slot de **som**, não de imagem, e em outra pasta. Tocar no Michael (o NPC homenagem) dispara um
+grito. Sem arquivo, o jogo sintetiza um falsete curto em duas sílabas ("ih hi!") no Web Audio.
+Com o arquivo, toca o arquivo, pelo mesmo `AudioContext` da música e dos efeitos. Não há lista
+para editar: o Vite acha o arquivo pelo nome (`import.meta.glob` em
+`src/features/som/efeitosSonoros.ts`).
+
+| Arquivo | Formato | Duração | Observação |
+| --- | --- | --- | --- |
+| `michael-grito.mp3` (ou `.ogg`, `.wav`, `.webm`) | MP3 é o mais compatível (Safari não toca `.ogg`) | até ~1 s | Corte o silêncio do começo, senão o grito sai atrasado do toque. Normalize perto de −1 dBFS: o jogo toca a 60% do volume |
+
+Com dois formatos, vale o primeiro desta ordem: mp3, ogg, wav, webm. O arquivo entra no precache
+da PWA (roda offline) e no repositório, então **use só gravação que vocês têm direito de usar**:
+este repositório não traz nem baixa gravação de terceiros.
+
+---
+
 ## O que ainda não é imagem (próximos passos)
 
 - **Personagens, carros e móveis** são modelos de caixas feitos em código

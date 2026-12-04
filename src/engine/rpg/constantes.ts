@@ -1,5 +1,5 @@
 // Constantes do mundo do RPG. Mudou uma → sobe VERSAO_MUNDO e atualiza o golden master.
-export const VERSAO_MUNDO = 'rpg-28'
+export const VERSAO_MUNDO = 'rpg-29'
 
 export const TICKS_POR_SEGUNDO = 60
 export const DT = 1 / TICKS_POR_SEGUNDO
@@ -215,6 +215,20 @@ export const ALTURA_DEFESA_LIVIA = 2.1
 // na meta, RECUO_LIVIA à frente da linha, entre as traves.
 export const DIST_GUARDA = 4
 export const RECUO_LIVIA = 0.8
+
+// Michael, o NPC homenagem (michael.ts): na rua corre como o jogador correndo; dentro, anda como
+// ele andando. Para TICKS_PARADA_MICHAEL (4 s) diante de cada esconderijo com cartão. O caminho sai
+// de uma grade de CELULA_MICHAEL de lado; a faixa dos carros custa CUSTO_FAIXA_MICHAEL por célula,
+// então ele atravessa a avenida em vez de correr por ela. Parado TICKS_TRAVADO_MICHAEL querendo
+// andar (um carro de frente), anda de lado por TICKS_DESVIO_MICHAEL.
+export const RAIO_MICHAEL = 0.3
+export const VEL_MICHAEL_CORRENDO = VEL_CORRER
+export const VEL_MICHAEL_ANDANDO = VEL_ANDAR
+export const TICKS_PARADA_MICHAEL = 4 * TICKS_POR_SEGUNDO
+export const CELULA_MICHAEL = 0.2
+export const CUSTO_FAIXA_MICHAEL = 6
+export const TICKS_TRAVADO_MICHAEL = 30
+export const TICKS_DESVIO_MICHAEL = 20
 
 // Corrida de patinetes em volta do quarteirão (corrida.ts). Três voltas de ~216 m. Contagem de
 // 3 s no grid; o patinete do jogador chega a 8,5 m/s em ~1 s e, solto o direcional, freia em

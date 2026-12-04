@@ -1,4 +1,4 @@
-import { obterContextoAudio } from './contextoAudio.ts'
+import { decodificar, obterContextoAudio } from './contextoAudio.ts'
 
 /*
  * Efeitos do jogo de exemplo, sintetizados com um oscilador. Não seguem o switch da música:
@@ -46,4 +46,81 @@ export function tocarEfeito(efeito: Efeito) {
   oscilador.connect(ganho).connect(ctx.destination)
   oscilador.start(agora)
   oscilador.stop(agora + duracao + 0.02)
+}
+
+/*
+ * Grito do Michael (toque nele, no RPG). Slot de som, como os slots de arte: um arquivo
+ * `arquivos/michael-grito.(mp3|ogg|wav|webm)` nesta pasta substitui o falsete sintetizado, sem
+ * código (o Vite troca o glob pela lista do que existe; pasta vazia = {}). O arquivo toca pelo
+ * AudioContext único, decodificado uma vez.
+ */
+const ARQUIVOS_DE_SOM = import.meta.glob('./arquivos/michael-grito.{mp3,ogg,wav,webm}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>
+
+const URL_GRITO = ['mp3', 'ogg', 'wav', 'webm'].map((ext) => ARQUIVOS_DE_SOM[`./arquivos/michael-grito.${ext}`]).find(Boolean) ?? null
+const VOLUME_GRITO = 0.6
+
+/** Decodifica o arquivo do grito antes do primeiro toque (sem arquivo, não faz nada). */
+export function prepararGritoDoMichael() {
+  const ctx = obterContextoAudio()
+  if (ctx && URL_GRITO) void decodificar(URL_GRITO, ctx).catch(() => {})
+}
+
+export function tocarGritoDoMichael() {
+  const ctx = obterContextoAudio()
+  if (!ctx || ctx.state !== 'running') return
+  if (!URL_GRITO) return falsete(ctx)
+  decodificar(URL_GRITO, ctx)
+    .then((buffer) => {
+      const fonte = ctx.createBufferSource()
+      const ganho = ctx.createGain()
+      fonte.buffer = buffer
+      ganho.gain.value = VOLUME_GRITO
+      fonte.connect(ganho).connect(ctx.destination)
+      fonte.start()
+    })
+    .catch(() => falsete(ctx))
+}
+
+// Sem arquivo: um falsete curto em duas sílabas, "ih" e um "hi!" mais alto, que sobe e treme
+// no fim. Dente de serra com um filtro de formante, para soar mais voz que apito.
+const SILABAS = [
+  { inicio: 0, duracao: 0.09, de: 880, para: 1050, volume: 0.1 },
+  { inicio: 0.12, duracao: 0.2, de: 1180, para: 1760, volume: 0.13 },
+]
+
+function falsete(ctx: AudioContext) {
+  const agora = ctx.currentTime
+  const formante = ctx.createBiquadFilter()
+  formante.type = 'bandpass'
+  formante.frequency.value = 2400
+  formante.Q.value = 0.9
+  formante.connect(ctx.destination)
+  for (const s of SILABAS) {
+    const t0 = agora + s.inicio
+    const fim = t0 + s.duracao
+    const oscilador = ctx.createOscillator()
+    const ganho = ctx.createGain()
+    oscilador.type = 'sawtooth'
+    oscilador.frequency.setValueAtTime(s.de, t0)
+    oscilador.frequency.exponentialRampToValueAtTime(s.para, fim)
+    // Vibrato rápido: o "tremido" do falsete.
+    const vibrato = ctx.createOscillator()
+    const profundidade = ctx.createGain()
+    vibrato.frequency.value = 28
+    profundidade.gain.value = s.para * 0.025
+    vibrato.connect(profundidade).connect(oscilador.frequency)
+    ganho.gain.setValueAtTime(0.0001, t0)
+    ganho.gain.exponentialRampToValueAtTime(s.volume, t0 + 0.012)
+    ganho.gain.setValueAtTime(s.volume, fim - 0.05)
+    ganho.gain.exponentialRampToValueAtTime(0.0001, fim)
+    oscilador.connect(ganho).connect(formante)
+    oscilador.start(t0)
+    vibrato.start(t0)
+    oscilador.stop(fim + 0.02)
+    vibrato.stop(fim + 0.02)
+  }
 }

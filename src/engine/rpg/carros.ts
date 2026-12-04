@@ -10,6 +10,7 @@ import {
   RAIO_BOLA,
   RAIO_FIGURANTE,
   RAIO_JOGADOR,
+  RAIO_MICHAEL,
   TICKS_ENTRE_BUZINAS,
   VEL_APROXIMACAO,
   VEL_CARRO,
@@ -120,6 +121,7 @@ export function passoCarros(estado: EstadoMundo): void {
       for (const f of estado.figurantes) pesar(folgaAte(c, f.x, f.z, RAIO_FIGURANTE))
       // Os rivais da corrida também: de pé ou caídos no asfalto.
       for (const r of estado.corrida?.rivais ?? []) pesar(folgaAte(c, r.x, r.z, RAIO_JOGADOR))
+      if (estado.michael.cena === 'rua') pesar(folgaAte(c, estado.michael.x, estado.michael.z, RAIO_MICHAEL))
     }
     pesar(folgaAte(c, b.x, b.z, RAIO_BOLA))
     pesar(folgaAteCarros(c, estado.carros))

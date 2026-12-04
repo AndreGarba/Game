@@ -4,6 +4,7 @@ import { bolaAoAlcance, chutarBola, criarBola, mirarNaBola, passoBola } from './
 import { caixaDoCarro, caixasDosCarros, criarCarros, passoCarros } from './carros.ts'
 import { conversarComLivia, criarLivia, derrubarLivia, FALAS_LIVIA, ID_LIVIA, liviaDePe, passoLivia } from './livia.ts'
 import { criarManifestantes, passoManifestantes } from './manifestantes.ts'
+import { criarMichael, derrubarMichael, entrarMichael, gritarMichael, michaelDePe, passoMichael } from './michael.ts'
 import { chaveDoEsconderijo, ehEsconderijo, ehMesaDaCaneta, esconderCartoes, revistar } from './cartoes.ts'
 import { CENA_INICIAL, CENAS, POSICAO_INICIAL } from './cenas.ts'
 import { comecarCorrida, passoCorrida } from './corrida.ts'
@@ -43,7 +44,7 @@ export { faseDoTombo } from './tombo.ts'
 // no lugar. Só aritmética básica, como o motor do template: o mesmo log de entradas dá sempre o
 // mesmo mundo, em qualquer aparelho.
 
-export const ENTRADA_PARADA: Entrada = { dx: 0, dz: 0, correr: false, interagir: false, voltar: false, socar: false, chutar: false, clicarLivia: false, segurarChute: false }
+export const ENTRADA_PARADA: Entrada = { dx: 0, dz: 0, correr: false, interagir: false, voltar: false, socar: false, chutar: false, clicarLivia: false, segurarChute: false, clicarMichael: false }
 
 // O elenco que não foi escolhido e está nesta cena, para entrar entre os figurantes.
 function elencoNaCena(elencoNoMapa: Record<string, IdCena>, cena: IdCena) {
@@ -60,7 +61,7 @@ export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PAD
   const elencoNoMapa = espalharElenco(escolhido.id, rng)
   const carros = criarCarros()
   const caixas = carros.map(caixaDoCarro)
-  return {
+  const estado: EstadoMundo = {
     versao: VERSAO_MUNDO,
     tick: 0,
     cena: CENA_INICIAL,
@@ -102,7 +103,10 @@ export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PAD
     protesto: false,
     caneta: null,
     corrida: null,
+    michael: criarMichael(),
   }
+  entrarMichael(estado)
+  return estado
 }
 
 /**
@@ -227,6 +231,7 @@ function interagir(estado: EstadoMundo, cena: Cena) {
     estado.trocasDeCena += 1
     estado.figurantes = criarFigurantes(CENAS[d.cena], estado.rng, elencoNaCena(estado.elencoNoMapa, d.cena), caixasDosCarros(estado))
     estado.npcsDerrubados = {}
+    entrarMichael(estado)
     return
   }
   if (interacao.tipo === 'corrida') {
@@ -302,6 +307,7 @@ interface AlvoSoco {
   figurante?: Figurante
   npc?: string
   livia?: true
+  michael?: true
 }
 
 // O mais perto, de pé, num leque à frente do jogador: figurante ou NPC. Empate: figurante antes.
@@ -324,6 +330,7 @@ function alvoDoSoco(estado: EstadoMundo, ux: number, uz: number): AlvoSoco | nul
     if (!estado.npcsDerrubados[n.id]) considerar(n.x, n.z, { tombo: { tombo: 0, tomboX: 0, tomboZ: 0 }, npc: n.id })
   }
   if (liviaDePe(estado)) considerar(estado.livia.x, estado.livia.z, { tombo: estado.livia, livia: true })
+  if (michaelDePe(estado)) considerar(estado.michael.x, estado.michael.z, { tombo: estado.michael, michael: true })
   return melhor
 }
 
@@ -336,6 +343,10 @@ function golpear(estado: EstadoMundo) {
   if (!alvo) return
   if (alvo.livia) {
     derrubarLivia(estado, ux, uz)
+    return
+  }
+  if (alvo.michael) {
+    derrubarMichael(estado, ux, uz)
     return
   }
   derrubar(alvo.tombo, ux, uz)
@@ -381,6 +392,8 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
   const j = estado.jogador
 
   passoNpcsDerrubados(estado)
+  // O toque nele vale em qualquer situação do jogador (até caído ou conversando): é só o grito.
+  if (entrada.clicarMichael) gritarMichael(estado)
 
   // No tick em que levanta, passoTombo já devolve o controle só para o próximo.
   const derrubado = j.tombo > 0
@@ -454,6 +467,7 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
   }
 
   passoFigurantes(estado.figurantes, cenaAtual(estado), estado.rng, caixasDosCarros(estado))
+  passoMichael(estado)
   if (!estado.corrida) {
     if (j.soco === TICKS_SOCO_IMPACTO) golpear(estado)
     if (j.chute === TICKS_CHUTE_IMPACTO) chutarBola(estado)
