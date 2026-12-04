@@ -43,6 +43,7 @@ export const ELENCO: readonly PersonagemJogavel[] = [
   { id: 'marcos', visual: 'marcos' },
   { id: 'leandro', visual: 'leandro' },
   { id: 'roxa', visual: 'roxa' },
+  { id: 'thais_luz', visual: 'thais_luz' },
 ]
 
 export const PERSONAGEM_PADRAO = ELENCO[0]!.id

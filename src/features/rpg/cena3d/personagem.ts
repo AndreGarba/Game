@@ -449,6 +449,7 @@ export function criarPersonagem(f: Fabrica, a: Aparencia, opcoes: OpcoesPersonag
   bracoE.position.set(-0.34, ALTURA_OMBRO, 0)
   bracoD.position.set(0.34, ALTURA_OMBRO, 0)
   if (a.relogio) bracoE.add(f.caixa(0.18, 0.06, 0.19, f.material(a.relogio), { y: -0.44 }))
+  if (a.pulseira) bracoE.add(f.caixa(0.17, 0.03, 0.18, f.material(a.pulseira), { y: -0.45 }))
 
   const tronco = f.caixa(0.52, 0.62, 0.3, f.material(a.jaquetaAberta?.cor ?? a.camisa), { y: ALTURA_QUADRIL - 0.04 })
   const cabeca = f.caixa(0.4, 0.4, 0.38, f.material(a.pele), { y: ALTURA_OMBRO + 0.06 })
@@ -481,6 +482,7 @@ export function criarPersonagem(f: Fabrica, a: Aparencia, opcoes: OpcoesPersonag
     )
   }
   if (a.regata) blusaRegata(f, a, corpo)
+  if (a.logoPeito) corpo.add(f.caixa(0.06, 0.03, 0.012, f.material(a.logoPeito), { x: -0.13, y: ALTURA_QUADRIL - 0.04 + 0.62 - 0.22, z: 0.157 }))
   if (a.cordao) cordaoDaBermuda(f, a.cordao, corpo)
   if (a.brincos) {
     const ouro = f.material(a.brincos)
