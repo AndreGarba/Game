@@ -125,12 +125,20 @@ describe('elenco jogável', () => {
 })
 
 describe('ordem da seleção', () => {
-  it('abre com Rici, Garba, Fernanda, Fábio e Roxa e segue a ordem do ELENCO, sem perder ninguém', () => {
+  it('abre com Rici, Garba, Fernanda, Fábio e Roxa, fecha com os seis da última linha e segue a ordem do ELENCO no meio, sem perder ninguém', () => {
     const ids = ELENCO_NA_SELECAO.map((p) => p.id)
+    const ultimos = ['nath', 'day', 'fernando', 'barranqueiro', 'marcos', 'leandro']
     expect(ids.slice(0, 5)).toEqual(['rici', 'garba', 'fernanda', 'fabio', 'roxa'])
-    const resto = ELENCO.map((p) => p.id).filter((id) => !ids.slice(0, 5).includes(id))
-    expect(ids.slice(5)).toEqual(resto)
+    expect(ids.slice(-6)).toEqual(ultimos)
+    const meio = ELENCO.map((p) => p.id).filter((id) => !ids.slice(0, 5).includes(id) && !ultimos.includes(id))
+    expect(ids.slice(5, -6)).toEqual(meio)
     expect(ids).toHaveLength(ELENCO.length)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('com 8 colunas, a Thaís (Thata) abre a última linha e os seis ficam ao lado dela', () => {
+    const ids = ELENCO_NA_SELECAO.map((p) => p.id)
+    expect(ids.slice(24)).toEqual(['thais_luz', 'nath', 'day', 'fernando', 'barranqueiro', 'marcos', 'leandro'])
   })
 
   it('não mexe na ordem do motor', () => {
