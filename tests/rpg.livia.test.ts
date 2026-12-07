@@ -1,6 +1,6 @@
 // Livia, a NPC do campo: fica sempre no campo, rouba de quem conduz andando e faz gol, fica para
 // trás de quem corre, defende o chute que vem nela e deixa passar o do canto, cai com o soco e
-// conversa pelo A ou pelo clique, com as seis falas em sequência. Não gasta o rng nem esconde cartão.
+// conversa pelo A ou pelo clique, com as onze falas em sequência. Não gasta o rng nem esconde cartão.
 import { describe, expect, it } from 'vitest'
 import pt from '../src/locales/pt/jogo.json'
 import en from '../src/locales/en/jogo.json'
@@ -19,7 +19,19 @@ const PARADO: Entrada = { dx: 0, dz: 0, correr: false, interagir: false, voltar:
 const CX = CAMPO.x + CAMPO.largura / 2
 const CZ = CAMPO.z + CAMPO.profundidade / 2
 const LINHA_DIREITA = CAMPO.x + CAMPO.largura
-const FALAS = ['Palmeiras', 'Verdão', 'Palmeiras', 'Vai Palmeiras', 'Mancha Verde', 'Palestra Itália']
+const FALAS = [
+  'Palmeiras',
+  'Verdão',
+  'Palmeiras',
+  'Avanti Palmeiraaaaas',
+  'Mancha Verde',
+  'Avanti Palestraa',
+  'Somos Campeões!!!',
+  'Estamos ganhando todas',
+  'Dale dale porcoooo',
+  'Tetra Libertadoressss',
+  'Penta Copa do Brasil',
+]
 
 const passo = (e: EstadoMundo, entrada: Partial<Entrada> = {}) => passoMundo(e, { ...PARADO, ...entrada })
 const esperar = (e: EstadoMundo, ticks: number) => {
@@ -194,7 +206,7 @@ describe('Livia', () => {
     expect(e.livia.gols).toBe(0)
   })
 
-  it('o A perto dela abre a conversa: seis falas em sequência e ela fica parada', () => {
+  it('o A perto dela abre a conversa: onze falas em sequência e ela fica parada', () => {
     const e = rua()
     Object.assign(e.jogador, { x: e.livia.x - 0.9, z: e.livia.z, dirX: 1, dirZ: 0 })
     passo(e)
@@ -231,7 +243,7 @@ describe('Livia', () => {
     ['pt', pt],
     ['en', en],
     ['es', es],
-  ] as const)('%s: as falas são as mesmas seis nos três idiomas, e o nome é Livia', (_, idioma) => {
+  ] as const)('%s: as falas são as mesmas onze nos três idiomas, e o nome é Livia', (_, idioma) => {
     expect(idioma.rpg.dialogos.livia).toEqual(FALAS)
     expect(idioma.rpg.nomes.livia).toBe('Livia')
   })
