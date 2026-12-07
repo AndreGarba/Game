@@ -12,6 +12,7 @@ import {
   type Entrada,
   type EstadoMundo,
 } from '../../engine/rpg/index.ts'
+import { mostraBotaoDeChute } from './botaoChute.ts'
 import type { QuadroRpg } from './cena3d/renderizador.ts'
 
 // Liga o mundo (passo fixo de 60 ticks/s) ao requestAnimationFrame, como o controlador do jogo de
@@ -27,7 +28,7 @@ export interface OpcoesControladorRpg {
   correndo(): boolean
   // Chute (R ou o botão da bola) segurado agora: enche a carga, e soltar chuta.
   segurandoChute(): boolean
-  // Só quando muda o que o HUD mostra (alvo, diálogo, quadro, bola por perto, potência do chute, gol, defesa da Livia ou de um goleiro, cena, cartões, corrida), um carro buzina ou o Michael grita: o React não renderiza a 60 fps.
+  // Só quando muda o que o HUD mostra (alvo, diálogo, quadro, botão da bola, potência do chute, gol, defesa da Livia ou de um goleiro, cena, cartões, corrida), um carro buzina ou o Michael grita: o React não renderiza a 60 fps.
   aoMudarHud(estado: EstadoMundo): void
   // Semente da partida (esconde os cartões e sorteia os figurantes). Sem ela, uma nova por carga.
   semente?: number
@@ -77,7 +78,7 @@ function assinaturaDaCorrida(e: EstadoMundo): string {
 
 function assinaturaDoHud(e: EstadoMundo): string {
   const dialogo = e.dialogo ? `${e.dialogo.id}:${e.dialogo.linha}` : ''
-  return `${assinaturaDaCorrida(e)}|${e.personagem}|${e.cena}|${e.alvo?.id ?? ''}|${dialogo}|${e.quadro ?? ''}|${e.bola.aoAlcance ? 1 : 0}|${e.bola.gols}|${e.livia.gols}|${e.livia.defesas}|${e.goleiros.map((g) => g.defesas).join(',')}|${e.cartoes.achados}|${e.cartoes.ultimaRevista?.tick ?? ''}|${e.buzina ?? ''}|${e.caneta ?? ''}|${e.michael.gritoEm ?? ''}|${potenciaDaCarga(e)}`
+  return `${assinaturaDaCorrida(e)}|${e.personagem}|${e.cena}|${e.alvo?.id ?? ''}|${dialogo}|${e.quadro ?? ''}|${mostraBotaoDeChute(e) ? 1 : 0}|${e.bola.gols}|${e.livia.gols}|${e.livia.defesas}|${e.goleiros.map((g) => g.defesas).join(',')}|${e.cartoes.achados}|${e.cartoes.ultimaRevista?.tick ?? ''}|${e.buzina ?? ''}|${e.caneta ?? ''}|${e.michael.gritoEm ?? ''}|${potenciaDaCarga(e)}`
 }
 
 export function criarControladorRpg(opcoes: OpcoesControladorRpg) {
