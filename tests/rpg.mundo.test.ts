@@ -1,7 +1,7 @@
 // Regras do mundo do RPG: colisão, portas, diálogos, e o golden master de um passeio fixo.
 // O golden é contrato como o do motor de exemplo: só muda junto com VERSAO_MUNDO nova.
 import { describe, expect, it } from 'vitest'
-import { CENAS, type Cena, type Entrada, type EstadoMundo } from '../src/engine/rpg/index.ts'
+import { CENAS, FALAS_LIVIA, type Cena, type Entrada, type EstadoMundo } from '../src/engine/rpg/index.ts'
 import {
   ALCANCE_SOCO,
   EMPURRAO_PATINETE,
@@ -722,10 +722,10 @@ describe('mundo do RPG', { timeout: 20_000 }, () => {
     for (let i = 0; i < 900 && !e.bola.ultimoGol && goleiro.defesas === 0; i++) andar(e, 1, 0, 1)
     expect(e.livia.gols + goleiro.defesas).toBe(1)
     marcar()
-    // Clique de longe: abre a conversa; o A passa as seis falas.
+    // Clique de longe: abre a conversa; o A passa as onze falas.
     passoMundo(e, { ...PARADO, clicarLivia: true })
     marcar()
-    for (let i = 0; i < 6; i++) apertarA(e)
+    for (let i = 0; i < FALAS_LIVIA; i++) apertarA(e)
     expect(e.dialogo).toBeNull()
     andar(e, 0, 0, 120)
     marcar()

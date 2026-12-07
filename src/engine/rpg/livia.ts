@@ -52,7 +52,7 @@ import type { EstadoMundo, LadoDoGol, Livia } from './tipos.ts'
 
 export const ID_LIVIA = 'livia'
 // Falas em `rpg.dialogos.livia` (iguais nos três idiomas: nome de time e grito de torcida).
-export const FALAS_LIVIA = 6
+export const FALAS_LIVIA = 11
 
 const X_MIN = CAMPO.x + RAIO_LIVIA
 const X_MAX = CAMPO.x + CAMPO.largura - RAIO_LIVIA
