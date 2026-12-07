@@ -707,7 +707,7 @@ describe('mundo do RPG', { timeout: 20_000 }, () => {
     expect(marcos).toMatchSnapshot()
   })
 
-  it('golden master: a Livia rouba a bola de quem conduz andando, chuta no goleiro de preto e conversa pelo clique', () => {
+  it('golden master: a Livia rouba a bola de quem conduz andando, faz a roda de bobinho, chuta no goleiro de preto e conversa pelo clique', () => {
     const e = criarMundo()
     const marcos: unknown[] = []
     const marcar = () => marcos.push(structuredClone(e))
@@ -719,6 +719,12 @@ describe('mundo do RPG', { timeout: 20_000 }, () => {
     // Conduz andando para a esquerda, para cima dela: ela rouba e leva a bola para o outro gol.
     for (let i = 0; i < 400 && e.bola.autor !== 'livia'; i++) andar(e, -1, 0, 1)
     expect(e.bola.autor).toBe('livia')
+    expect(e.roda.ativa).toBe(true)
+    marcar()
+    // Andando, o jogador não rouba: depois dos toques da roda, a bola volta para ela.
+    for (let i = 0; i < 1500 && e.roda.ativa; i++) andar(e, 1, 0, 1)
+    expect(e.roda.roubadas).toBe(0)
+    expect(e.livia.ataca).toBe('esquerdo')
     marcar()
     // O goleiro de preto defende ou é gol dela: o sorteio é da semente, e o golden fixa qual.
     const goleiro = e.goleiros.find((g) => g.lado === 'esquerdo')!

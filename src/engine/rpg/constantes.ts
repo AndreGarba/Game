@@ -1,5 +1,5 @@
 // Constantes do mundo do RPG. Mudou uma → sobe VERSAO_MUNDO e atualiza o golden master.
-export const VERSAO_MUNDO = 'rpg-34'
+export const VERSAO_MUNDO = 'rpg-35'
 
 export const TICKS_POR_SEGUNDO = 60
 export const DT = 1 / TICKS_POR_SEGUNDO
@@ -215,6 +215,37 @@ export const ALTURA_DEFESA_LIVIA = 2.1
 // na meta, RECUO_LIVIA à frente da linha, entre as traves.
 export const DIST_GUARDA = 4
 export const RECUO_LIVIA = 1.8
+
+// Roda de bobinho (roda.ts): a Livia pegou a bola e os três companheiros fazem a roda em volta do
+// jogador, nas quatro vagas de um losango de RAIO_RODA (vizinhas a ~4,9 m, opostas a 7 m), com o
+// centro a pelo menos MARGEM_RODA das linhas. O passe sai a VEL_PASSE (18 m/s, mais que o pé do
+// jogador prende) e, por TICKS_PASSE_SOLTO, nem o pé do jogador o prende nem conta roubada (é a
+// bola saindo do pé de quem passa). Quem recebe segura TICKS_SEGURAR_RODA (0,75 s) antes de
+// passar; com o jogador a até DIST_PRESSAO_RODA da bola, só TICKS_MIN_SEGURAR (0,13 s). Roubada é o
+// jogador de pé chegar a ALCANCE_ROUBO da bola (maior eixo, bola baixa, fora do passe solto), no
+// meio do passe ou no pé de quem a segura; o pé do jogador prendendo a bola parada também acaba
+// nisso. Medido com bots em 40 partidas: correndo atrás da bola, rouba em ~45%; correndo para
+// quem vai receber, ~65%; andando ou parado, nunca. Depois de TOQUES_RODA passes recebidos, a
+// bola vai para a Livia e ela parte para o gol. Roubou, a Livia fica TICKS_RECARGA_ROUBO sem tocar
+// na bola, para o jogador sair. Pronto para receber é estar a até DIST_PRONTO da vaga.
+export const RAIO_RODA = 3.5
+export const MARGEM_RODA = 3
+export const VEL_PASSE = 0.3
+export const TICKS_PASSE_SOLTO = 12
+export const TICKS_SEGURAR_RODA = 45
+export const TICKS_MIN_SEGURAR = 8
+export const DIST_PRESSAO_RODA = 2
+export const ALCANCE_ROUBO = 0.6
+export const TOQUES_RODA = 10
+export const TICKS_RECARGA_ROUBO = 90
+export const DIST_PRONTO = 1.2
+export const RAIO_COMPANHEIRO = 0.3
+
+// Placar do jogo "Lívia vs Você" (bola.ts): quem fizer GOLS_PARA_VENCER primeiro vence. No fim do
+// jogo a bola espera TICKS_FIM_DE_JOGO (a tela mostra a vitória ou a derrota) e, quando volta ao
+// centro, o placar zera.
+export const GOLS_PARA_VENCER = 5
+export const TICKS_FIM_DE_JOGO = 240
 
 // Goleiros (goleiros.ts), um em cada gol, RECUO_GOLEIRO à frente da linha, acompanhando a bola em
 // z a VEL_GOLEIRO. Cada bola que entra na frente dele indo para dentro do gol (entre as traves e

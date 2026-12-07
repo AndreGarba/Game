@@ -83,6 +83,8 @@ describe('goleiros', () => {
     Object.assign(e.bola, { x: LINHA_DIREITA - 6, z: CZ + 2, vx: 0, vz: 0, y: 0, vy: 0, espera: 0 })
     e.jogador.x = CX - 10
     e.livia.recarga = Number.MAX_SAFE_INTEGER
+    e.roda.ativa = false
+    e.companheiros = []
     esperar(e, 120)
     expect(g.z).toBeCloseTo(CZ + 1, 5)
     expect(g.x).toBeCloseTo(planoDoGoleiro('direito'), 5)

@@ -38,11 +38,13 @@ const esperar = (e: EstadoMundo, ticks: number) => {
   for (let i = 0; i < ticks; i++) passo(e)
 }
 
-// Sem figurantes e sem goleiros: as regras deles estão em rpg.goleiros.test.ts.
+// Sem figurantes, sem goleiros e sem os companheiros: as regras deles estão em
+// rpg.goleiros.test.ts e rpg.bobinho.test.ts. Sozinha, a Livia vai direto para o gol.
 function rua(semente = 7): EstadoMundo {
   const e = criarMundo(semente)
   e.figurantes = []
   e.goleiros = []
+  e.companheiros = []
   return e
 }
 

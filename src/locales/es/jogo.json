@@ -501,7 +501,18 @@
       "golLivia": "¡Gol de Livia!",
       "defesa": "¡Atajada de Livia!",
       "defesaGoleiro": "¡Atajada del arquero!",
-      "golContra": "¡¡Gol en contra!! ¿Qué estás haciendo?"
+      "golContra": "¡¡Gol en contra!! ¿Qué estás haciendo?",
+      "placar": {
+        "livia": "Lívia",
+        "voce": "Tú",
+        "separador": "-",
+        "rotulo": "Marcador: Lívia {{livia}}, tú {{voce}}. Gana quien llegue primero a {{total}}."
+      },
+      "toques": "Toques {{toques}}/{{total}}",
+      "toquesRotulo": "Rondo: {{toques}} de {{total}} toques",
+      "roubou": "¡Robada!",
+      "vitoria": "¡Victoria! Le ganaste a Lívia {{voce}} a {{livia}}",
+      "derrota": "¡Derrota! Lívia ganó {{livia}} a {{voce}}"
     },
     "manifestantes": {
       "placas": [

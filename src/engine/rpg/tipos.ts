@@ -333,7 +333,8 @@ export interface Bola {
 //   defesa:    correndo para a linha do chute do jogador.
 //   conversa:  parada, falando com o jogador.
 //   caida:     derrubada por soco.
-export type ModoLivia = 'meta' | 'pressao' | 'conducao' | 'chute' | 'defesa' | 'conversa' | 'caida'
+//   roda:      na roda de bobinho com os companheiros (quem a move é roda.ts).
+export type ModoLivia = 'meta' | 'pressao' | 'conducao' | 'chute' | 'defesa' | 'conversa' | 'caida' | 'roda'
 
 // Livia, a NPC do campo de futebol (não é do elenco). Mora no motor, como a bola: rouba, conduz,
 // chuta e defende a cada tick, e tudo precisa repetir igual. Fica sempre dentro do campo.
@@ -390,6 +391,61 @@ export interface Goleiro extends Tombo {
   vazados: number
   ultimaDefesa: number | null
   ultimoVazado: number | null
+}
+
+// O que um companheiro da Livia está fazendo neste tick (o desenho e os testes leem).
+//   apoio:   fora da roda, acompanhando a Livia em volta dela.
+//   vaga:    na roda, indo para a vaga dele ou esperando nela.
+//   recebe:  na roda, indo buscar o passe que vem para ele.
+//   segura:  na roda, com a bola no pé, esperando para passar.
+//   caida:   derrubado por soco.
+export type ModoCompanheiro = 'apoio' | 'vaga' | 'recebe' | 'segura' | 'caida'
+
+// Companheiro da Livia no campo (três, do time dela). Não é do elenco: não conversa, não esconde
+// cartão e só toca na bola dentro da roda de bobinho (`estado.roda`).
+export interface Companheiro extends Tombo {
+  id: number
+  visual: string
+  x: number
+  z: number
+  xAnterior: number
+  zAnterior: number
+  dirX: number
+  dirZ: number
+  andando: boolean
+  correndo: boolean
+  fasePasso: number
+  modo: ModoCompanheiro
+}
+
+// Roda de bobinho: a Livia pegou a bola e ela e os companheiros trocam passes com o jogador no
+// meio. Quem joga na roda é por índice: 0 é a Livia, 1 a 3 são `estado.companheiros[0..2]`.
+// `vagas[i]` é a vaga de cada um (0 a 3, em volta do centro `cx`, `cz`). `com` é quem está com a
+// bola (null com ela rolando num passe para `para`); `de` é quem deu o último passe. `toques`
+// conta os passes recebidos; a partir de TOQUES_RODA, o passe vai para a Livia, que parte para o
+// gol. `roubadas` e `ultimaRoubada` ficam depois da roda (a tela mostra o "Roubou!").
+export interface Roda {
+  ativa: boolean
+  cx: number
+  cz: number
+  vagas: number[]
+  com: number | null
+  para: number | null
+  de: number | null
+  segura: number
+  toques: number
+  roubadas: number
+  ultimaRoubada: number | null
+}
+
+// Placar do jogo "Lívia vs Você": quem chega a GOLS_PARA_VENCER primeiro vence. `fim` é o último
+// fim de jogo (a tela mostra a vitória ou a derrota); o placar zera quando a bola volta ao centro.
+export interface Placar {
+  jogador: number
+  livia: number
+  vitorias: number
+  derrotas: number
+  fim: { tick: number; vencedor: 'jogador' | 'livia'; jogador: number; livia: number } | null
 }
 
 // Onde o Michael para diante de um esconderijo com cartão (`chave`): o centro de uma célula da
@@ -551,6 +607,10 @@ export interface EstadoMundo {
   livia: Livia
   // Um por gol (esquerdo e direito). Os testes que medem a bola sozinha esvaziam a lista.
   goleiros: Goleiro[]
+  // Os três companheiros da Livia; os testes que medem a Livia sozinha esvaziam a lista.
+  companheiros: Companheiro[]
+  roda: Roda
+  placar: Placar
   carros: Carro[]
   // Tick da última buzina (um carro freou pelo jogador); a UI toca o som quando muda.
   buzina: number | null

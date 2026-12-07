@@ -226,6 +226,8 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
   let livia: Personagem | null = null
   // Os dois goleiros, por lado do gol: só com a rua montada.
   let goleiros = new Map<string, Personagem>()
+  // Os três companheiros da Livia, por id: só com a rua montada.
+  let companheiros = new Map<number, Personagem>()
   const posLivia = new THREE.Vector3()
   let liviaNaTela = false
   // O Michael, refeito a cada cena (a roupa muda por cena).
@@ -250,6 +252,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
     livia = null
     liviaNaTela = false
     goleiros = new Map()
+    companheiros = new Map()
     michael = null
     etiquetasAcesas.clear()
     idMontada = id
@@ -396,6 +399,7 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
       desenharManifestantes(estado, alfa, dt)
       desenharLivia(estado, alfa, dt, x, z)
       desenharGoleiros(estado, alfa, dt)
+      desenharCompanheiros(estado, alfa, dt)
     }
 
     const balaoMichael = desenharMichael(estado, alfa, dt, trocou)
@@ -606,6 +610,30 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
         // Base de goleiro: braços abertos, esperando a bola.
         p.bracos[0]!.rotation.z = -BRACOS_ABERTOS * 0.6
         p.bracos[1]!.rotation.z = BRACOS_ABERTOS * 0.6
+      }
+    }
+  }
+
+  // Boneco completo, como a Livia: o uniforme dela, cada um com o seu rosto e cabelo.
+  function desenharCompanheiros(estado: EstadoMundo, alfa: number, dt: number) {
+    for (const c of estado.companheiros) {
+      let p = companheiros.get(c.id)
+      if (!p) {
+        p = criarPersonagem(fabricaCena, APARENCIAS[c.visual] ?? APARENCIAS.pedestre!)
+        p.angulo = anguloDaDirecao(c.dirX, c.dirZ)
+        montada?.grupo.add(p.raiz)
+        companheiros.set(c.id, p)
+      }
+      const cx = c.xAnterior + (c.x - c.xAnterior) * alfa
+      const cz = c.zAnterior + (c.z - c.zAnterior) * alfa
+      p.raiz.position.set(cx, 0, cz)
+      const semente = 17 + c.id * 5
+      const angulo = c.tombo > 0 ? anguloDaDirecao(-c.tomboX, -c.tomboZ) : anguloDaDirecao(c.dirX, c.dirZ)
+      animarPersonagem(p, c.fasePasso * RADIANOS_POR_TICK, c.andando, tempo + semente, angulo, dt, c.correndo)
+      zerarPoses(p)
+      if (c.tombo > 0) {
+        const { fase, queda } = poseDoTombo(c, alfa)
+        animarTombo(p, fase, queda, tempo + semente)
       }
     }
   }

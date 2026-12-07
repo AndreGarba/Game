@@ -9,6 +9,8 @@ export { ESCONDERIJOS, chaveDoEsconderijo, type Esconderijo } from './cartoes.ts
 export { CENAS_DO_ELENCO, ELENCO, PERSONAGEM_PADRAO, personagemDoElenco, type PersonagemJogavel } from './elenco.ts'
 export { FALAS_LIVIA, ID_LIVIA } from './livia.ts'
 export { GOL_QUE_A_LIVIA_ATACA, GOL_QUE_O_JOGADOR_ATACA, VISUAL_GOLEIRO_PRETO, VISUAL_GOLEIRO_VERDE } from './goleiros.ts'
+export { VISUAIS_COMPANHEIROS } from './roda.ts'
+export { placarNaTela } from './bola.ts'
 export { ID_MICHAEL, VISUAL_MICHAEL_DENTRO, VISUAL_MICHAEL_RUA } from './michael.ts'
 export {
   avancarReplayRpg,
@@ -37,6 +39,10 @@ export type {
   Cartoes,
   Cena,
   Checkpoint,
+  Companheiro,
+  ModoCompanheiro,
+  Placar,
+  Roda,
   Corrida,
   FaseCorrida,
   Progresso,
