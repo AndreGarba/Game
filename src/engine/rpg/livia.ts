@@ -33,6 +33,7 @@ import {
 } from './constantes.ts'
 import { norma } from './figurantes.ts'
 import { GOL_QUE_A_LIVIA_ATACA, GOL_QUE_O_JOGADOR_ATACA } from './goleiros.ts'
+import { iniciarRoda, podeFazerRoda } from './roda.ts'
 import { arrastoDoTick, avancarTombo, derrubar } from './tombo.ts'
 import type { EstadoMundo, LadoDoGol, Livia } from './tipos.ts'
 
@@ -47,6 +48,10 @@ import type { EstadoMundo, LadoDoGol, Livia } from './tipos.ts'
 // chuta no canto longe do jogador. O jogador chutou, ela fica parada o tempo de reação e só então
 // corre para o caminho da bola; defende se a bola passar ao alcance. Chute de lado, longe dela,
 // passa; e quem conduz correndo a deixa para trás: é vencível.
+//
+// Pegando a bola sem estar atacando, ela não sai direto para o gol: faz a roda de bobinho com os
+// três companheiros (roda.ts), e só depois de TOQUES_RODA passes sem o jogador roubar ela recebe a
+// bola de volta e parte para o gol. Sem companheiro de pé, vai direto, como antes da roda.
 //
 // O jogador a atravessa, como aos figurantes: ela não prende ninguém. Não sai do campo.
 
@@ -223,6 +228,11 @@ function jogar(estado: EstadoMundo, distanciaDaBola: number) {
   const lado = GOL_QUE_A_LIVIA_ATACA
   const { ux, uz } = rumoAoGol(estado, lado)
   if (distanciaDaBola <= ALCANCE_TOQUE_LIVIA && b.y <= ALTURA_PE && l.recarga === 0) {
+    // Pegou a bola sem estar atacando: antes do gol, a roda de bobinho com os companheiros.
+    if (!l.ataca && podeFazerRoda(estado)) {
+      iniciarRoda(estado)
+      return
+    }
     l.ataca = lado
     if (abs(linhaDoGol(lado) - b.x) <= DIST_CHUTE_LIVIA) {
       l.chute = 1
@@ -285,6 +295,11 @@ export function passoLivia(estado: EstadoMundo): void {
     l.modo = 'conversa'
     l.chute = 0
     virar(l, j.x - l.x, j.z - l.z)
+    return
+  }
+  // Na roda de bobinho, quem a move é o passoRoda (roda.ts), logo depois deste.
+  if (estado.roda.ativa) {
+    l.modo = 'roda'
     return
   }
   if (l.chute > 0) {

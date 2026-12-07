@@ -127,9 +127,9 @@ pt, en e es, inclusive o "Avenida" (`rpg.cenas.rua` e a placa `rpg.placas.rua`, 
 Porta na parede do fundo de um interior (`z = 0`) é desenhada como porta na parede; nas outras, um
 capacho de saída. **Marca BTG Pactual é interna:** antes de ligar a URL pública do Worker, vale a
 regra de Cloudflare Access para marcas BTG/Pan.
-Versão do mundo: `VERSAO_MUNDO = 'rpg-34'` (rpg-2: botão de correr; rpg-3: banco com agência e
+Versão do mundo: `VERSAO_MUNDO = 'rpg-35'` (rpg-2: botão de correr; rpg-3: banco com agência e
 escritório; rpg-4: Faria Lima, feirão e figurantes; rpg-5: patinete derruba o jogador; rpg-6:
-soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos; rpg-28: Thais, Elian, Marcos, Leandro e Roxa no elenco; rpg-29: Michael, o NPC homenagem que passa pelos esconderijos com cartão; rpg-30: grito do Michael pelo A, e não mais pelo toque, e parada a uns 4 bonecos do esconderijo; rpg-31: Thaís (Thata) no elenco; rpg-32: goleiros nos dois gols, Livia atacando só o gol esquerdo e gol contra; rpg-33: onze falas da Livia; rpg-34: Garba, Fábio, Fernanda e Roxa parados ao lado dos quadros de entregas, fora do sorteio de cenas, e o rival da corrida renasce do outro lado da pista se um carro parado estiver em cima) (`src/engine/rpg/constantes.ts`).
+soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos; rpg-28: Thais, Elian, Marcos, Leandro e Roxa no elenco; rpg-29: Michael, o NPC homenagem que passa pelos esconderijos com cartão; rpg-30: grito do Michael pelo A, e não mais pelo toque, e parada a uns 4 bonecos do esconderijo; rpg-31: Thaís (Thata) no elenco; rpg-32: goleiros nos dois gols, Livia atacando só o gol esquerdo e gol contra; rpg-33: onze falas da Livia; rpg-34: Garba, Fábio, Fernanda e Roxa parados ao lado dos quadros de entregas, fora do sorteio de cenas, e o rival da corrida renasce do outro lado da pista se um carro parado estiver em cima; rpg-35: roda de bobinho com três companheiros da Livia e placar até 5 gols) (`src/engine/rpg/constantes.ts`).
 
 - **O motor do mundo** (`src/engine/rpg/`, barrel próprio em `engine/rpg/index.ts`) segue as regras
   técnicas abaixo: passo fixo, só aritmética básica (a diagonal usa `FATOR_DIAGONAL` escrito à
@@ -360,7 +360,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   `TICKS_SOCO_IMPACTO`, recolhendo até `TICKS_SOCO` (0,3 s); outro soco só depois de
   `TICKS_RECARGA_SOCO`, acertando ou não. Pega o mais perto, de pé, a até `ALCANCE_SOCO` do centro
   do jogador num leque de 120° à frente: pedestre, piloto de patinete (cai da prancha e o patinete
-  tomba e para) ou NPC. Quem cai segue a linha do tempo do tombo e ignora socos até levantar.
+  tomba e para), NPC, a Livia, um goleiro ou um companheiro da Livia. Quem cai segue a linha do tempo do tombo e ignora socos até levantar.
   Figurante é arrastado no sentido do soco; NPC cai no lugar (não tem posição no estado: a lista
   `estado.npcsDerrubados` guarda só o tombo, e o quadrado de colisão fica onde estava), não
   conversa no chão e levanta para a pose do mapa. Trocar de cena levanta todo mundo.
@@ -512,7 +512,8 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   volta depois de `TICKS_VOLTA_FORA`. A `TelaRpg` reage a `ultimoGol` com a mensagem
   `rpg.futebol.gol` ("Gooooooollllllllll"), `rpg.futebol.golLivia` ou, no gol contra do jogador,
   `rpg.futebol.golContra` ("Gol contra!! O que você está fazendo?", em vermelho, quebrando em
-  linhas). Figurante não toca na bola.
+  linhas). Figurante não toca na bola. Todo gol também conta no placar da partida (ver "Placar
+  Lívia x Você").
 - **Livia** (`src/engine/rpg/livia.ts`, `estado.livia`): NPC do campo, **não é do elenco** (não
   entra no `ELENCO` nem na seleção, e não esconde cartão). Cabelo longo e liso, castanho-claro com
   as pontas mais claras, pele clara, uniforme do Palmeiras **só nas cores** (`APARENCIAS.livia`:
@@ -521,7 +522,7 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   no motor**, como a bola: rouba, conduz, chuta e defende a cada tick, e o lance precisa repetir
   igual. Não gasta o `estado.rng` (há teste) e é só `+ − × ÷` (distâncias pelo maior eixo ou pela
   `norma` octogonal). **Fica sempre dentro do campo**, a `RAIO_LIVIA` das linhas; o jogador a
-  atravessa, como aos figurantes. Roda antes da bola em `passo`.
+  atravessa, como aos figurantes. Ordem em `passo`: Livia, roda de bobinho, goleiros e bola.
   - **Time do goleiro de verde**: defende sempre o gol direito (o que o jogador ataca) e ataca
     **só o esquerdo** (há teste: roubando perto do gol direito, ela leva a bola para o outro lado).
   - **Sem lance**, guarda: entre a bola e o gol direito, a `DIST_GUARDA` da bola; com a bola perto
@@ -529,7 +530,9 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
     `RECUO_GOLEIRO`), no meio do caminho entre a bola e o centro do gol.
   - **Rouba** quando o jogador está a até `DIST_PRESSAO` da bola (vai pegar ou conduz) ou a bola
     solta passa a até `DIST_BOLA_SOLTA` dela: corre a `VEL_LIVIA` (mais que o andar, menos que o
-    correr) para trás da bola em relação ao gol que ataca, conduz a bola nesse rumo e, a até
+    correr) para trás da bola. **No toque, abre a roda de bobinho** (ver "Roda de bobinho") e
+    só parte para o gol depois de dez toques sem o jogador roubar; sem companheiro de pé, parte
+    direto. Partindo, conduz a bola para o gol que ataca e, a até
     `DIST_CHUTE_LIVIA` da linha, chuta (`VEL_CHUTE_LIVIA`, para o canto longe do jogador,
     `MIRA_LIVIA`). Conduzindo andando, o jogador quase sempre perde a bola; correndo, ganha dela.
     Perde a posse com a bola a mais de `DIST_PERDEU`.
@@ -551,9 +554,55 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
     não conversa; solta a bola. Gol feito com ela no chão vale.
   - Com o jogador fora da rua, ela não joga. Os testes de futebol (`tests/rpg.futebol.test.ts`)
     a tiram do lance com recarga infinita e esvaziam `estado.goleiros`, para medir a bola
-    sozinha; as regras dela ficam em `tests/rpg.livia.test.ts` (também sem goleiros), e o golden
-    master do mundo tem um lance dela (rouba, chuta no goleiro de preto, que defende ou leva o
-    gol conforme o sorteio da semente, e conversa pelo clique).
+    sozinha; as regras dela ficam em `tests/rpg.livia.test.ts` (sem goleiros e sem companheiros,
+    `estado.companheiros = []`, para ela partir direto para o gol), e o golden master do mundo
+    tem um lance dela (rouba, faz a roda de bobinho, chuta no goleiro de preto, que defende ou
+    leva o gol conforme o sorteio da semente, e conversa pelo clique).
+- **Roda de bobinho** (`src/engine/rpg/roda.ts`, `estado.roda` e `estado.companheiros`): a Livia
+  e três companheiros trocam passes com o jogador no meio, de "bobinho". **Mora no motor**, como a
+  bola: os passes são a bola rolando de verdade, e o replay refaz a roda igual. Não gasta o
+  `estado.rng` (há teste) e é só `+ − × ÷` (direção do passe pela `norma` octogonal).
+  - **Companheiros** (`VISUAIS_COMPANHEIROS`, `APARENCIAS.companheiro_livia_<1..3>`): nas cores da
+    Livia (camisa verde-escura com gola em V, calção branco, meião verde), sem escudo nem marca,
+    com cabelos diferentes para se distinguir. **Não são do elenco**, não conversam, não viram alvo
+    do A e não escondem cartão; o jogador os atravessa. Fora da roda (`apoio`), ficam em volta da
+    Livia, dentro do campo, e não tocam na bola. No desenho, modelo completo, como os goleiros.
+  - **Abre** no toque da Livia na bola, com ela sem lance de gol e pelo menos um companheiro de
+    pé (`podeFazerRoda`). Losango de `RAIO_RODA` (3,5 m: vizinhos a ~4,9 m, opostos a 7 m) com o
+    centro ao lado da Livia, preso a `RAIO_RODA + MARGEM_RODA` das linhas; cada um vai para a vaga
+    mais perto, a Livia primeiro.
+  - **Passe**: quem tem a bola segura `TICKS_SEGURAR_RODA` (0,75 s), ou só `TICKS_MIN_SEGURAR`
+    com o jogador a até `DIST_PRESSAO_RODA`, e passa a `VEL_PASSE` (18 m/s), rasteiro. Escolhe
+    quem já está na vaga (`DIST_PRONTO`), nunca devolve para quem acabou de passar, e prefere a
+    linha mais longe do jogador e o receptor mais longe dele. Cada passe recebido é um toque
+    (`roda.toques`); a bola sai do pé solta por `TICKS_PASSE_SOLTO`, para quem passa não grudar
+    nela de novo.
+  - **Roubo**: o jogador de pé a até `ALCANCE_ROUBO` (0,6 m, maior eixo) da bola baixa, passado o
+    `TICKS_PASSE_SOLTO`: corta o passe ou toma do pé de quem segura. Fecha a roda, soma
+    `roda.roubadas`, grava `roda.ultimaRoubada` (a `TelaRpg` mostra `rpg.futebol.roubou`), a bola
+    fica parada com ele e a Livia espera `TICKS_RECARGA_ROUBO` (1,5 s) antes de tentar de novo.
+    Medido com bots em 40 partidas: correndo atrás da bola, rouba ~45%; correndo para quem vai
+    receber, ~65%; andando ou parado, nunca.
+  - **Dez toques** (`TOQUES_RODA`) sem roubo: o passe vai para a Livia, que fecha a roda e parte
+    para o gol esquerdo como antes. Os goleiros não mudam.
+  - **Soco** num companheiro: cai pela linha do tempo do tombo, como um figurante, e solta a
+    bola; quem tinha que receber passa a ser o mais perto de pé. A roda também fecha com o
+    jogador fora da rua ou com a bola esperando voltar ao centro.
+  - **HUD**: com a roda aberta, embaixo do placar, o contador `rpg.futebol.toques` ("Toques
+    5/10") com barra (`--toques`). A assinatura do HUD inclui toques, roubada, placar e fim.
+  - Regras em `tests/rpg.bobinho.test.ts` (passe de verdade, roubo no passe e no pé, gol depois
+    dos dez toques, vencível pelo bot que corre e invencível parado, soco, rng intocado, replay).
+- **Placar Lívia x Você** (`estado.placar`, `marcarNoPlacar` em `bola.ts`): cada gol soma para
+  quem ataca aquele gol (gol contra conta para o outro time, como em `ultimoGol`). **Quem chega a
+  `GOLS_PARA_VENCER` (5) primeiro vence**: grava `placar.fim` (tick, vencedor e o placar final),
+  soma `vitorias` ou `derrotas` e a bola espera `TICKS_FIM_DE_JOGO` (4 s) em vez de
+  `TICKS_VOLTA_GOL`; na vitória, confete (`estado.festa`) em volta do jogador. Quando a bola volta
+  ao centro, o placar zera. **Mora no motor**: o fim de jogo muda quando a bola volta, e o replay
+  precisa repetir igual. No HUD, no alto ao centro, "Lívia 2 x 3 Você" (`rpg.futebol.placar`; o
+  nome **Lívia**, com acento, é o mesmo nos três idiomas, há teste), enquanto `placarNaTela`: na
+  rua, fora da corrida, com o jogador dentro do campo, a roda aberta, a Livia atacando, o placar
+  diferente de zero ou o fim de jogo na tela. O fim mostra `rpg.futebol.vitoria` ou
+  `rpg.futebol.derrota`. Regras em `tests/rpg.bobinho.test.ts`.
 - **Goleiros** (`src/engine/rpg/goleiros.ts`, `estado.goleiros`, um por gol): **não são do elenco**,
   não conversam, não viram alvo do A e não escondem cartão. O do gol direito (que o jogador ataca)
   é do time da Livia e veste as cores dela (`APARENCIAS.goleiro_verde`: camisa verde-escura com

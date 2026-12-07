@@ -5,12 +5,16 @@ import { DirecionalToque } from '../../../../components/DirecionalToque/Direcion
 import { IconeBola } from '../../../../components/IconeBola/IconeBola.tsx'
 import { IconeSoco } from '../../../../components/IconeSoco/IconeSoco.tsx'
 import {
+  GOLS_PARA_VENCER,
   ID_JOGADOR_CORRIDA,
+  placarNaTela,
   personagemDoElenco,
   ID_MICHAEL,
   RIVAIS_CORRIDA,
   TICKS_CANETA,
+  TICKS_FIM_DE_JOGO,
   TICKS_POR_SEGUNDO,
+  TOQUES_RODA,
   TOTAL_CARTOES,
   VOLTAS_CORRIDA,
   type Alvo,
@@ -62,6 +66,10 @@ interface Hud {
   // Potência do chute sendo carregado (R segurado), de 0 a 1 em passos de 1/20; 0 sem carga.
   potencia: number
   corrida: HudCorrida | null
+  // Placar do jogo "Lívia vs Você" (null fora do campo, com 0 x 0) e os toques da roda de
+  // bobinho (null fora dela).
+  placar: { livia: number; voce: number } | null
+  toques: number | null
 }
 
 // Corrida de patinetes, como o HUD mostra: muda no máximo uma vez por segundo, fora as voltas, a
@@ -116,13 +124,17 @@ const MS_AVISO_CANETA = (TICKS_CANETA / TICKS_POR_SEGUNDO) * 1000
 // Quanto tempo o "Gooool" fica na tela (a bola volta ao centro um pouco depois).
 const MS_GOL = 2400
 const MS_DEFESA = 1400
+// A vitória ou a derrota fica enquanto a bola espera para voltar ao centro.
+const MS_FIM_DE_JOGO = (TICKS_FIM_DE_JOGO / TICKS_POR_SEGUNDO) * 1000
 
-// Grito do campo: gol do jogador, gol da Livia, gol contra, defesa dela ou de um goleiro. `chave`
-// é o tick do lance.
+// Grito do campo: gol do jogador, gol da Livia, gol contra, defesa dela ou de um goleiro, a
+// roubada na roda de bobinho e o fim do jogo (com o placar final em `valores`). `chave` é o tick
+// do lance.
 // `caiu`: o jogador caiu do patinete na corrida.
 interface Lance {
   chave: number
-  tipo: 'gol' | 'golLivia' | 'golContra' | 'defesa' | 'defesaGoleiro' | 'caiu'
+  tipo: 'gol' | 'golLivia' | 'golContra' | 'defesa' | 'defesaGoleiro' | 'roubou' | 'vitoria' | 'derrota' | 'caiu'
+  valores?: { voce: number; livia: number }
 }
 
 const TEXTO_DO_LANCE = {
@@ -131,6 +143,9 @@ const TEXTO_DO_LANCE = {
   golContra: 'rpg.futebol.golContra',
   defesa: 'rpg.futebol.defesa',
   defesaGoleiro: 'rpg.futebol.defesaGoleiro',
+  roubou: 'rpg.futebol.roubou',
+  vitoria: 'rpg.futebol.vitoria',
+  derrota: 'rpg.futebol.derrota',
   caiu: 'rpg.corrida.caiu',
 } as const
 // Quanto tempo o "Caiu do patinete!" fica na tela.
@@ -149,6 +164,8 @@ function hudDe(e: EstadoMundo): Hud {
     botaoChute: mostraBotaoDeChute(e),
     potencia: potenciaDaCarga(e),
     corrida: hudDaCorrida(e),
+    placar: placarNaTela(e) ? { livia: e.placar.livia, voce: e.placar.jogador } : null,
+    toques: e.roda.ativa && e.cena === 'rua' ? Math.min(e.roda.toques, TOQUES_RODA) : null,
   }
 }
 
@@ -356,6 +373,8 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
     let ultimoGol = -1
     let ultimaDefesa: number | null = null
     let ultimaDefesaGoleiro: number | null = null
+    let ultimaRoubada: number | null = null
+    let ultimoFim: number | null = null
     let ultimaBuzina: number | null = null
     let ultimoGrito: number | null = null
     // O balão do grito do Michael é uma etiqueta como as do elenco, com o grito no lugar do nome.
@@ -437,6 +456,23 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
           setLance({ chave: defesaGoleiro, tipo: 'defesaGoleiro' })
           clearTimeout(tempoGol)
           tempoGol = setTimeout(() => setLance(null), MS_DEFESA)
+        }
+        const roubada = estado.roda.ultimaRoubada
+        if (roubada !== null && roubada !== ultimaRoubada) {
+          ultimaRoubada = roubada
+          tocarEfeito('moeda')
+          setLance({ chave: roubada, tipo: 'roubou' })
+          clearTimeout(tempoGol)
+          tempoGol = setTimeout(() => setLance(null), MS_DEFESA)
+        }
+        // O fim do jogo sai no mesmo tick do último gol e fica por cima do grito do gol.
+        const fim = estado.placar.fim
+        if (fim && fim.tick !== ultimoFim) {
+          ultimoFim = fim.tick
+          tocarEfeito(fim.vencedor === 'jogador' ? 'fim' : 'queda')
+          setLance({ chave: fim.tick, tipo: fim.vencedor === 'jogador' ? 'vitoria' : 'derrota', valores: { voce: fim.jogador, livia: fim.livia } })
+          clearTimeout(tempoGol)
+          tempoGol = setTimeout(() => setLance(null), MS_FIM_DE_JOGO)
         }
         // Um carro freou pelo jogador: o motor marca o tick, a tela só toca.
         if (estado.buzina !== null && estado.buzina !== ultimaBuzina) {
@@ -556,6 +592,36 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
             </p>
           </div>
 
+          {hud.placar && (
+            <div className="tela-rpg__futebol">
+              <p className="tela-rpg__placar" role="status" aria-label={t('rpg.futebol.placar.rotulo', { livia: hud.placar.livia, voce: hud.placar.voce, total: GOLS_PARA_VENCER })}>
+                <span className="tela-rpg__placar-time tela-rpg__placar-time--livia" aria-hidden="true">
+                  {t('rpg.futebol.placar.livia')}
+                </span>
+                <span key={`l${hud.placar.livia}`} className="tela-rpg__placar-numero" aria-hidden="true">
+                  {numero(hud.placar.livia)}
+                </span>
+                <span className="tela-rpg__placar-x" aria-hidden="true">
+                  {t('rpg.futebol.placar.separador')}
+                </span>
+                <span key={`v${hud.placar.voce}`} className="tela-rpg__placar-numero" aria-hidden="true">
+                  {numero(hud.placar.voce)}
+                </span>
+                <span className="tela-rpg__placar-time" aria-hidden="true">
+                  {t('rpg.futebol.placar.voce')}
+                </span>
+              </p>
+              {hud.toques !== null && (
+                <p className="tela-rpg__toques" aria-label={t('rpg.futebol.toquesRotulo', { toques: hud.toques, total: TOQUES_RODA })}>
+                  <span aria-hidden="true">{t('rpg.futebol.toques', { toques: numero(hud.toques), total: numero(TOQUES_RODA) })}</span>
+                  <span className="tela-rpg__toques-trilho" style={{ '--toques': hud.toques / TOQUES_RODA } as CSSProperties} aria-hidden="true">
+                    <span className="tela-rpg__toques-barra" />
+                  </span>
+                </p>
+              )}
+            </div>
+          )}
+
           {aviso && (
             <div key={`${aviso.tipo}${aviso.chave}`} className={`tela-rpg__aviso tela-rpg__aviso--${aviso.tipo}`} role="status">
               {aviso.tipo !== 'nada' && <span className="tela-rpg__aviso-raios" aria-hidden="true" />}
@@ -583,7 +649,7 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
           )}
           {lance && (
             <p key={`${lance.tipo}${lance.chave}`} className={`tela-rpg__gol tela-rpg__gol--${lance.tipo}`} role="status">
-              {t(TEXTO_DO_LANCE[lance.tipo])}
+              {lance.valores ? t(TEXTO_DO_LANCE[lance.tipo], { voce: numero(lance.valores.voce), livia: numero(lance.valores.livia) }) : t(TEXTO_DO_LANCE[lance.tipo])}
             </p>
           )}
           {!corrida && (

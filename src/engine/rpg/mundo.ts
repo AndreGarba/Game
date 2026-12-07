@@ -4,6 +4,7 @@ import { bolaAoAlcance, chutarBola, criarBola, mirarNaBola, passoBola } from './
 import { caixaDoCarro, caixasDosCarros, criarCarros, passoCarros } from './carros.ts'
 import { conversarComLivia, criarLivia, derrubarLivia, FALAS_LIVIA, ID_LIVIA, liviaDePe, passoLivia } from './livia.ts'
 import { criarGoleiros, derrubarGoleiro, goleiroDePe, passoGoleiros } from './goleiros.ts'
+import { companheiroDePe, criarCompanheiros, criarPlacar, criarRoda, derrubarCompanheiro, passoRoda } from './roda.ts'
 import { criarManifestantes, passoManifestantes } from './manifestantes.ts'
 import { criarMichael, derrubarMichael, entrarMichael, gritarMichael, ID_MICHAEL, michaelDePe, passoMichael } from './michael.ts'
 import { chaveDoEsconderijo, ehEsconderijo, ehMesaDaCaneta, esconderCartoes, revistar } from './cartoes.ts'
@@ -40,7 +41,7 @@ import { ELENCO, espalharElenco, personagemDoElenco, PERSONAGEM_PADRAO, POSTOS_D
 import { criarFigurantes, figuranteNoPosto, fixarNoPosto, norma, passoFigurantes, type PessoaNoPosto } from './figurantes.ts'
 import { passoPostos } from './postos.ts'
 import { arrastoDoTick, avancarTombo, derrubar } from './tombo.ts'
-import type { Alvo, Cena, Entrada, EstadoMundo, Figurante, Goleiro, IdCena, Interacao, Retangulo, Tombo } from './tipos.ts'
+import type { Alvo, Cena, Companheiro, Entrada, EstadoMundo, Figurante, Goleiro, IdCena, Interacao, Retangulo, Tombo } from './tipos.ts'
 
 export { faseDoTombo } from './tombo.ts'
 
@@ -81,6 +82,7 @@ export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PAD
   const elencoNoMapa = espalharElenco(rng)
   const carros = criarCarros()
   const caixas = carros.map(caixaDoCarro)
+  const livia = criarLivia()
   const estado: EstadoMundo = {
     versao: VERSAO_MUNDO,
     tick: 0,
@@ -116,8 +118,11 @@ export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PAD
     proximoBalao: 1,
     festa: null,
     bola: criarBola(),
-    livia: criarLivia(),
+    livia,
     goleiros: criarGoleiros(),
+    companheiros: criarCompanheiros(livia),
+    roda: criarRoda(),
+    placar: criarPlacar(),
     carros,
     buzina: null,
     manifestantes: criarManifestantes(),
@@ -369,6 +374,7 @@ interface AlvoSoco {
   livia?: true
   michael?: true
   goleiro?: Goleiro
+  companheiro?: Companheiro
 }
 
 // O mais perto, de pé, num leque à frente do jogador: figurante ou NPC. Empate: figurante antes.
@@ -395,6 +401,9 @@ function alvoDoSoco(estado: EstadoMundo, ux: number, uz: number): AlvoSoco | nul
   for (const g of estado.goleiros) {
     if (goleiroDePe(estado, g)) considerar(g.x, g.z, { tombo: g, goleiro: g })
   }
+  for (const c of estado.companheiros) {
+    if (companheiroDePe(estado, c)) considerar(c.x, c.z, { tombo: c, companheiro: c })
+  }
   return melhor
 }
 
@@ -411,6 +420,10 @@ function golpear(estado: EstadoMundo) {
   }
   if (alvo.goleiro) {
     derrubarGoleiro(alvo.goleiro, ux, uz)
+    return
+  }
+  if (alvo.companheiro) {
+    derrubarCompanheiro(alvo.companheiro, ux, uz)
     return
   }
   if (alvo.michael) {
@@ -543,6 +556,7 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
   }
   passoBaloes(estado)
   passoLivia(estado)
+  passoRoda(estado)
   passoGoleiros(estado)
   passoBola(estado)
   passoCarros(estado)

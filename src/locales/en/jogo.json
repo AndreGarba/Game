@@ -501,7 +501,18 @@
       "golLivia": "Livia scores!",
       "defesa": "Livia saves!",
       "defesaGoleiro": "Keeper saves!",
-      "golContra": "Own goal!! What are you doing?"
+      "golContra": "Own goal!! What are you doing?",
+      "placar": {
+        "livia": "Lívia",
+        "voce": "You",
+        "separador": "–",
+        "rotulo": "Score: Lívia {{livia}}, you {{voce}}. First to {{total}} wins."
+      },
+      "toques": "Passes {{toques}}/{{total}}",
+      "toquesRotulo": "Piggy in the middle: {{toques}} of {{total}} passes",
+      "roubou": "Stolen!",
+      "vitoria": "Victory! You beat Lívia {{voce}}–{{livia}}",
+      "derrota": "Defeat! Lívia won {{livia}}–{{voce}}"
     },
     "manifestantes": {
       "placas": [

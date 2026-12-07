@@ -14,6 +14,7 @@ import {
   DIST_PE,
   FATOR_DIAGONAL,
   FREIO_BOLA,
+  GOLS_PARA_VENCER,
   GRAVIDADE_BOLA,
   POTENCIA_SUBIDA,
   PUXAO_MAX,
@@ -23,6 +24,7 @@ import {
   QUIQUE_REDE,
   RAIO_BOLA,
   RAIO_NPC,
+  TICKS_FIM_DE_JOGO,
   TICKS_VOLTA_FORA,
   TICKS_VOLTA_GOL,
   TICKS_VOLTA_POR_CIMA,
@@ -249,13 +251,53 @@ function foraDoCampo(b: Bola): boolean {
   return b.x < CAMPO.x || b.x > CAMPO.x + CAMPO.largura || b.z < CAMPO.z || b.z > CAMPO.z + CAMPO.profundidade
 }
 
+// Placar do jogo "Lívia vs Você": o gol conta para quem ataca aquele gol (o gol contra, para o
+// outro time). Quem chega a GOLS_PARA_VENCER vence: a bola espera TICKS_FIM_DE_JOGO (a tela mostra
+// a vitória ou a derrota; na vitória, o confete cai no jogador) e o placar zera quando ela volta ao
+// centro.
+function marcarNoPlacar(estado: EstadoMundo, doJogador: boolean) {
+  const p = estado.placar
+  if (doJogador) p.jogador += 1
+  else p.livia += 1
+  if (p.jogador < GOLS_PARA_VENCER && p.livia < GOLS_PARA_VENCER) return
+  const vencedor = p.jogador >= GOLS_PARA_VENCER ? 'jogador' : 'livia'
+  p.fim = { tick: estado.tick, vencedor, jogador: p.jogador, livia: p.livia }
+  if (vencedor === 'jogador') {
+    p.vitorias += 1
+    const j = estado.jogador
+    const b = estado.bola
+    estado.festa = estado.cena === 'rua' ? { cena: 'rua', x: j.x, z: j.z, tick: estado.tick } : { cena: 'rua', x: b.x, z: b.z, tick: estado.tick }
+  } else p.derrotas += 1
+  estado.bola.espera = TICKS_FIM_DE_JOGO
+}
+
+function zerarPlacarNoFim(estado: EstadoMundo) {
+  const p = estado.placar
+  if (p.jogador < GOLS_PARA_VENCER && p.livia < GOLS_PARA_VENCER) return
+  p.jogador = 0
+  p.livia = 0
+}
+
+/** Placar na tela: na rua, fora da corrida, com o jogador no campo ou o jogo rolando. */
+export function placarNaTela(estado: EstadoMundo): boolean {
+  if (estado.cena !== 'rua' || estado.corrida) return false
+  const p = estado.placar
+  if (p.jogador > 0 || p.livia > 0 || estado.roda.ativa || estado.livia.ataca) return true
+  if (p.fim && estado.tick - p.fim.tick <= TICKS_FIM_DE_JOGO) return true
+  const j = estado.jogador
+  return j.x >= CAMPO.x - FUNDO_GOL && j.x <= CAMPO.x + CAMPO.largura + FUNDO_GOL && j.z >= CAMPO.z && j.z <= CAMPO.z + CAMPO.profundidade
+}
+
 /** Um tick da bola: condução, voo e quique, rolagem, gol ou saída, e a volta ao centro. */
 export function passoBola(estado: EstadoMundo): void {
   const b = estado.bola
   if (b.solta > 0) b.solta -= 1
   if (b.espera > 0) {
     b.espera -= 1
-    if (b.espera === 0) aoCentro(b)
+    if (b.espera === 0) {
+      aoCentro(b)
+      zerarPlacarNoFim(estado)
+    }
   } else conduzir(estado)
   // Ainda do lado de dentro antes de mover: cruzar a linha por cima do travessão não é gol.
   const dentroAntes = !alemDaLinha(b)
@@ -291,6 +333,7 @@ export function passoBola(estado: EstadoMundo): void {
       } else estado.livia.gols += 1
       b.ultimoGol = { tick: estado.tick, lado, autor, contra: doJogador !== (autor === 'jogador') }
       b.espera = TICKS_VOLTA_GOL
+      marcarNoPlacar(estado, doJogador)
     } else if (foraDoCampo(b)) b.espera = TICKS_VOLTA_FORA
   }
   b.aoAlcance = bolaAoAlcance(estado)

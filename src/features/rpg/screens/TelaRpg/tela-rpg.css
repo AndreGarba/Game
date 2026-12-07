@@ -434,6 +434,117 @@
   animation: tela-rpg-gol 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 
+/* Placar "Lívia vs Você" no alto, no meio, e os toques da roda de bobinho embaixo dele. */
+.tela-rpg__futebol {
+  position: absolute;
+  top: calc(var(--espaco-3) + var(--safe-topo));
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-2);
+  transform: translateX(-50%);
+}
+
+.tela-rpg__placar,
+.tela-rpg__toques {
+  border: var(--borda-hud) solid var(--cor-hud-moldura);
+  background: linear-gradient(var(--cor-hud-painel-topo), var(--cor-hud-painel-base));
+  box-shadow:
+    inset 0 var(--borda-hud) 0 var(--cor-hud-brilho),
+    inset 0 calc(var(--borda-hud) * -2) 0 var(--cor-hud-sombra-interna),
+    0 0 0 calc(var(--borda-hud) * 0.75) var(--cor-hud-contorno),
+    var(--sombra-hud);
+  color: var(--cor-hud-texto);
+  font-family: var(--fonte-display);
+  font-weight: 900;
+  text-shadow: var(--sombra-texto-hud);
+}
+
+.tela-rpg__placar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-1) var(--espaco-4);
+  border-radius: var(--raio-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: tela-rpg-placa 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.tela-rpg__placar-time {
+  font-size: var(--texto-placa);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tela-rpg__placar-time--livia {
+  color: var(--cor-livia);
+}
+
+/* `key` no número: ele pula a cada gol. */
+.tela-rpg__placar-numero {
+  font-size: var(--texto-contador);
+  line-height: 1.15;
+  animation: tela-rpg-pula 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.tela-rpg__placar-x {
+  color: var(--cor-hud-moldura);
+  font-size: var(--texto-placa);
+}
+
+.tela-rpg__toques {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: var(--espaco-1) var(--espaco-3);
+  border-radius: var(--raio-total);
+  font-size: var(--texto-placa);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tela-rpg__toques-trilho {
+  position: relative;
+  display: block;
+  width: var(--largura-barra-potencia);
+  height: var(--altura-barra-potencia);
+  border-radius: var(--altura-barra-potencia);
+  background: var(--cor-potencia-trilho);
+  box-shadow: 0 0 0 calc(var(--borda-hud) * 0.5) var(--cor-hud-contorno);
+  overflow: hidden;
+}
+
+/* Enche no verde da Livia: quanto mais cheia, mais perto ela está de sair para o gol. */
+.tela-rpg__toques-barra {
+  position: absolute;
+  inset: 0;
+  background: var(--cor-livia);
+  clip-path: inset(0 calc((1 - var(--toques)) * 100%) 0 0);
+  transition: clip-path 0.15s ease-out;
+}
+
+/* Roubada na roda: no dourado do gol, menor que ele. */
+.tela-rpg__gol--roubou {
+  font-size: var(--texto-lance-livia);
+}
+
+/* Fim do jogo: a frase é longa e quebra em linhas; a derrota no verde da Livia. */
+.tela-rpg__gol--vitoria,
+.tela-rpg__gol--derrota {
+  width: 80%;
+  font-size: var(--texto-lance-livia);
+  text-align: center;
+  white-space: normal;
+}
+
+.tela-rpg__gol--derrota {
+  color: var(--cor-livia);
+}
+
 /* Lance da Livia: menor que o gol do jogador e no verde do uniforme dela. */
 .tela-rpg__gol--golLivia,
 .tela-rpg__gol--defesa {
@@ -830,6 +941,8 @@
   .tela-rpg__continuar::after,
   .tela-rpg__lugar,
   .tela-rpg__cartoes--somou,
+  .tela-rpg__placar,
+  .tela-rpg__placar-numero,
   .tela-rpg__mais-um {
     animation: none;
   }
