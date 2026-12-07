@@ -41,6 +41,7 @@ import { TelaSelecao } from '../TelaSelecao/TelaSelecao.tsx'
 import { formatarTempo } from '../../tempo.ts'
 import { atalhosDoComando, teclasDoComando, teclasDoDirecional, type ComandoComTecla } from '../../teclas.ts'
 import { useControlesRpg } from '../../useControlesRpg.ts'
+import { mostraBotaoDeChute } from '../../botaoChute.ts'
 import { useTeclasApertadas } from '../../useTeclasApertadas.ts'
 import { useTemTeclado } from '../../useTemTeclado.ts'
 import { ARTE_HUD } from '../../visual/arteDoHud.ts'
@@ -60,8 +61,8 @@ interface Hud {
   trocasDeCena: number
   achados: number
   concluidoEm: number | null
-  // Bola ao alcance do chute: só então aparece o botão R.
-  bolaPerto: boolean
+  // Botão da bola no HUD: no campo ou perto da bola (`mostraBotaoDeChute`).
+  botaoChute: boolean
   // Potência do chute sendo carregado (R segurado), de 0 a 1 em passos de 1/20; 0 sem carga.
   potencia: number
   corrida: HudCorrida | null
@@ -160,7 +161,7 @@ function hudDe(e: EstadoMundo): Hud {
     trocasDeCena: e.trocasDeCena,
     achados: e.cartoes.achados,
     concluidoEm: e.cartoes.concluidoEm,
-    bolaPerto: e.bola.aoAlcance,
+    botaoChute: mostraBotaoDeChute(e),
     potencia: potenciaDaCarga(e),
     corrida: hudDaCorrida(e),
     placar: placarNaTela(e) ? { livia: e.placar.livia, voce: e.placar.jogador } : null,
@@ -751,7 +752,7 @@ export function TelaRpg({ personagem, nomeJogador }: { personagem: string; nomeJ
               </span>
             </div>
           )}
-          {!corrida && (hud.bolaPerto || hud.potencia > 0) && !dialogo && (
+          {!corrida && (hud.botaoChute || hud.potencia > 0) && !dialogo && (
             <div className="tela-rpg__chute">
               <BotaoToque
                 rotulo={<IconeBola />}

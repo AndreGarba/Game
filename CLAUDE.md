@@ -490,7 +490,13 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   - **HUD**: com a carga, aparece acima do botão da bola o painel "Potência" (`rpg.futebol.potencia`)
     com a barra (`.tela-rpg__potencia`, `--potencia` de 0 a 1, degradê `--cor-potencia-*` do verde
     ao vermelho) e, na carga cheia, o selo "MÁX!" (`rpg.futebol.potenciaMaxima`) e a barra
-    piscando. O botão da bola fica na tela enquanto houver carga. A potência entra na assinatura
+    piscando. **O botão da bola** (acima do », sem mexer no A, no soco nem no ») fica no HUD
+ com o jogador no campo (com `MARGEM_CAMPO_CHUTE`, 3 m, em volta das linhas, que cobre os gols),
+ com a bola a até `DIST_BOLA_CHUTE` (4 m, maior eixo) ou enquanto houver carga; some fora da rua,
+ na corrida e no diálogo (`mostraBotaoDeChute`, `src/features/rpg/botaoChute.ts`, regras em
+ `tests/rpg.botaoChute.test.ts`). Só com a bola ao alcance (1 m), ele piscava a cada roubada da
+ Livia e quem corria atrás da bola não o via. Longe do alcance, apertar não chuta (o motor
+ ignora). Com teclado mostra "R"; no toque, o ícone da bola. É só desenho. A potência entra na assinatura
     do HUD em passos de 1/20 (`potenciaDaCarga` em `controladorRpg.ts`), para o React não
     renderizar a cada tick. O toque no botão segura o chute por `chuteToque` no `useControlesRpg`;
     o R, pelas teclas seguradas. Pelo teclado num botão focado (click sem ponteiro), o botão
