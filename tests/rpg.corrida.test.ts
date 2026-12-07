@@ -19,6 +19,7 @@ import { comecarCorrida } from '../src/engine/rpg/corrida.ts'
 import { sobrepoe } from '../src/engine/rpg/colisao.ts'
 import {
   FATOR_TURBO,
+  LARGURA_CARRO,
   RAIO_JOGADOR,
   TICKS_INVULNERAVEL,
   TICKS_LARGADA,
@@ -230,12 +231,29 @@ describe('corrida de patinetes', () => {
         tombo: 0,
         tomboX: 0,
         tomboZ: 0,
+        posto: null,
       },
     ]
     for (let i = 0; i < 60 && e.jogador.tombo === 0; i++) passoMundo(e, { ...PARADO, dx: 1 })
     expect(e.jogador.tombo).toBeGreaterThan(0)
     expect(e.figurantes[0]!.tombo).toBeGreaterThan(0)
     expect(c.jogador.quedas).toBe(1)
+  })
+
+  it('carro parado em cima do lugar de renascer: o rival renasce na linha do outro lado', () => {
+    const e = corridaLimpa()
+    const cp = PISTA[0]!
+    const r = e.corrida!.rivais.find((k) => Math.abs(k.linha) > 0.5)!
+    const x = cp.cx + cp.normalX * r.linha
+    const z = cp.cz + cp.normalZ * r.linha
+    const faixa = FAIXAS_CARROS.findIndex((f) => z > f.z && z < f.z + LARGURA_CARRO)
+    expect(faixa).toBeGreaterThanOrEqual(0)
+    e.carros = [{ ...criarMundo(7).carros[0]!, faixa, x: x - 2, xAnterior: x - 2, vel: 0 }]
+    Object.assign(r, { proximo: 1, tombo: TICKS_TOMBO, tomboX: 0, tomboZ: 0 })
+    passoMundo(e, PARADO)
+    expect(r.tombo).toBe(0)
+    expect(r.x).toBeCloseTo(cp.cx - cp.normalX * r.linha)
+    expect(r.z).toBeCloseTo(cp.cz - cp.normalZ * r.linha)
   })
 
   it('a corrida inteira é determinística, e os 10 rivais terminam as três voltas', () => {

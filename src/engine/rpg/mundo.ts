@@ -36,8 +36,9 @@ import {
   VEL_CORRER,
   VERSAO_MUNDO,
 } from './constantes.ts'
-import { ELENCO, espalharElenco, personagemDoElenco, PERSONAGEM_PADRAO } from './elenco.ts'
-import { criarFigurantes, norma, passoFigurantes } from './figurantes.ts'
+import { ELENCO, espalharElenco, personagemDoElenco, PERSONAGEM_PADRAO, POSTOS_DO_ELENCO, postoDoElenco } from './elenco.ts'
+import { criarFigurantes, figuranteNoPosto, fixarNoPosto, norma, passoFigurantes, type PessoaNoPosto } from './figurantes.ts'
+import { passoPostos } from './postos.ts'
 import { arrastoDoTick, avancarTombo, derrubar } from './tombo.ts'
 import type { Alvo, Cena, Entrada, EstadoMundo, Figurante, Goleiro, IdCena, Interacao, Retangulo, Tombo } from './tipos.ts'
 
@@ -49,11 +50,27 @@ export { faseDoTombo } from './tombo.ts'
 
 export const ENTRADA_PARADA: Entrada = { dx: 0, dz: 0, correr: false, interagir: false, voltar: false, socar: false, chutar: false, clicarLivia: false, segurarChute: false }
 
-// O elenco que não foi escolhido e está nesta cena, para entrar entre os figurantes.
-function elencoNaCena(elencoNoMapa: Record<string, IdCena>, cena: IdCena) {
+// O elenco que não está sendo jogado e anda nesta cena, para entrar entre os figurantes.
+function elencoNaCena(elencoNoMapa: Record<string, IdCena>, personagem: string, cena: IdCena) {
   return Object.keys(elencoNoMapa)
-    .filter((id) => elencoNoMapa[id] === cena)
+    .filter((id) => id !== personagem && elencoNoMapa[id] === cena)
     .map((id) => ({ id, visual: personagemDoElenco(id).visual }))
+}
+
+function pessoaNoPosto(id: string): PessoaNoPosto | null {
+  const posto = postoDoElenco(id)
+  return posto ? { id, visual: personagemDoElenco(id).visual, x: posto.x, z: posto.z, dirX: posto.dirX, dirZ: posto.dirZ } : null
+}
+
+// Os do elenco com posto nesta cena, menos quem está sendo jogado.
+function postosNaCena(personagem: string, cena: IdCena): PessoaNoPosto[] {
+  return Object.keys(POSTOS_DO_ELENCO)
+    .filter((id) => id !== personagem && POSTOS_DO_ELENCO[id]!.cena === cena)
+    .map((id) => pessoaNoPosto(id)!)
+}
+
+function figurantesDaCena(estado: Pick<EstadoMundo, 'rng' | 'elencoNoMapa' | 'personagem'>, cena: IdCena, carros: Retangulo[]) {
+  return criarFigurantes(CENAS[cena], estado.rng, elencoNaCena(estado.elencoNoMapa, estado.personagem, cena), carros, postosNaCena(estado.personagem, cena))
 }
 
 export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PADRAO): EstadoMundo {
@@ -61,7 +78,7 @@ export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PAD
   const rng = criarRng(semente)
   // Ordem fixa no rng: cartões, a cena de cada personagem não escolhido, figurantes.
   const cartoes = esconderCartoes(rng)
-  const elencoNoMapa = espalharElenco(escolhido.id, rng)
+  const elencoNoMapa = espalharElenco(rng)
   const carros = criarCarros()
   const caixas = carros.map(caixaDoCarro)
   const estado: EstadoMundo = {
@@ -89,7 +106,7 @@ export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PAD
     dialogo: null,
     trocasDeCena: 0,
     rng,
-    figurantes: criarFigurantes(CENAS[CENA_INICIAL], rng, elencoNaCena(elencoNoMapa, CENA_INICIAL), CENA_INICIAL === 'rua' ? caixas : []),
+    figurantes: figurantesDaCena({ rng, elencoNoMapa, personagem: escolhido.id }, CENA_INICIAL, CENA_INICIAL === 'rua' ? caixas : []),
     npcsDerrubados: {},
     cartoes,
     personagem: escolhido.id,
@@ -115,9 +132,13 @@ export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PAD
 
 /**
  * Troca o personagem jogado sem sair do lugar: cena, posição, direção, cartões, tempo e o resto do
- * estado ficam como estão; muda só quem o jogador é. Os dois trocam de lugar no mapa: o antigo
- * passa a andar na cena onde o novo andava (e, se o novo estava nesta cena, assume o boneco dele ali
- * mesmo, na mesma posição). Sem sorteio: a mesma troca no mesmo estado dá sempre o mesmo mapa.
+ * estado ficam como estão; muda só quem o jogador é. Sem sorteio: a mesma troca no mesmo estado dá
+ * sempre o mesmo mapa, e ida e volta devolve o de antes.
+ * - Entre dois que andam, os dois trocam de cena em `elencoNoMapa`: o antigo vai para onde o novo
+ *   andava (e, se o novo estava nesta cena, assume o boneco dele ali mesmo, na mesma posição).
+ * - Quem tem posto (`POSTOS_DO_ELENCO`) não tem cena no mapa: deixando de ser o jogador, volta para
+ *   o posto; virando o jogador, sai dele. O que anda continua com a cena dele em `elencoNoMapa`
+ *   (o jogador também tem a sua), então nada muda no mapa.
  * Devolve false (e não mexe em nada) para id desconhecido ou para quem já está sendo jogado.
  */
 export function trocarPersonagem(estado: EstadoMundo, id: string): boolean {
@@ -125,14 +146,33 @@ export function trocarPersonagem(estado: EstadoMundo, id: string): boolean {
   // Na corrida, o pelotão saiu do elenco sem quem joga: trocar ali poria a mesma pessoa duas vezes.
   if (!novo || novo.id === estado.personagem || estado.corrida) return false
   const antigo = personagemDoElenco(estado.personagem)
-  const cenaDoNovo = estado.elencoNoMapa[novo.id]
-  delete estado.elencoNoMapa[novo.id]
-  if (cenaDoNovo) estado.elencoNoMapa[antigo.id] = cenaDoNovo
-  const figurante = estado.figurantes.find((f) => f.elenco === novo.id)
-  if (figurante) {
+  const m = estado.elencoNoMapa
+  const cenaDoNovo = m[novo.id]
+  const cenaDoAntigo = m[antigo.id]
+  if (cenaDoNovo && cenaDoAntigo) {
+    m[antigo.id] = cenaDoNovo
+    m[novo.id] = cenaDoAntigo
+  }
+  // Nesta cena, o boneco do novo sai e o antigo aparece se for daqui: no lugar do boneco do novo,
+  // ou, se não havia, no posto dele ou onde o jogador está.
+  const postoDoAntigo = pessoaNoPosto(antigo.id)
+  const ficaAqui = postoDoAntigo ? postoDoElenco(antigo.id)!.cena === estado.cena : m[antigo.id] === estado.cena
+  const i = estado.figurantes.findIndex((f) => f.elenco === novo.id)
+  const figurante = estado.figurantes[i]
+  if (figurante && ficaAqui) {
     figurante.id = `elenco_${antigo.id}`
     figurante.visual = antigo.visual
     figurante.elenco = antigo.id
+    if (postoDoAntigo) fixarNoPosto(figurante, postoDoAntigo)
+    else figurante.posto = null
+  } else if (figurante) {
+    estado.figurantes.splice(i, 1)
+  } else if (ficaAqui) {
+    const j = estado.jogador
+    const p = postoDoAntigo ?? { id: antigo.id, visual: antigo.visual, x: j.x, z: j.z, dirX: j.dirX, dirZ: j.dirZ }
+    const f = figuranteNoPosto(CENAS[estado.cena], p)
+    if (!postoDoAntigo) f.posto = null
+    estado.figurantes.push(f)
   }
   estado.personagem = novo.id
   estado.jogador.visual = novo.visual
@@ -249,7 +289,7 @@ function interagir(estado: EstadoMundo, cena: Cena) {
     estado.jogador.andando = false
     estado.jogador.correndo = false
     estado.trocasDeCena += 1
-    estado.figurantes = criarFigurantes(CENAS[d.cena], estado.rng, elencoNaCena(estado.elencoNoMapa, d.cena), caixasDosCarros(estado))
+    estado.figurantes = figurantesDaCena(estado, d.cena, caixasDosCarros(estado))
     estado.npcsDerrubados = {}
     entrarMichael(estado)
     return
@@ -492,7 +532,9 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
     else if (entrada.clicarLivia) conversarComLivia(estado)
   }
 
-  passoFigurantes(estado.figurantes, cenaAtual(estado), estado.rng, caixasDosCarros(estado))
+  const carros = caixasDosCarros(estado)
+  passoFigurantes(estado.figurantes, cenaAtual(estado), estado.rng, carros)
+  passoPostos(estado.figurantes, cenaAtual(estado), carros)
   passoMichael(estado)
   if (!estado.corrida) {
     if (j.soco === TICKS_SOCO_IMPACTO) golpear(estado)

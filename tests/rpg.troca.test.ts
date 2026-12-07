@@ -1,5 +1,6 @@
 // Troca de personagem no meio da partida: muda só quem o jogador é. Cena, posição, direção,
 // cartões, tempo e o resto do estado ficam; o antigo e o novo trocam de lugar no mapa, sem sorteio.
+// Com quem tem posto (Garba, Fábio, Fernanda, Roxa): tests/rpg.postos.test.ts.
 import { describe, expect, it } from 'vitest'
 import { trocarPersonagem, type Entrada, type EstadoMundo, type IdCena } from '../src/engine/rpg/index.ts'
 import { criarMundo, passoMundo } from '../src/engine/rpg/mundo.ts'
@@ -38,23 +39,24 @@ describe('trocar de personagem', () => {
     expect(semQuem(e)).toEqual(semQuem(antes))
   })
 
-  it('o antigo vai para a cena onde o novo andava, e o novo sai do mapa', () => {
-    const s = sementeCom('garba', 'agencia', 'rici')
+  it('o antigo vai para a cena onde o novo andava, e o novo fica com a do antigo', () => {
+    const s = sementeCom('rogerio', 'agencia', 'rici')
     const e = criarMundo(s, 'rici')
-    trocarPersonagem(e, 'garba')
-    expect(e.elencoNoMapa.garba).toBeUndefined()
+    const doRici = e.elencoNoMapa.rici
+    trocarPersonagem(e, 'rogerio')
     expect(e.elencoNoMapa.rici).toBe('agencia')
-    expect(Object.keys(e.elencoNoMapa).sort()).toEqual(Object.keys(criarMundo(s, 'garba').elencoNoMapa).sort())
+    expect(e.elencoNoMapa.rogerio).toBe(doRici)
+    expect(Object.keys(e.elencoNoMapa).sort()).toEqual(Object.keys(criarMundo(s, 'rogerio').elencoNoMapa).sort())
   })
 
   it('se o novo estava nesta cena, o antigo assume o lugar dele ali mesmo', () => {
-    const s = sementeCom('garba', 'rua', 'rici')
+    const s = sementeCom('rogerio', 'rua', 'rici')
     const e = criarMundo(s, 'rici')
     jogar(e, 300)
-    const garba = e.figurantes.find((f) => f.elenco === 'garba')!
-    const { x, z } = garba
-    trocarPersonagem(e, 'garba')
-    expect(e.figurantes.filter((f) => f.elenco === 'garba')).toHaveLength(0)
+    const rogerio = e.figurantes.find((f) => f.elenco === 'rogerio')!
+    const { x, z } = rogerio
+    trocarPersonagem(e, 'rogerio')
+    expect(e.figurantes.filter((f) => f.elenco === 'rogerio')).toHaveLength(0)
     expect(e.figurantes.find((f) => f.elenco === 'rici')).toMatchObject({ id: 'elenco_rici', visual: 'rici', x, z })
     // O mundo segue andando normalmente depois da troca.
     jogar(e, 300)

@@ -352,6 +352,8 @@ describe('mundo do RPG', { timeout: 20_000 }, () => {
       })
       for (const f of e.figurantes) {
         expect(obstaculos.some((r) => sobrepoe(f.x, f.z, RAIO_FIGURANTE - 1e-9, r)), f.id).toBe(false)
+        // Quem tem posto fica nele, fora da área do grupo.
+        if (f.posto) continue
         const area = cena.figurantes![f.grupo]!.area
         expect(f.x >= area.x && f.x <= area.x + area.largura && f.z >= area.z && f.z <= area.z + area.profundidade, f.id).toBe(true)
       }
@@ -408,6 +410,7 @@ describe('mundo do RPG', { timeout: 20_000 }, () => {
         tombo: 0,
         tomboX: 0,
         tomboZ: 0,
+        posto: null,
       },
     ]
     return e

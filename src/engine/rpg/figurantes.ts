@@ -68,12 +68,12 @@ function esperar(f: Figurante, rng: EstadoRng, grupo: GrupoFigurantes | undefine
   f.andando = false
 }
 
-function novoFigurante(id: string, visual: string, elenco: string | null, grupo: GrupoFigurantes, g: number, p: { x: number; z: number }): Figurante {
+function novoFigurante(id: string, visual: string, elenco: string | null, veiculo: GrupoFigurantes['veiculo'] | null, g: number, p: { x: number; z: number }): Figurante {
   return {
     id,
     visual,
     elenco,
-    veiculo: grupo.veiculo ?? null,
+    veiculo: veiculo ?? null,
     grupo: g,
     x: p.x,
     z: p.z,
@@ -91,39 +91,75 @@ function novoFigurante(id: string, visual: string, elenco: string | null, grupo:
     tombo: 0,
     tomboX: 0,
     tomboZ: 0,
+    posto: null,
   }
+}
+
+export interface PessoaNoPosto {
+  id: string
+  visual: string
+  x: number
+  z: number
+  dirX: number
+  dirZ: number
+}
+
+/**
+ * Põe o figurante no posto. Mexe só no `posto`: o resto (alvo, espera) é de quando ele anda, e
+ * fica como estava para a troca de volta devolver o mesmo boneco.
+ */
+export function fixarNoPosto(f: Figurante, p: PessoaNoPosto): void {
+  f.posto = { x: p.x, z: p.z, dirX: p.dirX, dirZ: p.dirZ }
+}
+
+/** Figurante novo parado no posto, sem gastar o rng. */
+export function figuranteNoPosto(cena: Cena, p: PessoaNoPosto): Figurante {
+  const g = Math.max(0, (cena.figurantes ?? []).findIndex((grupo) => !grupo.veiculo))
+  const f = novoFigurante(`elenco_${p.id}`, p.visual, p.id, null, g, p)
+  f.dirX = p.dirX
+  f.dirZ = p.dirZ
+  fixarNoPosto(f, p)
+  return f
 }
 
 /**
  * Figurantes da cena. `elenco` traz os personagens jogáveis não escolhidos que estão nesta cena
  * (id → visual): entram depois da gente comum, a pé, no primeiro grupo que anda a pé. `extras` são
  * obstáculos que mudam de lugar (os carros da rua): ninguém nasce nem anda para dentro deles.
+ * `postos` são os do elenco que ficam parados num lugar fixo: entram por último, sem sorteio.
  */
-export function criarFigurantes(cena: Cena, rng: EstadoRng, elenco: { id: string; visual: string }[] = [], extras: Retangulo[] = []): Figurante[] {
+export function criarFigurantes(
+  cena: Cena,
+  rng: EstadoRng,
+  elenco: { id: string; visual: string }[] = [],
+  extras: Retangulo[] = [],
+  postos: PessoaNoPosto[] = [],
+): Figurante[] {
   const obstaculos = [...bloqueios(cena), ...extras]
   const saida: Figurante[] = []
   ;(cena.figurantes ?? []).forEach((grupo, g) => {
     for (let i = 0; i < grupo.quantidade; i++) {
       const p = pontoLivre(rng, grupo.area, obstaculos)
       if (!p) continue
-      const f = novoFigurante(`${cena.id}_figurante_${saida.length}`, escolher(rng, grupo.visuais), null, grupo, g, p)
+      const f = novoFigurante(`${cena.id}_figurante_${saida.length}`, escolher(rng, grupo.visuais), null, grupo.veiculo, g, p)
       sortearAlvo(f, grupo, rng, obstaculos)
       saida.push(f)
     }
   })
   const g = (cena.figurantes ?? []).findIndex((grupo) => !grupo.veiculo)
   const grupo = cena.figurantes?.[g]
-  if (!grupo) return saida
-  for (const pessoa of elenco) {
-    const p = pontoLivre(rng, grupo.area, obstaculos)
-    if (!p) continue
-    const f = novoFigurante(`elenco_${pessoa.id}`, pessoa.visual, pessoa.id, grupo, g, p)
-    sortearAlvo(f, grupo, rng, obstaculos)
-    saida.push(f)
+  if (grupo) {
+    for (const pessoa of elenco) {
+      const p = pontoLivre(rng, grupo.area, obstaculos)
+      if (!p) continue
+      const f = novoFigurante(`elenco_${pessoa.id}`, pessoa.visual, pessoa.id, null, g, p)
+      sortearAlvo(f, grupo, rng, obstaculos)
+      saida.push(f)
+    }
   }
+  for (const p of postos) saida.push(figuranteNoPosto(cena, p))
   return saida
 }
-
 
 export function passoFigurantes(figurantes: Figurante[], cena: Cena, rng: EstadoRng, extras: Retangulo[] = []): void {
   if (figurantes.length === 0) return
@@ -131,6 +167,8 @@ export function passoFigurantes(figurantes: Figurante[], cena: Cena, rng: Estado
   for (const f of figurantes) {
     f.xAnterior = f.x
     f.zAnterior = f.z
+    // Quem tem posto anda pelo `passoPostos` (postos.ts), sem sortear nada.
+    if (f.posto) continue
     const grupo = cena.figurantes?.[f.grupo]
     if (!grupo) continue
     // Derrubado (soco): arrastado no sentido do golpe, no chão, levanta e para um pouco.

@@ -237,6 +237,9 @@ export interface Figurante extends Tombo {
   fasePasso: number
   // Ticks que faltam do susto de quem atropelou o jogador (parado, balançando no desenho).
   susto: number
+  // Personagem do elenco que não anda: fica parado ali, virado para (dirX, dirZ), e volta para lá
+  // depois de um soco. null para quem anda.
+  posto: { x: number; z: number; dirX: number; dirZ: number } | null
 }
 
 // `revistar`: esconderijo sem conversa nem diálogo, ainda não revistado (procura o cartão).
@@ -534,7 +537,8 @@ export interface EstadoMundo {
   // NPC não tem posição no estado, e o quadrado de colisão continua onde estava.
   npcsDerrubados: Record<string, Tombo>
   cartoes: Cartoes
-  // Personagem jogável escolhido (id do elenco) e a cena de cada um dos que não foram.
+  // Personagem jogável escolhido (id do elenco) e a cena de cada um do elenco que anda, inclusive
+  // o escolhido (para onde ele vai se deixar de ser o jogador). Os de `POSTOS_DO_ELENCO` não entram.
   personagem: string
   elencoNoMapa: Record<string, IdCena>
   // Quadro de entregas aberto (id do sólido): o jogador fica parado e a tela mostra a modal.

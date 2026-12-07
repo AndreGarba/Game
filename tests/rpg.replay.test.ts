@@ -39,8 +39,8 @@ describe('replay do RPG: golden master', () => {
       {
         "personagem": "rici",
         "semente": 7,
-        "ticks": 4871,
-        "versaoMundo": "rpg-33",
+        "ticks": 4930,
+        "versaoMundo": "rpg-34",
       }
     `)
   })
@@ -64,8 +64,8 @@ describe('replay do RPG: golden master', () => {
         "cena": "concessionaria",
         "personagem": "garba",
         "revistados": 26,
-        "rng": 2018229202,
-        "tick": 4871,
+        "rng": 683040365,
+        "tick": 4930,
         "x": 1.8569756569287752,
         "z": 10.48634253300588,
       }
@@ -81,14 +81,16 @@ describe('replay do RPG: golden master', () => {
     avancarReplayRpg(replay, FIXTURE.log, 1)
     expect(replay.estado.personagem).toBe('garba')
 
-    // Sem a troca, o mundo é outro: o personagem e o mapa do elenco.
+    // Sem a troca, o mundo é outro: o personagem e quem anda pelo mapa. O Garba tem posto, então
+    // o mapa do elenco não muda (tests/rpg.postos.test.ts).
     const semTroca = FIXTURE.log.filter((c) => c[1] !== COMANDOS_RPG.indexOf('trocarPersonagem'))
     const outro = criarReplayRpg(FIXTURE.semente, FIXTURE.personagem, semTroca)
     avancarReplayRpg(outro, semTroca, 1000)
     const comTroca = criarReplayRpg(FIXTURE.semente, FIXTURE.personagem, FIXTURE.log)
     avancarReplayRpg(comTroca, FIXTURE.log, 1000)
     expect(outro.estado.personagem).toBe('rici')
-    expect(outro.estado.elencoNoMapa).not.toEqual(comTroca.estado.elencoNoMapa)
+    expect(comTroca.estado.personagem).toBe('garba')
+    expect(outro.estado).not.toEqual(comTroca.estado)
   })
 
   it('em etapas, guardando o mundo como texto entre uma e outra, dá o mesmo mundo de uma vez só', () => {

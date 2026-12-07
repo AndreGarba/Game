@@ -2,7 +2,7 @@
 // sorteada pela semente, como figurante de aparência fixa, sem conversa, e leva soco.
 import { describe, expect, it } from 'vitest'
 import { CENAS, type Entrada, type EstadoMundo, type IdCena } from '../src/engine/rpg/index.ts'
-import { CENAS_DO_ELENCO, ELENCO, PERSONAGEM_PADRAO } from '../src/engine/rpg/elenco.ts'
+import { CENAS_DO_ELENCO, ELENCO, PERSONAGEM_PADRAO, POSTOS_DO_ELENCO } from '../src/engine/rpg/elenco.ts'
 import { TICKS_SOCO_IMPACTO } from '../src/engine/rpg/constantes.ts'
 import { criarMundo, passoMundo } from '../src/engine/rpg/mundo.ts'
 import { ELENCO_NA_SELECAO } from '../src/features/rpg/ordemDaSelecao.ts'
@@ -61,12 +61,23 @@ describe('elenco jogável', () => {
     expect(criarMundo(1, 'ninguem').personagem).toBe('rici')
   })
 
-  it('escolhendo o Garba: ele é o jogador e o Rici vai para uma cena do mapa', () => {
+  it('escolhendo o Garba: ele é o jogador; todo mundo que anda tem cena no mapa, e quem tem posto não', () => {
     const e = criarMundo(42, 'garba')
     expect(e.personagem).toBe('garba')
     expect(e.jogador.visual).toBe('garba')
-    expect(Object.keys(e.elencoNoMapa).sort()).toEqual(ELENCO.map((p) => p.id).filter((id) => id !== 'garba').sort())
+    const andam = ELENCO.map((p) => p.id).filter((id) => !POSTOS_DO_ELENCO[id])
+    expect(andam).toHaveLength(ELENCO.length - 4)
+    expect(Object.keys(e.elencoNoMapa).sort()).toEqual([...andam].sort())
     for (const cena of Object.values(e.elencoNoMapa)) expect(CENAS_DO_ELENCO).toContain(cena)
+    // O jogador também tem a cena dele: é para onde vai se deixar de ser o jogador.
+    expect(criarMundo(42, 'rogerio').elencoNoMapa.rogerio).toBeDefined()
+  })
+
+  it('a cena de cada um não depende de quem foi escolhido', () => {
+    for (const s of [1, 42, 99]) {
+      expect(criarMundo(s, 'rici').elencoNoMapa).toEqual(criarMundo(s, 'garba').elencoNoMapa)
+      expect(criarMundo(s, 'rici').elencoNoMapa).toEqual(criarMundo(s, 'thais_luz').elencoNoMapa)
+    }
   })
 
   it('a cena de quem não foi escolhido sai da semente: a mesma repete, e em 200 sementes passa por todas', () => {
@@ -103,19 +114,19 @@ describe('elenco jogável', () => {
   })
 
   it('anda como os outros: sai do lugar, nunca vira alvo do A e leva soco', () => {
-    const s = sementeCom('garba', 'rua', 'rici')
+    const s = sementeCom('rogerio', 'rua', 'rici')
     const e = criarMundo(s, 'rici')
-    const garba = () => e.figurantes.find((f) => f.elenco === 'garba')!
-    const [x0, z0] = [garba().x, garba().z]
+    const rogerio = () => e.figurantes.find((f) => f.elenco === 'rogerio')!
+    const [x0, z0] = [rogerio().x, rogerio().z]
     let afastou = 0
     for (let t = 0; t < 1800; t++) {
       passoMundo(e, PARADO)
-      afastou = Math.max(afastou, Math.abs(garba().x - x0) + Math.abs(garba().z - z0))
-      expect(e.alvo?.id ?? '').not.toBe('elenco_garba')
+      afastou = Math.max(afastou, Math.abs(rogerio().x - x0) + Math.abs(rogerio().z - z0))
+      expect(e.alvo?.id ?? '').not.toBe('elenco_rogerio')
     }
     expect(afastou).toBeGreaterThan(1)
     // Na frente do jogador, parado: o soco derruba.
-    const g = garba()
+    const g = rogerio()
     Object.assign(e.jogador, { x: 30, z: 12.6, dirX: 1, dirZ: 0 })
     Object.assign(g, { x: 30.7, z: 12.6, xAnterior: 30.7, zAnterior: 12.6, alvoX: 30.7, alvoZ: 12.6, espera: 10_000, andando: false })
     passoMundo(e, { ...PARADO, socar: true })
