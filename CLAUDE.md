@@ -127,9 +127,9 @@ pt, en e es, inclusive o "Avenida" (`rpg.cenas.rua` e a placa `rpg.placas.rua`, 
 Porta na parede do fundo de um interior (`z = 0`) é desenhada como porta na parede; nas outras, um
 capacho de saída. **Marca BTG Pactual é interna:** antes de ligar a URL pública do Worker, vale a
 regra de Cloudflare Access para marcas BTG/Pan.
-Versão do mundo: `VERSAO_MUNDO = 'rpg-33'` (rpg-2: botão de correr; rpg-3: banco com agência e
+Versão do mundo: `VERSAO_MUNDO = 'rpg-34'` (rpg-2: botão de correr; rpg-3: banco com agência e
 escritório; rpg-4: Faria Lima, feirão e figurantes; rpg-5: patinete derruba o jogador; rpg-6:
-soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos; rpg-28: Thais, Elian, Marcos, Leandro e Roxa no elenco; rpg-29: Michael, o NPC homenagem que passa pelos esconderijos com cartão; rpg-30: grito do Michael pelo A, e não mais pelo toque, e parada a uns 4 bonecos do esconderijo; rpg-31: Thaís (Thata) no elenco; rpg-32: goleiros nos dois gols, Livia atacando só o gol esquerdo e gol contra; rpg-33: onze falas da Livia) (`src/engine/rpg/constantes.ts`).
+soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos; rpg-28: Thais, Elian, Marcos, Leandro e Roxa no elenco; rpg-29: Michael, o NPC homenagem que passa pelos esconderijos com cartão; rpg-30: grito do Michael pelo A, e não mais pelo toque, e parada a uns 4 bonecos do esconderijo; rpg-31: Thaís (Thata) no elenco; rpg-32: goleiros nos dois gols, Livia atacando só o gol esquerdo e gol contra; rpg-33: onze falas da Livia; rpg-34: Garba, Fábio, Fernanda e Roxa parados ao lado dos quadros de entregas, fora do sorteio de cenas, e o rival da corrida renasce do outro lado da pista se um carro parado estiver em cima) (`src/engine/rpg/constantes.ts`).
 
 - **O motor do mundo** (`src/engine/rpg/`, barrel próprio em `engine/rpg/index.ts`) segue as regras
   técnicas abaixo: passo fixo, só aritmética básica (a diagonal usa `FATOR_DIAGONAL` escrito à
@@ -279,7 +279,22 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   (`espalharElenco`, entre as `CENAS_DO_ELENCO`: as que têm grupo de pedestres) e fica a mesma até
   o fim, em `estado.elencoNoMapa`; a posição é sorteada de novo a cada entrada na cena, como a dos
   outros figurantes. Sorteio e não cena fixa: cada partida esconde a pessoa num lugar diferente, e
-  a semente continua repetindo tudo. Anda a pé no primeiro grupo de pedestres da cena, não
+  a semente continua repetindo tudo. **O `elencoNoMapa` tem a cena de todo mundo que anda,
+  inclusive de quem está jogando** (é para onde ele vai se deixar de ser o jogador; quem monta os
+  figurantes pula o jogador): o sorteio não depende da escolha e gasta sempre um número do rng
+  por pessoa que anda (27 hoje).
+  **Quatro não andam: Garba, Fábio, Fernanda e Roxa** (`POSTOS_DO_ELENCO` em `elenco.ts`). Fora
+  do jogador, cada um fica **parado** num lugar fixo ao lado do quadro "Entregas 2026" do ambiente
+  dele: Garba na loja de veículos, Fábio no escritório do BTG, Fernanda no escritório do PAN e
+  Roxa no feirão Mobiauto. Parado, e não andando em volta do quadro: andando, cedo ou tarde tapava
+  o quadro ou a porta, e precisaria de sorteio. Não entram no `elencoNoMapa` nem no sorteio, e o
+  posto não gasta o rng (há teste). O lugar fica do lado do quadro em que a câmera (1, 1, 1) não
+  põe o boneco na frente dele (o horizontal da tela é x − z), fora dos móveis e longe da porta
+  (`tests/rpg.postos.test.ts` confere os três). O figurante tem `posto` (`{ x, z, dirX, dirZ }`,
+  null para quem anda) e entra por último na cena, sem sorteio; o passo dele é o
+  `passoPostos` (`src/engine/rpg/postos.ts`), não o `passoFigurantes`: parado e virado como o
+  posto manda, apanha do soco e, de pé, volta para o posto andando pela grade do Michael
+  (`miraNaGrade`), desviando dos móveis. Etiqueta com o nome igual à de quem anda. Anda a pé no primeiro grupo de pedestres da cena, não
   conversa, apanha do soco como qualquer pedestre e não esconde cartão: os cartões são sorteados
   antes, então trocar de personagem não muda onde eles estão (há teste). No desenho, figurante do
   elenco usa o modelo completo, não o `leve`, para ser reconhecível.
@@ -299,10 +314,15 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
   abre a `TelaSelecao` como sobreposição (`troca`), com o mundo pausado. Confirmar chama
   `trocarPersonagem(estado, id)` (`mundo.ts`), fora do passo: muda só `estado.personagem` e
   `jogador.visual`; cena, posição, direção, cartões, tick, balões e o resto ficam (há teste). **O
-  antigo e o novo trocam de lugar no mapa, sem sorteio**: o antigo passa a andar na cena onde o
-  novo andava (`elencoNoMapa`), e se o novo estava nesta cena o antigo assume o figurante dele ali
-  mesmo, na mesma posição (o figurante muda de id, `elenco_<antigo>`). Sem rng para a troca não
-  mexer no resto da partida; ida e volta devolve o mapa de antes. O renderizador refaz o boneco do
+  antigo e o novo trocam de lugar no mapa, sem sorteio**: entre dois que andam, as cenas deles
+  trocam no `elencoNoMapa` (o antigo passa a andar onde o novo andava), e se o novo estava nesta
+  cena o antigo assume o figurante dele ali mesmo, na mesma posição (o figurante muda de id,
+  `elenco_<antigo>`). **Com quem tem posto, o mapa não muda**: virando o jogador, ele sai do
+  posto; deixando de ser, volta para lá. Nesta cena, o boneco do novo vira o do antigo se o antigo
+  é daqui (o do posto passa a andar; o que andava vira o do posto e volta andando para lá); se o
+  antigo não é daqui, o boneco sai; se não havia boneco e o antigo é daqui, ele aparece no posto
+  (ou, se anda, onde o jogador está). Sem rng para a troca não mexer no resto da partida; ida e
+  volta devolve o mundo de antes, em todas as combinações (`tests/rpg.postos.test.ts`). O renderizador refaz o boneco do
   jogador quando `jogador.visual` muda e tira da cena o figurante cujo id sumiu. **O novo chega
  por teletransporte** (`cena3d/teleporte.ts`, ~0,9 s): feixe de luz com degradê, dois anéis no
  chão, faíscas subindo em espiral e o boneco crescendo de baixo para cima (escala do `corpo`, com
@@ -689,8 +709,11 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
  `TICKS_RECARGA_TURBO` (15 s) contada depois de acabar; o HUD mostra o medidor (`--turbo`).
  - **Queda**: bater num carro ou num pedestre de pé derruba do patinete pela linha do tempo do
  tombo (o pedestre cai junto) e, ao levantar, renasce no centro do último checkpoint, virado
- para a pista, com a invulnerabilidade de depois do tombo; embaixo de um carro, espera ele
- passar. **Raspão de lado não derruba**: andando reto, a caixa do teste de batida é
+ para a pista, com a invulnerabilidade de depois do tombo; embaixo de um carro, tenta a linha do
+ outro lado da pista e o centro do checkpoint, e só então espera o carro passar. Esperar só não
+ bastava: o jogador parado na faixa depois da chegada segura os carros, e o carro parado em cima
+ do ponto de renascer prendia o rival no chão para sempre (apareceu na semente 2 do teste da
+ corrida inteira). **Raspão de lado não derruba**: andando reto, a caixa do teste de batida é
  `RASPAO_CORRIDA` mais estreita na largura e a colisão normal segura o encostado; de frente,
  vale a caixa inteira. Corredores se atravessam, como figurantes.
  - **Rivais**: velocidade própria (`VEL_RIVAIS`, um pouco abaixo do jogador) e turbo nas retas

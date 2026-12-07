@@ -323,7 +323,7 @@ export function derrubarMichael(estado: EstadoMundo, sentidoX: number, sentidoZ:
 
 // Próximo ponto a mirar: a melhor vizinha (8 direções; diagonal só com as duas laterais livres) da
 // melhor vizinha, para o passo não parar no centro de cada célula. Na célula da parada, a parada.
-function mira(g: Grade, dist: Int32Array, m: Michael, p: ParadaMichael): { x: number; z: number } {
+function mira(g: Grade, dist: Int32Array, m: { x: number; z: number }, p: ParadaMichael): { x: number; z: number } {
   const i = Math.floor(m.x / CELULA_MICHAEL)
   const k = Math.floor(m.z / CELULA_MICHAEL)
   let c = i >= 0 && k >= 0 && i < g.colunas && k < g.linhas ? k * g.colunas + i : -1
@@ -373,6 +373,15 @@ function melhorPorPerto(g: Grade, dist: Int32Array, i0: number, k0: number): num
     }
   }
   return melhor
+}
+
+/**
+ * Próximo ponto para ir de (x, z) até (alvoX, alvoZ) pela grade do Michael, desviando dos móveis.
+ * `chave` guarda o campo de custo do destino (calculado uma vez). Serve a quem volta ao posto.
+ */
+export function miraNaGrade(cena: IdCena, chave: string, alvoX: number, alvoZ: number, x: number, z: number): { x: number; z: number } {
+  const p: ParadaMichael = { chave, x: alvoX, z: alvoZ, olharX: alvoX, olharZ: alvoZ }
+  return mira(grade(cena), campoAte(p, cena), { x, z }, p)
 }
 
 /** Um tick do Michael, na cena do jogador. */

@@ -223,7 +223,11 @@ function passoCaido(estado: EstadoMundo, t: Tombo & { x: number; z: number; dirX
     avancarTombo(t)
     return false
   }
-  const r = pontoDeRenascer(p, linha)
+  // Carro parado em cima do lugar (parou pelo jogador, que ficou na faixa depois da chegada) não sai
+  // dali: tenta a linha do outro lado e o centro do checkpoint antes de esperar.
+  let r = pontoDeRenascer(p, linha)
+  if (!livre(r.x, r.z, RAIO_JOGADOR, caixas)) r = pontoDeRenascer(p, 0 - linha)
+  if (!livre(r.x, r.z, RAIO_JOGADOR, caixas)) r = pontoDeRenascer(p, 0)
   if (!livre(r.x, r.z, RAIO_JOGADOR, caixas)) return false
   t.tombo = 0
   t.x = r.x
