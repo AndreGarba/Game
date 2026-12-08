@@ -125,6 +125,16 @@ function sentido(d: number, maior: number): number {
   return d < 0 ? -1 : 1
 }
 
+/** Sentido de -1, 0 ou 1 em cada eixo do jogador para a bola, como o direcional (bote e perseguir). */
+export function sentidoDaBola(estado: EstadoMundo): { dx: number; dz: number } {
+  const j = estado.jogador
+  const dx = estado.bola.x - j.x
+  const dz = estado.bola.z - j.z
+  const maior = Math.max(dx < 0 ? -dx : dx, dz < 0 ? -dz : dz)
+  if (maior === 0) return { dx: 0, dz: 0 }
+  return { dx: sentido(dx, maior), dz: sentido(dz, maior) }
+}
+
 /**
  * Começo do chute (o R): se a bola está atrás ou do lado, o jogador vira para ela antes. A bola só
  * sai no impacto (`chutarBola`), alguns ticks depois.

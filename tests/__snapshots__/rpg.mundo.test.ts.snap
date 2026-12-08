@@ -1057,6 +1057,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
     ],
     "jogador": {
       "andando": true,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": true,
@@ -1066,6 +1067,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -1322,7 +1324,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
     },
     "tick": 422,
     "trocasDeCena": 0,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -2379,6 +2381,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
     ],
     "jogador": {
       "andando": true,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": true,
@@ -2388,6 +2391,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -2644,7 +2648,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
     },
     "tick": 422,
     "trocasDeCena": 0,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -3701,6 +3705,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
     ],
     "jogador": {
       "andando": true,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -3710,6 +3715,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -3966,7 +3972,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
     },
     "tick": 982,
     "trocasDeCena": 0,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -5023,6 +5029,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
     ],
     "jogador": {
       "andando": true,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -5032,6 +5039,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -5288,7 +5296,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
     },
     "tick": 1100,
     "trocasDeCena": 0,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -6350,6 +6358,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -6359,6 +6368,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -6615,7 +6625,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
     },
     "tick": 1101,
     "trocasDeCena": 0,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -7672,6 +7682,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -7681,6 +7692,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -7937,7 +7949,7 @@ exports[`mundo do RPG > golden master: a Livia rouba a bola de quem conduz andan
     },
     "tick": 1232,
     "trocasDeCena": 0,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
 ]
 `;
@@ -10750,6 +10762,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
     ],
     "jogador": {
       "andando": true,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": true,
@@ -10759,6 +10772,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -11015,7 +11029,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
     },
     "tick": 399,
     "trocasDeCena": 0,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": {
@@ -12075,6 +12089,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
     ],
     "jogador": {
       "andando": true,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -12084,6 +12099,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -12340,7 +12356,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
     },
     "tick": 579,
     "trocasDeCena": 0,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": {
@@ -13400,6 +13416,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 1,
       "chute": 0,
       "correndo": false,
@@ -13409,6 +13426,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -13665,7 +13683,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
     },
     "tick": 580,
     "trocasDeCena": 0,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -14732,6 +14750,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -14741,6 +14760,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0.016666666666666666,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -14997,7 +15017,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
     },
     "tick": 626,
     "trocasDeCena": 0,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -16064,6 +16084,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -16073,6 +16094,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0.016666666666666666,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -16329,7 +16351,7 @@ exports[`mundo do RPG > golden master: da calçada ao gol, conduzindo e chutando
     },
     "tick": 786,
     "trocasDeCena": 0,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
 ]
 `;
@@ -16790,6 +16812,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -16799,6 +16822,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -17006,7 +17030,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 41,
     "trocasDeCena": 1,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -17470,6 +17494,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -17479,6 +17504,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -17686,7 +17712,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 241,
     "trocasDeCena": 1,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": {
@@ -18178,6 +18204,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -18187,6 +18214,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -18429,7 +18457,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 523,
     "trocasDeCena": 2,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -18923,6 +18951,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -18932,6 +18961,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -19174,7 +19204,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 736,
     "trocasDeCena": 2,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": {
@@ -20243,6 +20273,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -20252,6 +20283,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -20508,7 +20540,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 1159,
     "trocasDeCena": 4,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": {
@@ -21001,6 +21033,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -21010,6 +21043,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -21217,7 +21251,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 1403,
     "trocasDeCena": 5,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": {
@@ -21709,6 +21743,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -21718,6 +21753,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -21931,7 +21967,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 1555,
     "trocasDeCena": 5,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -22421,6 +22457,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -22430,6 +22467,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -22643,7 +22681,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 1556,
     "trocasDeCena": 5,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": {
@@ -23108,6 +23146,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -23117,6 +23156,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -23338,7 +23378,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 1956,
     "trocasDeCena": 7,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -23805,6 +23845,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -23814,6 +23855,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -24035,7 +24077,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 2119,
     "trocasDeCena": 7,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": {
@@ -24530,6 +24572,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -24539,6 +24582,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -24746,7 +24790,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 2219,
     "trocasDeCena": 8,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -25243,6 +25287,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -25252,6 +25297,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -25459,7 +25505,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 2535,
     "trocasDeCena": 8,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -25951,6 +25997,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -25960,6 +26007,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -26167,7 +26215,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 3077,
     "trocasDeCena": 8,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": {
@@ -26756,6 +26804,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": false,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -26765,6 +26814,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -26972,7 +27022,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 3078,
     "trocasDeCena": 8,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
   {
     "alvo": null,
@@ -27558,6 +27608,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     ],
     "jogador": {
       "andando": true,
+      "bote": 0,
       "carga": 0,
       "chute": 0,
       "correndo": false,
@@ -27567,6 +27618,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
       "fino": 0,
       "invulneravel": 0,
       "potencia": 0,
+      "recargaBote": 0,
       "recargaSoco": 0,
       "soco": 0,
       "tombo": 0,
@@ -27774,7 +27826,7 @@ exports[`mundo do RPG > golden master: passeio fixo por todas as cenas 1`] = `
     },
     "tick": 3338,
     "trocasDeCena": 8,
-    "versao": "rpg-35",
+    "versao": "rpg-36",
   },
 ]
 `;

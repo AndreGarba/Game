@@ -40,7 +40,7 @@ describe('replay do RPG: golden master', () => {
         "personagem": "rici",
         "semente": 7,
         "ticks": 4930,
-        "versaoMundo": "rpg-35",
+        "versaoMundo": "rpg-36",
       }
     `)
   })
@@ -135,14 +135,17 @@ describe('gravador do log', () => {
       }
       const entrada: Entrada = { ...segurado }
       if (inteiroEntre(rng, 0, 30) === 0) entrada[botoes[inteiroEntre(rng, 0, botoes.length - 1)]!] = true
+      // Último comando bem no fim, para o replay correr até o tick 3000: um B, sozinho no tick
+      // (outro botão sorteado ali seria um segundo comando que o direto não teve).
+      if (t === 2999) Object.assign(entrada, { interagir: false, socar: false, chutar: false, clicarLivia: false, voltar: true })
       if (t === 1500 && trocarPersonagem(direto, 'fernanda')) gravador.trocou(direto.tick, 'fernanda')
       gravador.passo(direto.tick, entrada)
       passoMundo(direto, entrada)
     }
     // Uma mudança por grupo, nunca uma linha por tick.
     expect(gravador.log.length).toBeLessThan(3000)
-    // Último comando bem no fim, para o replay correr até o tick 3000.
-    const log = [...gravador.log, [2999, COMANDOS_RPG.indexOf('voltar')] as const]
+    const log = gravador.log
+    expect(log.at(-1)).toEqual([2999, COMANDOS_RPG.indexOf('voltar')])
     const replay = criarReplayRpg(5, 'garba', log)
     expect(() => avancarReplayRpg(replay, log, 3000)).not.toThrow()
     expect(replay.estado).toEqual(direto)

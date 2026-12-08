@@ -147,7 +147,7 @@
       "correr": "Correr (segure)",
       "socar": "Soco",
       "trocarPersonagem": "Trocar de personagem",
-      "chutar": "Chutar (segure para carregar)",
+      "chutar": "Chutar (segure para carregar); sem a bola, dar o bote (segure para ir atrás dela)",
       "turbo": "Turbo"
     },
     "dialogos": {

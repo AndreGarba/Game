@@ -1,5 +1,6 @@
 import { CAMPO } from './cenas.ts'
 import {
+  ALCANCE_BOTE,
   ALCANCE_ROUBO,
   ALCANCE_TOQUE_LIVIA,
   ALTURA_PE,
@@ -10,6 +11,8 @@ import {
   PASSO_CORRENDO,
   RAIO_COMPANHEIRO,
   RAIO_RODA,
+  TICKS_BOTE_FIM,
+  TICKS_BOTE_INICIO,
   TICKS_MIN_SEGURAR,
   TICKS_PASSE_SOLTO,
   TICKS_RECARGA_ROUBO,
@@ -215,6 +218,13 @@ function encerrar(r: Roda) {
   r.de = null
 }
 
+/** A bola é de outro time agora: na roda, com a Livia atacando ou no chute dela. O R vira bote. */
+export function bolaEmDisputa(estado: EstadoMundo): boolean {
+  const l = estado.livia
+  return estado.roda.ativa || l.ataca !== null || l.chute > 0
+}
+
+// Roubou (na roda ou com o bote): a bola para, é do jogador, e a Livia espera para tentar de novo.
 function roubar(estado: EstadoMundo) {
   const r = estado.roda
   const b = estado.bola
@@ -223,9 +233,25 @@ function roubar(estado: EstadoMundo) {
   r.ultimaRoubada = estado.tick
   b.vx = 0
   b.vz = 0
+  b.solta = 0
   b.autor = 'jogador'
+  b.chutadaEm = null
   estado.livia.recarga = TICKS_RECARGA_ROUBO
   estado.livia.ataca = null
+  estado.livia.chute = 0
+}
+
+// Desarme: na roda, chegar a ALCANCE_ROUBO da bola fora do passe solto, ou a ALCANCE_BOTE no
+// bote. Com a Livia correndo para o gol, só o bote tira a bola dela: o `solta` da condução dela
+// (que só impede o pé do jogador de grudar na bola) não protege do bote.
+function desarmar(estado: EstadoMundo) {
+  const j = estado.jogador
+  const b = estado.bola
+  if (estado.cena !== 'rua' || j.tombo > 0 || b.espera > 0 || b.y > ALTURA_PE) return
+  const d = maiorEixo(b.x - j.x, b.z - j.z)
+  const noBote = j.bote >= TICKS_BOTE_INICIO && j.bote <= TICKS_BOTE_FIM
+  if (noBote && (!estado.roda.ativa || b.solta === 0) && bolaEmDisputa(estado) && d <= ALCANCE_BOTE) roubar(estado)
+  else if (estado.roda.ativa && b.solta === 0 && d <= ALCANCE_ROUBO) roubar(estado)
 }
 
 // A bola chega na Livia depois dos TOQUES_RODA: a roda acaba e ela parte para o gol que ataca.
@@ -355,7 +381,7 @@ export function passoRoda(estado: EstadoMundo): void {
   }
 
   if (r.ativa && (estado.cena !== 'rua' || b.espera > 0)) encerrar(r)
-  if (r.ativa && j.tombo === 0 && b.solta === 0 && b.y <= ALTURA_PE && maiorEixo(b.x - j.x, b.z - j.z) <= ALCANCE_ROUBO) roubar(estado)
+  desarmar(estado)
 
   if (!r.ativa) {
     for (const c of estado.companheiros) {

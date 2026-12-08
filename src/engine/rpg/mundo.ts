@@ -1,10 +1,10 @@
 import { criarRng } from '../rng.ts'
 import { passoBaloes, soltarBaloes } from './baloes.ts'
-import { bolaAoAlcance, chutarBola, criarBola, mirarNaBola, passoBola } from './bola.ts'
+import { bolaAoAlcance, chutarBola, criarBola, mirarNaBola, passoBola, sentidoDaBola } from './bola.ts'
 import { caixaDoCarro, caixasDosCarros, criarCarros, passoCarros } from './carros.ts'
 import { conversarComLivia, criarLivia, derrubarLivia, FALAS_LIVIA, ID_LIVIA, liviaDePe, passoLivia } from './livia.ts'
 import { criarGoleiros, derrubarGoleiro, goleiroDePe, passoGoleiros } from './goleiros.ts'
-import { companheiroDePe, criarCompanheiros, criarPlacar, criarRoda, derrubarCompanheiro, passoRoda } from './roda.ts'
+import { bolaEmDisputa, companheiroDePe, criarCompanheiros, criarPlacar, criarRoda, derrubarCompanheiro, passoRoda } from './roda.ts'
 import { criarManifestantes, passoManifestantes } from './manifestantes.ts'
 import { criarMichael, derrubarMichael, entrarMichael, gritarMichael, ID_MICHAEL, michaelDePe, passoMichael } from './michael.ts'
 import { chaveDoEsconderijo, ehEsconderijo, ehMesaDaCaneta, esconderCartoes, revistar } from './cartoes.ts'
@@ -12,10 +12,13 @@ import { CENA_INICIAL, CENAS, POSICAO_INICIAL } from './cenas.ts'
 import { comecarCorrida, passoCorrida } from './corrida.ts'
 import { bloqueios, moverCaixa } from './colisao.ts'
 import {
+  ALCANCE_DOMINIO,
   ALCANCE_INTERACAO,
   ALCANCE_MICHAEL,
   ALCANCE_SOCO,
   COS_LEQUE_SOCO,
+  DIST_AUTO_BOTE,
+  DIST_PERSEGUIR,
   FATOR_DIAGONAL,
   PASSO_ANDANDO,
   PASSO_CORRENDO,
@@ -33,7 +36,11 @@ import {
   TICKS_CHUTE,
   TICKS_CHUTE_IMPACTO,
   TICKS_SUSTO_PATINETE,
+  TICKS_BOTE,
+  TICKS_BOTE_ESTICA,
+  TICKS_RECARGA_BOTE,
   VEL_ANDAR,
+  VEL_BOTE,
   VEL_CORRER,
   VERSAO_MUNDO,
 } from './constantes.ts'
@@ -102,6 +109,8 @@ export function criarMundo(semente = SEMENTE_PADRAO, personagem = PERSONAGEM_PAD
       chute: 0,
       carga: 0,
       potencia: 0,
+      bote: 0,
+      recargaBote: 0,
       fino: 0,
     },
     alvo: null,
@@ -462,6 +471,47 @@ function passoChute(estado: EstadoMundo) {
   if (j.chute >= TICKS_CHUTE) j.chute = 0
 }
 
+// Bote: perna esticada, deslizando no sentido em que começou até TICKS_BOTE_ESTICA. O desarme
+// (a janela de TICKS_BOTE_INICIO a TICKS_BOTE_FIM) sai em `passoRoda`, depois da Livia.
+function passoBote(estado: EstadoMundo) {
+  const j = estado.jogador
+  j.andando = false
+  j.correndo = false
+  j.bote += 1
+  if (j.bote <= TICKS_BOTE_ESTICA) {
+    const fator = (j.dirX !== 0 && j.dirZ !== 0 ? FATOR_DIAGONAL : 1) * VEL_BOTE
+    mover(estado, cenaAtual(estado), j.dirX * fator, j.dirZ * fator)
+  }
+  if (j.bote >= TICKS_BOTE) {
+    j.bote = 0
+    j.recargaBote = TICKS_RECARGA_BOTE
+  }
+}
+
+// Só no campo da rua, sem bote nem recarga.
+function podeDarBote(estado: EstadoMundo): boolean {
+  const j = estado.jogador
+  return estado.cena === 'rua' && j.bote === 0 && j.recargaBote === 0
+}
+
+function iniciarBote(estado: EstadoMundo) {
+  const j = estado.jogador
+  const s = sentidoDaBola(estado)
+  if (bolaAoAlcance(estado, DIST_PERSEGUIR) && (s.dx !== 0 || s.dz !== 0)) {
+    j.dirX = s.dx
+    j.dirZ = s.dz
+  }
+  j.bote = 1
+  j.andando = false
+  j.correndo = false
+}
+
+// R segurado sem a bola no pé: corre para ela. Com a bola parada no pé dele (fora de disputa), para.
+function devePerseguir(estado: EstadoMundo): boolean {
+  if (estado.bola.espera > 0 || !bolaAoAlcance(estado, DIST_PERSEGUIR)) return false
+  return bolaEmDisputa(estado) || !bolaAoAlcance(estado, ALCANCE_DOMINIO)
+}
+
 function passoNpcsDerrubados(estado: EstadoMundo) {
   for (const id of Object.keys(estado.npcsDerrubados)) {
     if (avancarTombo(estado.npcsDerrubados[id]!)) delete estado.npcsDerrubados[id]
@@ -478,11 +528,15 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
   const derrubado = j.tombo > 0
   if (!derrubado && j.invulneravel > 0) j.invulneravel -= 1
   if (j.recargaSoco > 0) j.recargaSoco -= 1
+  if (j.recargaBote > 0) j.recargaBote -= 1
   // Conta em qualquer situação (caído, no diálogo, no quadro): são 4 s de jogo, não de andar.
   if (j.fino > 0) j.fino -= 1
 
   // Caiu, abriu conversa ou quadro, ou está na corrida: a carga do chute se perde.
-  if (derrubado || estado.dialogo || estado.quadro || estado.corrida) j.carga = 0
+  if (derrubado || estado.dialogo || estado.quadro || estado.corrida) {
+    j.carga = 0
+    j.bote = 0
+  }
 
   if (estado.corrida) {
     // No patinete: a corrida cuida do jogador (direcional, turbo, quedas, checkpoints) e dos rivais.
@@ -511,6 +565,8 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
     passoSoco(estado)
   } else if (j.chute > 0) {
     passoChute(estado)
+  } else if (j.bote > 0) {
+    passoBote(estado)
   } else if (j.carga > 0 && !entrada.segurarChute) {
     // Soltou o R: chuta com a potência da carga.
     j.potencia = Math.min(1, j.carga / TICKS_CARGA_CHUTE)
@@ -526,10 +582,17 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
     j.andando = false
     j.correndo = false
   } else {
-    const dx = sinal(entrada.dx)
-    const dz = sinal(entrada.dz)
+    let dx = sinal(entrada.dx)
+    let dz = sinal(entrada.dz)
+    // O direcional manda; sem ele, o R segurado sem a bola leva o jogador correndo até ela.
+    const perseguir = entrada.segurarChute && j.carga === 0 && dx === 0 && dz === 0 && devePerseguir(estado)
+    if (perseguir) {
+      const s = sentidoDaBola(estado)
+      dx = s.dx
+      dz = s.dz
+    }
     j.andando = dx !== 0 || dz !== 0
-    j.correndo = j.andando && entrada.correr
+    j.correndo = j.andando && (entrada.correr || perseguir)
     if (j.andando) {
       const fator = (dx !== 0 && dz !== 0 ? FATOR_DIAGONAL : 1) * (j.correndo ? VEL_CORRER : VEL_ANDAR)
       mover(estado, cenaAtual(estado), dx * fator, dz * fator)
@@ -539,8 +602,12 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
     }
     // Carregando, continua andando e conduzindo. Longe da bola, o R não começa a carga (e o
     // botão nem aparece).
+    // Com a bola no pé (e não em disputa), o R é o chute com potência; sem ela, o bote. Segurado,
+    // o bote se repete sozinho sempre que a bola em disputa chega a DIST_AUTO_BOTE.
+    const disputa = bolaEmDisputa(estado)
     if (j.carga > 0) j.carga = Math.min(TICKS_CARGA_CHUTE, j.carga + 1)
-    else if (entrada.chutar && bolaAoAlcance(estado)) j.carga = 1
+    else if (entrada.chutar && bolaAoAlcance(estado) && !disputa) j.carga = 1
+    else if (podeDarBote(estado) && (entrada.chutar || (entrada.segurarChute && disputa && bolaAoAlcance(estado, DIST_AUTO_BOTE)))) iniciarBote(estado)
     if (entrada.interagir) interagir(estado, cenaAtual(estado))
     else if (entrada.clicarLivia) conversarComLivia(estado)
   }
@@ -562,6 +629,6 @@ export function passoMundo(estado: EstadoMundo, entrada: Entrada): void {
   passoCarros(estado)
   passoManifestantes(estado)
 
-  const c = estado.corrida || estado.dialogo || estado.quadro || j.tombo > 0 || j.soco > 0 || j.chute > 0 ? null : maisPerto(estado, cenaAtual(estado), j.x, j.z)
+  const c = estado.corrida || estado.dialogo || estado.quadro || j.tombo > 0 || j.soco > 0 || j.chute > 0 || j.bote > 0 ? null : maisPerto(estado, cenaAtual(estado), j.x, j.z)
   estado.alvo = c ? c.alvo : null
 }

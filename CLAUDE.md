@@ -127,9 +127,9 @@ pt, en e es, inclusive o "Avenida" (`rpg.cenas.rua` e a placa `rpg.placas.rua`, 
 Porta na parede do fundo de um interior (`z = 0`) é desenhada como porta na parede; nas outras, um
 capacho de saída. **Marca BTG Pactual é interna:** antes de ligar a URL pública do Worker, vale a
 regra de Cloudflare Access para marcas BTG/Pan.
-Versão do mundo: `VERSAO_MUNDO = 'rpg-35'` (rpg-2: botão de correr; rpg-3: banco com agência e
+Versão do mundo: `VERSAO_MUNDO = 'rpg-36'` (rpg-2: botão de correr; rpg-3: banco com agência e
 escritório; rpg-4: Faria Lima, feirão e figurantes; rpg-5: patinete derruba o jogador; rpg-6:
-soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos; rpg-28: Thais, Elian, Marcos, Leandro e Roxa no elenco; rpg-29: Michael, o NPC homenagem que passa pelos esconderijos com cartão; rpg-30: grito do Michael pelo A, e não mais pelo toque, e parada a uns 4 bonecos do esconderijo; rpg-31: Thaís (Thata) no elenco; rpg-32: goleiros nos dois gols, Livia atacando só o gol esquerdo e gol contra; rpg-33: onze falas da Livia; rpg-34: Garba, Fábio, Fernanda e Roxa parados ao lado dos quadros de entregas, fora do sorteio de cenas, e o rival da corrida renasce do outro lado da pista se um carro parado estiver em cima; rpg-35: roda de bobinho com três companheiros da Livia e placar até 5 gols) (`src/engine/rpg/constantes.ts`).
+soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogério no elenco; rpg-10: Fernanda no elenco; rpg-11: Banco PAN, rua com 77 m; rpg-12: quadros Entregas 2026 e balões; rpg-13: trocar de personagem no meio da partida; rpg-14: campo de futebol; rpg-15: Dea no elenco; rpg-16: Roman no elenco; rpg-17: mais 13 pessoas do time no elenco; rpg-18: carros na avenida, mobiliário de rua e Praça da Baleia, rua com 104 m; rpg-19: praça ao lado do campo e MASP no lugar da torre ao lado do feirão; rpg-20: 26 cartões em vez de 31; rpg-21: manifestantes no vão do MASP; rpg-22: Camille, Igor, Paraguay, Denise e Renan Martins no elenco; rpg-23: caneta de Mounjaro na mesa da rosquinha, 149 esconderijos; rpg-24: Livia no campo de futebol; rpg-25: bola presa no pé, chute com potência e bola com altura; rpg-26: Filipe Neves no elenco; rpg-27: quarteirão em volta do campo e da praça, prédios na rua da esquerda e corrida de patinetes; estações de patinete deixam de esconder cartão, 146 esconderijos; rpg-28: Thais, Elian, Marcos, Leandro e Roxa no elenco; rpg-29: Michael, o NPC homenagem que passa pelos esconderijos com cartão; rpg-30: grito do Michael pelo A, e não mais pelo toque, e parada a uns 4 bonecos do esconderijo; rpg-31: Thaís (Thata) no elenco; rpg-32: goleiros nos dois gols, Livia atacando só o gol esquerdo e gol contra; rpg-33: onze falas da Livia; rpg-34: Garba, Fábio, Fernanda e Roxa parados ao lado dos quadros de entregas, fora do sorteio de cenas, e o rival da corrida renasce do outro lado da pista se um carro parado estiver em cima; rpg-35: roda de bobinho com três companheiros da Livia e placar até 5 gols; rpg-36: bote pelo R sem a bola e auto-bote com o R segurado) (`src/engine/rpg/constantes.ts`).
 
 - **O motor do mundo** (`src/engine/rpg/`, barrel próprio em `engine/rpg/index.ts`) segue as regras
   técnicas abaixo: passo fixo, só aritmética básica (a diagonal usa `FATOR_DIAGONAL` escrito à
@@ -484,6 +484,26 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
     `VEL_CHUTE_MAX`, numa reta; acima de `POTENCIA_SUBIDA` a bola também sobe, até `VY_CHUTE_MAX`
     na carga cheia (~3 m de altura). Carga média entra por baixo do travessão; a cheia entra de
     até uns 8 m e, de uns 10 m ou mais, **passa por cima do gol**.
+  - **Bote** (`jogador.bote`, `passoBote` em `mundo.ts`, desarme em `roda.ts`): o R **sem a bola
+    no pé** (ou com ela em disputa: na roda, com a Livia atacando ou no chute dela; ver
+    `bolaEmDisputa`) não carrega chute: estica a perna. O jogador vira para a bola, desliza
+    `VEL_BOTE` por tick até `TICKS_BOTE_ESTICA` e, de `TICKS_BOTE_INICIO` a `TICKS_BOTE_FIM`, rouba a
+    bola baixa em disputa a até `ALCANCE_BOTE` (0,95 m, maior que o `ALCANCE_ROUBO` da roda): no
+    pé de quem segura, no passe (passado o `TICKS_PASSE_SOLTO`) e no pé da Livia correndo para o gol
+    (o `solta` da condução dela não protege do bote). O roubo é o mesmo da roda (`roubar`: fecha a
+    roda, "Roubou!", a Livia espera `TICKS_RECARGA_ROUBO`). Acaba em `TICKS_BOTE` e só se repete
+    `TICKS_RECARGA_BOTE` depois; caído, conversando ou no quadro, o bote se perde; fora da rua, o R
+    não faz nada. Desenho: `animarBote` em `personagem.ts` (carrinho curto: corpo para trás e
+    abaixado, perna direita esticada rente ao chão).
+  - **Auto-bote**: o R **segurado** sem a bola no pé leva o jogador correndo até ela (até
+    `DIST_PERSEGUIR`, no sentido de oito direções de `sentidoDaBola`) e dá o bote sozinho sempre que
+    a bola em disputa chega a `DIST_AUTO_BOTE`. **O direcional manda**: com ele, o jogador anda
+    para onde o jogador quer (e ainda dá o bote ao chegar perto). Soltar o R para. Bola solta, sem
+    disputa, no pé dele: para. O botão da bola do HUD faz o mesmo (o toque aperta e segura o R).
+    Medido em 60 rodas: segurando o R parado, rouba em 80% antes dos dez toques, em 1,65 s em
+    média; sem o R, parado, nunca. Atrás da Livia correndo para o gol, ~1 em 3. Regras em
+    `tests/rpg.bote.test.ts`. Não há comando novo no replay: o `chutar` e o `segurarChute` já
+    estavam no log.
   - **Travessão** (`ALTURA_TRAVESSAO`, a mesma `ALTURA_GOL` do desenho): a bola que cruza a linha
     de fundo com o topo acima dele **não é gol**: sai, segue voando, cai e quica, e volta ao centro
     depois de `TICKS_VOLTA_POR_CIMA`.
@@ -582,7 +602,8 @@ soco; rpg-7: cartões Ultra Blue; rpg-8: seleção de personagens; rpg-9: Rogér
     `roda.roubadas`, grava `roda.ultimaRoubada` (a `TelaRpg` mostra `rpg.futebol.roubou`), a bola
     fica parada com ele e a Livia espera `TICKS_RECARGA_ROUBO` (1,5 s) antes de tentar de novo.
     Medido com bots em 40 partidas: correndo atrás da bola, rouba ~45%; correndo para quem vai
-    receber, ~65%; andando ou parado, nunca.
+    receber, ~65%; andando ou parado, nunca. Com o bote (o R), o alcance cresce, e o R segurado
+    rouba sozinho em ~80% das rodas (ver "Bote").
   - **Dez toques** (`TOQUES_RODA`) sem roubo: o passe vai para a Livia, que fecha a roda e parte
     para o gol esquerdo como antes. Os goleiros não mudam.
   - **Soco** num companheiro: cai pela linha do tempo do tombo, como um figurante, e solta a

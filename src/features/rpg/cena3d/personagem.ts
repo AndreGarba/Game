@@ -699,3 +699,23 @@ export function animarChute(p: Personagem, t: number, impacto: number) {
   p.bracos[1].rotation.x = -0.3 * abre
   p.corpo.rotation.x = INCLINA_CHUTE * abre
 }
+
+// Bote: carrinho curto. O corpo deita para trás e abaixa, a perna direita estica para a frente
+// rente ao chão, a outra dobra embaixo e os braços abrem para trás, de apoio.
+const PERNA_BOTE = -1.45
+const PERNA_DOBRADA = 0.75
+const INCLINA_BOTE = -0.4
+const ABAIXA_BOTE = -0.2
+
+/** `t` de 0 a 1 no bote inteiro; `estica` é a fração de `t` em que a perna chega esticada. */
+export function animarBote(p: Personagem, t: number, estica: number) {
+  // Estica rápido, segura e recolhe na última terça parte.
+  const u = t < estica ? t / estica : t < 0.66 ? 1 : 1 - (t - 0.66) / 0.34
+  const s = u * u * (3 - 2 * u)
+  p.pernas[1].rotation.x = PERNA_BOTE * s
+  p.pernas[0].rotation.x = PERNA_DOBRADA * s
+  p.corpo.rotation.x = INCLINA_BOTE * s
+  p.corpo.position.y = ABAIXA_BOTE * s
+  p.bracos[0].rotation.set(0.9 * s, 0, -0.5 * s)
+  p.bracos[1].rotation.set(0.9 * s, 0, 0.5 * s)
+}
