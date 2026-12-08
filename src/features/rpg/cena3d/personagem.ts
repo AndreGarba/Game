@@ -704,8 +704,8 @@ export function animarChute(p: Personagem, t: number, impacto: number) {
 // rente ao chão, a outra dobra embaixo e os braços abrem para trás, de apoio.
 const PERNA_BOTE = -1.45
 const PERNA_DOBRADA = 0.75
-const INCLINA_BOTE = -0.55
-const ABAIXA_BOTE = -0.28
+const INCLINA_BOTE = -0.4
+const ABAIXA_BOTE = -0.2
 
 /** `t` de 0 a 1 no bote inteiro; `estica` é a fração de `t` em que a perna chega esticada. */
 export function animarBote(p: Personagem, t: number, estica: number) {
