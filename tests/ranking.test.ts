@@ -4,7 +4,13 @@ import { PGlite } from '@electric-sql/pglite'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { avancarEtapa, progressoDoReplay, validarEnvio } from '../supabase/functions/registrar-partida/validar.ts'
+import {
+  avancarEtapa,
+  ENVIOS_POR_MINUTO,
+  ETAPAS_POR_MINUTO,
+  progressoDoReplay,
+  validarEnvio,
+} from '../supabase/functions/registrar-partida/validar.ts'
 import { NOME_MAX, nomeValido, normalizarNome } from '../src/engine/index.ts'
 import { resultadoDoReplay, simularMundo, VERSAO_MUNDO, type ComandoRpg } from '../src/engine/rpg/index.ts'
 
@@ -158,6 +164,28 @@ describe('migration do ranking (Postgres)', () => {
   it('rate limit por IP conta na janela do minuto', async () => {
     const contar = async () => (await db.query<{ ok: boolean }>(`select public.contar_envio_ip('1.2.3.4', 2) as ok`)).rows[0]!.ok
     expect([await contar(), await contar(), await contar()]).toEqual([true, true, false])
+  })
+
+  it('o time inteiro atrás de um IP só termina no mesmo minuto sem bater no limite', async () => {
+    // ~100 pessoas no mesmo Wi-Fi: o limite tem que caber o time três vezes, e as etapas de
+    // partidas longas (~10 por partida) de todas elas.
+    expect(ENVIOS_POR_MINUTO).toBeGreaterThanOrEqual(3 * 100)
+    expect(ETAPAS_POR_MINUTO).toBeGreaterThanOrEqual(10 * ENVIOS_POR_MINUTO)
+
+    const contar = async (chave: string, max: number) =>
+      (await db.query<{ ok: boolean }>('select public.contar_envio_ip($1, $2) as ok', [chave, max])).rows[0]!.ok
+    // Numa transação, now() não anda: a contagem não vira o minuto no meio do teste.
+    await db.exec('begin')
+    try {
+      for (let i = 0; i < 100; i++) expect(await contar('10.0.0.1', ENVIOS_POR_MINUTO)).toBe(true)
+      for (let i = 0; i < 1000; i++) expect(await contar('etapa:10.0.0.1', ETAPAS_POR_MINUTO)).toBe(true)
+
+      // A defesa continua: passado o teto, o mesmo IP para de ser atendido naquele minuto.
+      for (let i = 100; i < ENVIOS_POR_MINUTO; i++) await contar('10.0.0.1', ENVIOS_POR_MINUTO)
+      expect(await contar('10.0.0.1', ENVIOS_POR_MINUTO)).toBe(false)
+    } finally {
+      await db.exec('rollback')
+    }
   })
 
   it('tempo zero ou nome fora do limite não entram', async () => {

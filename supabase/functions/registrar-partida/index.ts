@@ -21,12 +21,8 @@ import {
   type ComandoRpg,
   type ReplayRpg,
 } from '../../../src/engine/rpg/index.ts'
-import { avancarEtapa, ehUuid, progressoDoReplay, validarEnvio } from './validar.ts'
+import { avancarEtapa, ehUuid, ENVIOS_POR_MINUTO, ETAPAS_POR_MINUTO, progressoDoReplay, validarEnvio } from './validar.ts'
 
-// Partidas novas por minuto por IP: 10 cobre uma sala atrás do mesmo NAT sem deixar um script
-// martelar o servidor. As etapas de uma partida já aceita contam à parte, com folga.
-const ENVIOS_POR_MINUTO = 10
-const ETAPAS_POR_MINUTO = 120
 // Simulação por chamada. Sobra folga até os 2 s de CPU para ler, gravar e serializar o mundo.
 const ORCAMENTO_MS = 1000
 // Partida pendente esquecida pelo aparelho (fechou o jogo no meio) some depois disto.
