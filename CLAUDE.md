@@ -1063,7 +1063,7 @@ alguém finalmente testou.
 
 | Função | `verify_jwt` | Defesa |
 | --- | --- | --- |
-| `registrar-partida` | `false` | Sem login: refaz a partida do RPG com o motor (semente + personagem + log), nunca aceita o tempo; rate limit por IP (`contar_envio_ip`, 10 partidas/min e 120 etapas/min). Turnstile pendente. |
+| `registrar-partida` | `false` | Sem login: refaz a partida do RPG com o motor (semente + personagem + log), nunca aceita o tempo; rate limit por IP (`contar_envio_ip`, 300 partidas/min e 3000 etapas/min, constantes em `validar.ts`). Turnstile pendente. |
 
 - **Toda sessão que deployar function termina comparando produção contra o repo:**
 
@@ -1114,7 +1114,14 @@ comm -23 <(echo "$SLUGS_DO_list_edge_functions" | sort) <(ls supabase/functions 
   (1 s); se não acabou, guarda o replay em `replays_pendentes` (texto de `serializarReplayRpg`, que
   guarda −0 e infinitos, que o JSON perderia) e responde 202 com o id, e o aparelho chama de novo
   com `{ continuar: id }` até a resposta final (o formulário mostra "Conferindo a partida… N%").
-  Pendente com mais de 1 h expira (410). O jogo de exemplo saiu do ranking. **Jogador = id do
+  Pendente com mais de 1 h expira (410). **Rate limit por IP** (`contar_envio_ip`, janela do
+  minuto; `ENVIOS_POR_MINUTO` e `ETAPAS_POR_MINUTO` em `registrar-partida/validar.ts`): 300
+  partidas novas e 3000 etapas por minuto. O time (~100 pessoas) joga no mesmo Wi-Fi, atrás de um
+  IP só, e muitos terminam no mesmo minuto: 300 é o time três vezes. Uma etapa refaz uns 5 min de
+  jogo no pior caso (50 µs por tick), então a partida de 30 min pede ~5 etapas além do envio e a
+  de 2 h, ~21; 10 por partida cobre as 300 de até ~1 h. Passou do teto, 429 (`limite`) até virar
+  o minuto. Com o limite numa constante da function, mudar o número é redeploy, sem migration. O
+  jogo de exemplo saiu do ranking. **Jogador = id do
   aparelho + nome normalizado**, sem diferença de maiúsculas (índice único em `(jogador_id,
   lower(nome))`): "Ana" e "ANA" no mesmo aparelho são uma linha, "Ana" e "Bia" são duas, e só
   o id juntaria todo mundo do evento numa linha. O id é anônimo, no

@@ -11,6 +11,15 @@ import {
   type ReplayRpg,
 } from '../../../src/engine/rpg/index.ts'
 
+// Rate limit por IP, por minuto (`contar_envio_ip`). O time inteiro (~100 pessoas) joga no mesmo
+// Wi-Fi, atrás de um IP só, e muitos terminam juntos: 300 partidas novas por minuto é o time todo
+// três vezes. Cada etapa é ~1 s de CPU (ORCAMENTO_MS) e refaz ~40 mil ticks a 25 µs por tick, ou
+// ~20 mil a 50 µs no pior caso: uns 5 min de jogo. Uma partida de 30 min pede ~5 etapas além do
+// envio, e a de 2 h (TICKS_MAX_RPG), ~21; 10 por partida, 3000 por minuto, cobre as 300 partidas
+// de até ~1 h. Ainda segura um script: cada chamada custa no máximo uma etapa de CPU.
+export const ENVIOS_POR_MINUTO = 300
+export const ETAPAS_POR_MINUTO = 3000
+
 export interface EnvioValidado {
   jogadorId: string
   nome: string
