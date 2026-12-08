@@ -1,5 +1,5 @@
 // Constantes do mundo do RPG. Mudou uma → sobe VERSAO_MUNDO e atualiza o golden master.
-export const VERSAO_MUNDO = 'rpg-35'
+export const VERSAO_MUNDO = 'rpg-36'
 
 export const TICKS_POR_SEGUNDO = 60
 export const DT = 1 / TICKS_POR_SEGUNDO
@@ -240,6 +240,26 @@ export const TOQUES_RODA = 10
 export const TICKS_RECARGA_ROUBO = 90
 export const DIST_PRONTO = 1.2
 export const RAIO_COMPANHEIRO = 0.3
+
+// Bote (mundo.ts, desarme em roda.ts): o R sem a bola no pé estica a perna. O jogador desliza
+// VEL_BOTE por tick até TICKS_BOTE_ESTICA e, de TICKS_BOTE_INICIO a TICKS_BOTE_FIM, rouba a bola
+// baixa a até ALCANCE_BOTE do centro dele (maior eixo), mesmo no passe solto e no pé de quem
+// conduz: na roda, da Livia correndo para o gol ou do companheiro que segura. Acaba em
+// TICKS_BOTE e só se repete TICKS_RECARGA_BOTE depois. Com o R segurado sem a bola, o jogador
+// corre sozinho para a bola (até DIST_PERSEGUIR) e dá o bote quando ela chega a DIST_AUTO_BOTE
+// e está em disputa. Medido em 60 rodas (tests/rpg.bote.test.ts): segurando o R parado, rouba
+// antes dos dez toques em 48 (80%), em 1,65 s em média; atrás da Livia correndo para o gol, em
+// ~1 de 3. A janela do bote respeita o passe solto da roda (senão o primeiro passe, ao lado do
+// jogador, saía roubado quase sempre), mas não o `solta` da condução da Livia.
+export const VEL_BOTE = 0.15
+export const TICKS_BOTE_ESTICA = 8
+export const TICKS_BOTE_INICIO = 3
+export const TICKS_BOTE_FIM = 10
+export const TICKS_BOTE = 20
+export const TICKS_RECARGA_BOTE = 20
+export const ALCANCE_BOTE = 0.95
+export const DIST_AUTO_BOTE = 1.5
+export const DIST_PERSEGUIR = 15
 
 // Placar do jogo "Lívia vs Você" (bola.ts): quem fizer GOLS_PARA_VENCER primeiro vence. No fim do
 // jogo a bola espera TICKS_FIM_DE_JOGO (a tela mostra a vitória ou a derrota) e, quando volta ao

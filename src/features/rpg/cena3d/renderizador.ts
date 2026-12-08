@@ -11,6 +11,8 @@ import {
   TICKS_NO_CHAO,
   TICKS_SOCO,
   TICKS_SOCO_IMPACTO,
+  TICKS_BOTE,
+  TICKS_BOTE_ESTICA,
   TICKS_CHUTE,
   TICKS_CHUTE_IMPACTO,
   TICKS_SUSTO_PATINETE,
@@ -36,6 +38,7 @@ import { cartazProcedural } from './texturas.ts'
 import {
   anguloDaDirecao,
   animarPersonagem,
+  animarBote,
   animarChute,
   animarSoco,
   animarTombo,
@@ -308,7 +311,8 @@ export function criarRenderizador(canvas: HTMLCanvasElement, textos: TextosDaCen
       const impacto = TICKS_SOCO_IMPACTO - 1
       animarSoco(jogador, Math.min(1, t / impacto), t <= impacto ? 0 : Math.min(1, (t - impacto) / (TICKS_SOCO - 1 - impacto)))
     } else if (j.chute > 0) {
-      animarChute(jogador, Math.min(1, (j.chute - 1 + alfa) / (TICKS_CHUTE - 1)), (TICKS_CHUTE_IMPACTO - 1) / (TICKS_CHUTE - 1))
+      animarChute(jogador, Math.min(1, (j.chute - 1 + alfa) / (TICKS_CHUTE - 1)), (TICKS_CHUTE_IMPACTO - 1) / (TICKS_CHUTE - 1))    } else if (j.bote > 0) {
+      animarBote(jogador, Math.min(1, (j.bote - 1 + alfa) / (TICKS_BOTE - 1)), TICKS_BOTE_ESTICA / (TICKS_BOTE - 1))
     }
     corrida.desenhar(estado, alfa, tempo, dt, jogador, poseDoTombo)
     if (jogador.anel) jogador.anel.visible = j.invulneravel === 0 || Math.floor(tempo * PISCADAS_POR_SEGUNDO * 2) % 2 === 0

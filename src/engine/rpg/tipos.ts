@@ -176,6 +176,10 @@ export interface JogadorRpg extends Tombo {
   carga: number
   // Potência do último chute (0 a 1), lida no impacto.
   potencia: number
+  // Ticks desde que começou o bote (1 a TICKS_BOTE); 0 = sem bote.
+  bote: number
+  // Ticks até poder dar outro bote.
+  recargaBote: number
   // Ticks que faltam do efeito da caneta de Mounjaro (TICKS_CANETA no tick do achado; 0 = normal).
   // Só desenho: o quadrado de colisão não muda.
   fino: number

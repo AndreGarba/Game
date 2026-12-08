@@ -147,7 +147,7 @@
       "correr": "Correr (mantén)",
       "socar": "Puñetazo",
       "trocarPersonagem": "Cambiar de personaje",
-      "chutar": "Patear (mantén para cargar)",
+      "chutar": "Patear (mantén para cargar); sin la pelota, entrar a robar (mantén para ir tras ella)",
       "turbo": "Turbo"
     },
     "dialogos": {

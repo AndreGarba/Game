@@ -147,7 +147,7 @@
       "correr": "Run (hold)",
       "socar": "Punch",
       "trocarPersonagem": "Switch character",
-      "chutar": "Kick (hold to charge)",
+      "chutar": "Kick (hold to charge); without the ball, tackle (hold to chase it)",
       "turbo": "Boost"
     },
     "dialogos": {
