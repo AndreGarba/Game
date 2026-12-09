@@ -473,9 +473,9 @@
         "quadro_entregas_loja": {
           "local": "Concesionaria",
           "slides": {
-            "01-andrea-borba-gopan-b2b": "go!PAN - B2B: simulación con seguro transparente, ficha premiada, go!PAN comercial (salida del NPV), autonomía de los concesionarios y desactivación de PanOnline. Equipo: Matheus Carvalho y Andrea. Al lado, la pantalla de nueva propuesta de GoPAN Veículos en un portátil.",
-            "02-roman-app-b2c": "App - B2C: recorrido y pruebas de un producto nuevo C2C, Carta de Crédito y AutoPAN con cambio, seguros en el Formalizador, Pix y saldo en posventa, Home de Vehículos y Move Brasil. Equipo: Matheus Carvalho y Roman Peter. Al lado, tres pantallas de la app con la oferta de financiamiento.",
-            "03-whatsapp-veiculos": "WhatsApp: recorridos del comprador y del vendedor en el C2C; reorganización de la deuda y derivación a la mesa de crédito; reanálisis AutoPan, pagos pendientes y ajustes en las validaciones de pago y reanálisis; validación de financiación tras la búsqueda por matrícula. Equipo: Matheus Carvalho y Denise Araújo."
+            "01-andrea-borba-gopan-b2b": "go!PAN - B2B: simulación con seguro transparente (mejora del recorrido), ficha premiada (+28% de producción y +2,5% de share), go!PAN comercial, autonomía de los concesionarios (+desempeño del equipo comercial) y desactivación de PanOnline (-R$ 54 mil/año). Por Andrea Carvalho. Al lado, la pantalla de nueva propuesta de GoPAN Veículos en un portátil.",
+            "02-roman-app-b2c": "App - B2C: recorrido de financiamiento C2C (~R$ 100 millones/mes), Carta de Crédito, AutoPAN con cambio (+R$ 6 millones/mes), seguros en el Formalizador, Pix y saldo en posventa y Move Brasil (+R$ 240 millones de producción). Por Roman Peter. Al lado, tres pantallas de la app con la oferta de financiamiento.",
+            "03-whatsapp-veiculos": "WhatsApp: recorridos del comprador y del vendedor en el C2C; reorganización de la deuda y derivación a la mesa de crédito; reanálisis AutoPan, pagos pendientes y ajustes en las validaciones de pago y reanálisis (+R$ 2 millones/mes); validación de financiación tras la búsqueda por matrícula. Por Denise Araújo."
           }
         },
         "quadro_entregas_feirao": {
