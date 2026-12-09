@@ -473,9 +473,9 @@
         "quadro_entregas_loja": {
           "local": "Car dealership",
           "slides": {
-            "01-andrea-borba-gopan-b2b": "go!PAN - B2B: simulation with transparent insurance, award-winning application form, go!PAN commercial (moving off NPV), dealer autonomy and the PanOnline shutdown. Team: Matheus Carvalho and Andrea. Beside it, the GoPAN Veículos new proposal screen on a laptop.",
-            "02-roman-app-b2c": "App - B2C: journey and tests for a new C2C product, Credit Letter and AutoPAN with change, insurance in the Formalizer, Pix and balance in after-sales, Vehicles Home and Move Brasil. Team: Matheus Carvalho and Roman Peter. Beside it, three app screens with the financing offer.",
-            "03-whatsapp-veiculos": "WhatsApp: buyer and seller journeys in C2C; debt restructuring and handoff to the credit desk; AutoPan reanalysis, pending payments and adjustments to payment checks and reanalysis; financing validation after the license plate search. Team: Matheus Carvalho and Denise Araújo."
+            "01-andrea-borba-gopan-b2b": "go!PAN - B2B: simulation with transparent insurance (journey improvement), award-winning application form (+28% production and +2.5% share), go!PAN commercial, dealer autonomy (+sales team performance) and the PanOnline shutdown (-R$ 54 thousand/year). By Andrea Carvalho. Beside it, the GoPAN Veículos new proposal screen on a laptop.",
+            "02-roman-app-b2c": "App - B2C: C2C financing journey (~R$ 100 million/month), Credit Letter, AutoPAN with change (+R$ 6 million/month), insurance in the Formalizer, Pix and balance in after-sales and Move Brasil (+R$ 240 million in production). By Roman Peter. Beside it, three app screens with the financing offer.",
+            "03-whatsapp-veiculos": "WhatsApp: buyer and seller journeys in C2C; debt restructuring and handoff to the credit desk; AutoPan reanalysis, pending payments and adjustments to payment checks and reanalysis (+R$ 2 million/month); financing validation after the license plate search. By Denise Araújo."
           }
         },
         "quadro_entregas_feirao": {

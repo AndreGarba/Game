@@ -473,9 +473,9 @@
         "quadro_entregas_loja": {
           "local": "Loja de veículos",
           "slides": {
-            "01-andrea-borba-gopan-b2b": "go!PAN - B2B: simulação com seguro transparente, ficha premiada, go!PAN comercial (saída do NPV), autonomia dos lojistas e desligamento do PanOnline. Time: Matheus Carvalho e Andrea. Ao lado, a tela de nova proposta do GoPAN Veículos num notebook.",
-            "02-roman-app-b2c": "App - B2C: jornada e testes de um produto novo C2C, Carta de Crédito e AutoPAN com troco, seguros no Formalizador, Pix e saldo no pós-vendas, Home de Veículos e Move Brasil. Time: Matheus Carvalho e Roman Peter. Ao lado, três telas do app com a oferta de financiamento.",
-            "03-whatsapp-veiculos": "WhatsApp: jornadas do comprador e do vendedor no C2C; reorganização da dívida e transbordo para a mesa de crédito; reanálise AutoPan, pendências de pagamentos e ajustes nas críticas de pagamento e reanálise; validação de financiamento após a Busca Placa. Time: Matheus Carvalho e Denise Araújo."
+            "01-andrea-borba-gopan-b2b": "go!PAN - B2B: simulação com seguro transparente (melhoria de jornada), ficha premiada (+28% de produção e +2,5% de share), go!PAN comercial, autonomia dos lojistas (+performance do time comercial) e desligamento do PanOnline (-R$ 54 mil/ano). Por Andrea Carvalho. Ao lado, a tela de nova proposta do GoPAN Veículos num notebook.",
+            "02-roman-app-b2c": "App - B2C: jornada de financiamento C2C (~R$ 100 milhões/mês), Carta de Crédito, AutoPAN com troco (+R$ 6 milhões/mês), seguros no Formalizador, Pix e saldo no pós-vendas e Move Brasil (+R$ 240 milhões de produção). Por Roman Peter. Ao lado, três telas do app com a oferta de financiamento.",
+            "03-whatsapp-veiculos": "WhatsApp: jornadas do comprador e do vendedor no C2C; reorganização da dívida e transbordo para a mesa de crédito; reanálise AutoPan, pendências de pagamentos e ajustes nas críticas de pagamento e reanálise (+R$ 2 milhões/mês); validação de financiamento após a Busca Placa. Por Denise Araújo."
           }
         },
         "quadro_entregas_feirao": {
