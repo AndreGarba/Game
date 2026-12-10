@@ -286,12 +286,12 @@ describe('slides da modal Entregas 2026', () => {
 
   it('o escritório do PAN tem os seis slides do Figma, na ordem da seção', () => {
     expect(slidesDoQuadro('quadro_entregas_pan').map((s) => s.nome)).toEqual([
-      '01-white-label-novo-app',
-      '02-as-is-carteira',
-      '03-convenios-publicos',
-      '04-whatsapp',
-      '05-consignado-privado',
-      '06-regulatorio',
+      '01-consignado-privado-motor-2026',
+      '02-as-is-maior-base',
+      '03-whatsapp-potencia-canal',
+      '04-white-label-evolucao-app',
+      '05-regulatorio-transformar-regras',
+      '06-convenios-publicos-2027',
     ])
   })
 

@@ -462,12 +462,12 @@
         "quadro_entregas_pan": {
           "local": "Escritório Banco PAN",
           "slides": {
-            "01-white-label-novo-app": "White label: evoluir o novo app. Evolução e migração das jornadas de Consignado, melhorias em erros, feedbacks e tracking e acompanhamento contínuo da performance. Time: Denise Araújo, Renan Martins, Matheus Carvalho, Igor Sodre e Rogerio Parrilla.",
-            "02-as-is-carteira": "As is: evoluir para a maior parte da carteira. Evolução das jornadas para a carteira atual, novos produtos e adequações regulatórias e manutenção paralela ao white label. Time: Denise Araújo, Renan Martins, Igor Sodre e Rogerio Parrilla.",
-            "03-convenios-publicos": "Convênios Públicos: preparando a autocontratação. Discovery da autocontratação, expansão para novas operações e convênios e preparação para levar as jornadas ao app e ao WhatsApp. Time: Denise Araújo e Igor Sodre.",
-            "04-whatsapp": "WhatsApp: ampliar as jornadas no canal conversacional. Novas jornadas de autocontratação, portabilidade, múltiplos refins e retenção, e valor em produção pelo canal. Time: Denise Araújo.",
-            "05-consignado-privado": "Consignado Privado: a força da operação. Evolução das jornadas nos diferentes canais e ampliação das operações e formas de contratação. Time: Denise Araújo, Renan Martins, Matheus Carvalho, Igor Sodre e Rogerio Parrilla.",
-            "06-regulatorio": "Regulatório: converter regras em jornadas claras. Demonstrativo CET, desbloqueio e anuência do INSS e adequação da oferta de seguro. Time: Denise Araújo, Renan Martins, Matheus Carvalho, Igor Sodre e Rogerio Parrilla."
+            "01-consignado-privado-motor-2026": "Consignado Privado: o motor de 2026. Evolução das jornadas nos diferentes canais, ampliação das operações e formas de contratação e R$ 10,55 bilhões em produção nos canais B2C. Time: Denise Araújo, Renan Martins, Igor Sodre e Rogerio Parrilla. Ao lado, três telas do app com as ofertas de Consignado CLT.",
+            "02-as-is-maior-base": "As is: a maior base segue avançando. Evolução das jornadas para a carteira atual, novos produtos e adequações regulatórias, R$ 5,86 bilhões em produção e 3,29 milhões de clientes. Time: Denise Araújo, Renan Martins, Igor Sodre e Rogerio Parrilla. Ao lado, a tela de refinanciamento no celular.",
+            "03-whatsapp-potencia-canal": "WhatsApp: potência no canal conversacional. Novas jornadas de autocontratação; portabilidade, múltiplos refins e retenção; R$ 5,84 bilhões em produção pelo canal e 1,69 milhão de clientes. Time: Denise Araújo. Ao lado, duas conversas com o Banco Pan no WhatsApp.",
+            "04-white-label-evolucao-app": "White label: evolução do novo app. Migração e evolução das jornadas de Consignado, acompanhamento contínuo da performance, R$ 24,7 milhões em produção e 7,4 mil clientes. Time: Denise Araújo, Renan Martins, Igor Sodre e Rogerio Parrilla. Ao lado, várias telas do novo app.",
+            "05-regulatorio-transformar-regras": "Regulatório: transformar regras em jornadas claras. Impacto transversal em produtos e canais, demonstrativo CET, desbloqueio e anuência do INSS e adequação da oferta de seguro. Time: Denise Araújo, Renan Martins, Igor Sodre e Rogerio Parrilla. Ao lado, recortes de notícias sobre o consignado.",
+            "06-convenios-publicos-2027": "Convênios Públicos: próximo nível para 2027. Discovery da autocontratação, expansão para novas operações e convênios, preparação das experiências para app e WhatsApp e meta para 2027 de R$ 2,4 bilhões em produção (+53%). Time: Denise Araújo e Igor Sodre. Ao lado, o fluxo das telas da jornada."
           }
         },
         "quadro_entregas_loja": {
