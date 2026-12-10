@@ -227,13 +227,13 @@ alternativo** em `rpg.entregas.quadros.<id>.slides.<nome sem extensão>`, nos tr
 | --- | --- | --- | --- | --- |
 | `quadro_entregas_loja` | Loja de veículos: `01-andrea-borba-gopan-b2b`, `02-roman-app-b2c` e `03-whatsapp-veiculos` (os três frames da seção "Entregas Garba" do Figma, na ordem dela; reexportados na revisão de dezembro, que tirou o Matheus Carvalho e somou números de impacto, com os mesmos títulos) | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
 | `quadro_entregas_btg` | Escritório do BTG: onze slides, `01-jeniffer-paiva-less` a `11-thais-luz-divida-ativa` (frames da seção "Entregas Fabio" do Figma, na ordem da grade, linha a linha; o frame do Visão 360° se chama "Pedro" no Figma e, como os outros dois "Pedro" da grade, sai esticado se exportado sozinho: recorte-o do export do frame que agrupa os slides) | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
-| `quadro_entregas_pan` | Escritório do PAN: seis slides, `01-white-label-novo-app` a `06-regulatorio` (frames da seção 6 do Figma, na ordem dos nomes: o Figma não tem "Slide 3") | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
+| `quadro_entregas_pan` | Escritório do PAN: seis slides, `01-consignado-privado-motor-2026` a `06-convenios-publicos-2027` (frames "Slide 1" a "Slide 6" da seção "Entregas Consig" do Figma, na ordem dos nomes, que é também a da grade) | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
 | `quadro_entregas_feirao` | Feirão Mobiauto: quatro slides, `01-leandro-pessoa-fisica`, `02-marcos-breno-integracoes-pj`, `03-elian-nascimento-mobigestor-pj` e `04-thais-diniz-pos-vendas-pj` (frames da seção 7 do Figma, na ordem dela) | 16 : 9 | 2560 × 1440 | WebP, sem transparência |
 
 2560 × 1440 é o dobro da tela de referência: nítido na moldura até 1440p sem passar de 4096 px.
 Exporte em PNG e converta para WebP (qualidade ~88). Os três frames da loja ficaram com 465,
-533 e 638 KB; os onze do BTG somam 5 MB (de 415 a 505 KB cada); os seis do PAN, também 3,9 MB (de 596 a
-705 KB cada: o fundo granulado comprime pior). Tudo entra no precache da PWA, que
+533 e 638 KB; os onze do BTG somam 5 MB (de 415 a 505 KB cada); os seis do PAN, 4 MB (de 625 a
+736 KB cada: o fundo granulado comprime pior). Tudo entra no precache da PWA, que
 aceita até 3 MB por arquivo, então cada slide pesa no download da primeira abertura. A imagem é `<img>` na
 modal e não passa pelo canvas, então não precisa entrar na carga de arte do Jogar.
 
